@@ -1,43 +1,47 @@
-const PREFIX='pinch-'+self.registration.scope+'-';
-const VERSION=PREFIX+'0.9.1-ec230b6bedd3';
-const HOME=new URL('index.html',self.registration.scope).href;
-const FILES=[HOME,...['icon.png','manifest.webmanifest'].map(name=>new URL(name,self.registration.scope).href)];
+const RELEASE='0.9.2', BUILD='88d7e00e7adf';
+const ROOT=self.registration.scope;
+const PREFIX='pinch-'+ROOT+'-';
+const VERSION=PREFIX+RELEASE+'-'+BUILD;
+const CORE=["index.html", "style.css", "pinch.js", "logo.png", "salt.png", "icon.png", "manifest.webmanifest"], OPTIONAL=["chi_sim.traineddata.gz", "eng.traineddata.gz", "lib-pdf.min.mjs", "lib-pdf.worker.min.mjs", "lib-tesseract-core-lstm.wasm.js", "lib-tesseract.min.js", "lib-worker.min.js"], STARTUP=["start-1024-1366-2-dark.png", "start-1024-1366-2-light.png", "start-375-667-2-dark.png", "start-375-667-2-light.png", "start-375-812-3-dark.png", "start-375-812-3-light.png", "start-390-844-3-dark.png", "start-390-844-3-light.png", "start-393-852-3-dark.png", "start-393-852-3-light.png", "start-402-874-3-dark.png", "start-402-874-3-light.png", "start-414-896-2-dark.png", "start-414-896-2-light.png", "start-414-896-3-dark.png", "start-414-896-3-light.png", "start-428-926-3-dark.png", "start-428-926-3-light.png", "start-430-932-3-dark.png", "start-430-932-3-light.png", "start-440-956-3-dark.png", "start-440-956-3-light.png", "start-768-1024-2-dark.png", "start-768-1024-2-light.png", "start-820-1180-2-dark.png", "start-820-1180-2-light.png", "start-834-1194-2-dark.png", "start-834-1194-2-light.png"];
+const FILES=new Set([...CORE,...OPTIONAL,...STARTUP]);
+const href=name=>new URL(name,ROOT).href;
+async function getLatest(name){
+  const url=new URL(name,ROOT);url.searchParams.set('pinch-build',BUILD);
+  const res=await fetch(url,{cache:'reload'});
+  if(!res.ok)throw Error('资源未就绪');
+  return res;
+}
 self.addEventListener('install',event=>event.waitUntil((async()=>{
-  // Never activate a partial cache or pair this worker with a stale Pages HTML.
   const cache=await caches.open(VERSION);
-  for(const url of FILES){
-    const req=new URL(url);
-    req.searchParams.set('pinch-build','ec230b6bedd3');
-    const response=await fetch(req.href,{cache:'reload'});
-    if(!response.ok)throw Error('Unavailable '+url);
-    if(url===HOME){
-      const reader=response.clone().body.getReader();
-      let first='';
-      while(first.length<512){
-        const part=await reader.read();
-        if(part.done)break;
-        first+=new TextDecoder().decode(part.value.slice(0,1024));
-      }
-      reader.cancel().catch(()=>{});
-      if(!first.includes('name="pinch-release" content="0.9.1"'))throw Error('Pages update pending');
-    }
-    await cache.put(url,response);
-  }
+  // Check the deployed page before replacing the currently working worker.
+  const html=await getLatest('index.html');
+  if(!(await html.clone().text()).includes('name="pinch-release" content="'+RELEASE+'"'))throw Error('Pages 更新中');
+  await cache.put(href('index.html'),html);
+  await Promise.all(CORE.slice(1).map(async name=>cache.put(href(name),await getLatest(name))));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
-  const keys=await caches.keys();
-  await Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==VERSION).map(key=>caches.delete(key)));
+  for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==VERSION)await caches.delete(k);
 })()));
+async function cached(name){
+  const c=await caches.open(VERSION),key=href(name);
+  const old=await c.match(key);if(old)return old;
+  const res=await getLatest(name);await c.put(key,res.clone());return res;
+}
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const u=new URL(event.request.url);
-  u.search='';u.hash='';
-  const target=u.href===self.registration.scope ? HOME : u.href;
-  if(!FILES.includes(target))return;
-  event.respondWith((async()=>{
-    const response=await (await caches.open(VERSION)).match(target);
-    return response||fetch(event.request);
-  })());
+  if(!u.href.startsWith(ROOT))return;
+  const name=u.pathname.slice(new URL(ROOT).pathname.length)||'index.html';
+  if(FILES.has(name))event.respondWith(cached(name).catch(()=>fetch(event.request)));
+});
+let warming;
+self.addEventListener('message',e=>{
+  if(e.data?.type!=='warm'||e.data.version!==RELEASE)return;
+  warming??=(async()=>{
+    // Prefetch import tools only after the first usable screen is rendered.
+    for(const name of OPTIONAL)await cached(name);
+  })().finally(()=>{warming=null;});
+  e.waitUntil(warming.then(()=>e.source?.postMessage({type:'offline-ready',version:RELEASE}),()=>{}));
 });
