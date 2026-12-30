@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="pinch-release" content="0.9.2">
+<meta charset="utf-8"><meta name="pinch-release" content="0.9.3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf2e0">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PINCH!">
@@ -43,7 +43,7 @@ try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.cla
 <script defer src="pinch.js" onerror="document.querySelector('#splash').innerHTML='<p>应用文件未加载。联网后重新打开。</p>'"></script>
 </head><body>
 <div id="splash" aria-label="正在打开 PINCH!" role="status"><img class="word" src="logo.png" alt="PINCH!"><img class="mascot" src="salt.png" alt="SALT"></div>
-<main><header><button class="logo" aria-label="PINCH! 返回菜谱" data-go="home"><img src="logo.png" alt="PINCH!" width="560" height="264"></button><div class="mast"><b id="kitchen">MY LITTLE KITCHEN</b><div class="check"></div></div><button id="salt" aria-label="和盐罐打招呼" onclick="greet()"><img src="salt.png" alt="SALT" width="288" height="315"><span class="blink-eye first" aria-hidden="true"></span><span class="blink-eye second" aria-hidden="true"></span></button></header>
+<main><header><button class="logo" aria-label="PINCH! 返回菜谱" data-go="home"><img src="logo.png" alt="PINCH!" width="560" height="264"></button><div class="mast"><b id="kitchen">MY LITTLE KITCHEN</b><div class="check"></div></div><button id="salt" aria-label="和盐罐打招呼" onclick="greet()"><svg class="salt-rig" viewBox="0 0 288 315" aria-hidden="true"><defs><clipPath id="salt-body"><path clip-rule="evenodd" d="M0 0H288V315H0Z M194 110L203 93L210 51L235 32L266 43L285 83L281 134L259 150L203 158L200 143Z"/></clipPath><clipPath id="salt-arm"><path d="M194 110L203 93L210 51L235 32L266 43L285 83L281 134L259 150L203 158L200 143Z"/></clipPath></defs><image href="salt.png" width="288" height="315" clip-path="url(#salt-body)"/><g data-salt-arm><image href="salt.png" width="288" height="315" clip-path="url(#salt-arm)"/></g></svg><span class="blink-eye first" aria-hidden="true"></span><span class="blink-eye second" aria-hidden="true"></span><svg class="salt-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 2l2 5M15 3l-2 5M20 9l-5 2"/></svg></button></header>
 <section id="app" aria-live="polite"></section></main><nav></nav>
 <button id="timerbar" onclick="go('timers')" hidden><span id="barName"></span><b id="barClock"></b></button>
 <aside role="status" id="toast" hidden></aside><dialog id="modal"></dialog><dialog id="picker"></dialog>

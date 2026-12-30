@@ -732,3 +732,21 @@ body[data-page=edit] #timerbar,body[data-page=record] #timerbar,body.keyboard #t
 .dark #alarm{color:var(--ink)}
 #alarm .bar+.bar{border-top:1px solid var(--line);padding-top:5px;margin-top:5px}
 #alarm button{min-height:36px;padding:4px 7px}
+/* The entire dock moves as one unit. This correction remains inside the inset budget. */
+nav { --dock-offset:clamp(0px, calc(env(safe-area-inset-bottom) - 10px), 6px);padding-bottom:max(9px, calc(env(safe-area-inset-bottom) - var(--dock-offset))); }
+nav button:nth-child(3)::after {display:none!important}
+#timerbar {bottom:calc(62px + max(9px,env(safe-area-inset-bottom) - var(--dock-nudge,0px)))}
+:root {--dock-nudge:clamp(0px,calc(env(safe-area-inset-bottom) - 10px),6px)}
+#salt svg.salt-rig {width:100%;height:auto;display:block;overflow:visible}
+#salt[data-action],#salt.counting img{animation:none}
+#salt [data-salt-arm]{transform-box:view-box;transform-origin:205px 148px}
+#salt[data-action=hello] [data-salt-arm],#salt[data-action=season] [data-salt-arm],#salt[data-action=done] [data-salt-arm]{animation:salt-wave .65s ease-in-out}
+#salt[data-action=prep] [data-salt-arm],#salt[data-action=alert] [data-salt-arm]{animation:salt-point .62s ease-out}
+#salt[data-action=random] .blink-eye,#salt[data-action=hello] .blink-eye{animation:salt-look .6s ease-out}
+.salt-signal{opacity:0;position:absolute;pointer-events:none;top:4%;right:0;color:var(--red);width:21%;height:auto}
+#salt.counting .salt-signal{opacity:.8}
+#salt[data-action=alert] .salt-signal,#salt[data-action=done] .salt-signal,#salt[data-action=random] .salt-signal{animation:salt-signal .65s ease-out}
+@keyframes salt-wave{20%,65%{transform:rotate(8deg)}40%,80%{transform:rotate(-2deg)}}
+@keyframes salt-point{25%{transform:rotate(7deg) translateY(-2px)}}
+@keyframes salt-look{35%,52%{opacity:1}}
+@keyframes salt-signal{20%,64%{opacity:1;transform:translateY(-1px)}}

@@ -782,6 +782,7 @@ function validate(x) {
     );
     seen.add(r.id);
     assert(!r.photo || imgOK(r.photo));
+    assert(!r.illustration || dishImageURL(r.illustration), '成品插画须为本地 PNG 或 WebP');
     for (let i of r.ingredients)
       assert(
         i &&
@@ -793,7 +794,9 @@ function validate(x) {
       );
     r.steps = r.steps.map((s) => (typeof s === 'string' ? { text: s } : s));
     for (let s of r.steps)
-      assert(s && typeof s.text === 'string' && (!s.photo || imgOK(s.photo)) && validatePhases(s));
+      assert(
+        s && typeof s.text === 'string' && (!s.photo || imgOK(s.photo)) && tempValid(s) && validatePhases(s)
+      );
     if (!r.status)
       r.status = r.later ? '待尝试' : x.logs.some((l) => l.id === r.id) ? '已实做' : '资料待补全';
     if (r.time && !r.prep && !r.cook) r.total = r.time;
@@ -970,7 +973,7 @@ async function previewBackup(file) {
         ' 条记录 · ' +
         pending.shopping.length +
         ' 项采购 · ' +
-        Object.keys(pending.art).length +
+        (Object.keys(pending.art).length + pending.recipes.filter((r) => r.illustration).length) +
         ' 张自定义图</p><p>' +
         pending.recipes
           .slice(0, 5)
@@ -1173,20 +1176,18 @@ function artURL(n, f = '家常菜') {
     if (Object.hasOwn(ART, k)) return artSrc(k);
   }
 }
-const cover = (r) => {
-    const explicit = db.links[r.id] || r.name;
-    if (db.links[r.id]) return artURL(explicit, r.category);
-    if (Object.hasOwn(db.art, explicit)) return db.art[explicit];
-    if (dishArtNames.includes(explicit)) return artSrc(explicit);
-    const category = dishArtNames.includes(r.category) ? r.category : '家常菜';
-    return artURL(category);
-  },
+const cover = recipeArt,
   pic = (url, c = 'thumb') =>
-    '<img class="' + c + '" alt="" loading="lazy" decoding="async" src="' + esc(url) + '">',
-  ingArt = (n) =>
-    foodArtNames.includes(canonical(n)) || Object.hasOwn(db.art, n) || Object.hasOwn(db.art, canonical(n))
-      ? pic(artURL(n))
-      : pic(artSrc('未匹配食材'));
+    url ? '<img class="' + c + '" alt="" loading="lazy" decoding="async" src="' + esc(url) + '">' : '',
+  ingArt = (n) => {
+    const key = ingredientArtName(n);
+    const custom = Object.hasOwn(db.art, n) ? db.art[n] : Object.hasOwn(db.art, key) ? db.art[key] : '';
+    return pic(custom || artSrc(foodArtNames.includes(key) ? key : '未匹配食材'));
+  };
+function ingredientArtName(n) {
+  const name = canonical(n);
+  return { 鸡翅中: '鸡翅', 鸡中翅: '鸡翅', 翅中: '鸡翅', 鸡翅根: '鸡翅', 鸡全翅: '鸡翅' }[name] || name;
+}
 function theme() {
   document.documentElement.classList.toggle('less-motion', !!db.reduceMotion);
   document.documentElement.classList.toggle(
@@ -1237,7 +1238,7 @@ function render() {
   $('nav').innerHTML = ['home', 'later', 'add', 'tools', 'me']
     .map(
       (p, i) =>
-        `<button data-go="${p}" aria-label="${['菜谱', '待尝试', '新增', '厨房工具', '我的'][i]}" class="${page === p || (page === 'detail' && prev === p) ? 'active' : ''}">${icon(p)}</button>`
+        `<button data-go="${p}" aria-label="${['菜谱', '待尝试', '新增', '厨房工具', '我的'][i]}" class="${p !== 'add' && (page === p || (page === 'detail' && prev === p)) ? 'active' : ''}">${icon(p)}</button>`
     )
     .join('');
   $('#app').innerHTML = {
@@ -1424,7 +1425,7 @@ function edit() {
   return (
     title('RECIPE FILE', r.id ? '编辑菜谱' : '新增菜谱') +
     `<form id="editor" onsubmit="storeRecipe(event)" class="stack">
-${field('name', '菜名', r.name, 'required')}${upload('成品照片', 'cover', r)}
+${field('name', '菜名', r.name, 'required')}${upload('成品照片', 'cover', r)}${dishUpload(r)}
 <div class="matrix">${pickerField('category', '分类', r.category, 'category')}${pickerField('cuisine', '菜系', r.cuisine, 'cuisine')}${durField('prep', '准备时间', r.prep, true)}${durField('cook', '烹饪时间', r.cook, true)}${field('servings', '适用人数', r.servings, 'type="number" min="0.01" step="any"')}${field('yield', '成品份量，如 8 块', r.yield)}${field('weight', '成品净重 / g', r.weight, num)}${brandedSelect('status', '制作状态', statuses, r.status)}</div>
 <details><summary>腌制、冷藏和静置</summary><div class="matrix">${Object.entries(holdNames)
       .map(([n, l]) => durField(n, l, r[n]))
@@ -1575,14 +1576,14 @@ function detail() {
   let r = get(),
     n = +r.servings || 1;
   return `<div class="bar">${back(prev)}<div class="row">${ib('later', '收藏', 'fav(get().id)', r.favorite)}${btn('编辑', 'startEdit(get())', 'plain')}</div></div>
-<div class="line pad"><div class="grow"><div class="en">${esc([r.cuisine, r.category].filter(Boolean).join(' / '))}</div><h1>${esc(r.name)}</h1><p class="meta">${esc(r.status)}${r.partial && r.status !== statuses[2] ? ' · 资料待补全' : ''}${r.often ? ' · 常做' : ''}</p><p class="meta">${[r.prep ? '准备 ' + durationText(r.prep * 60) : '', r.cook ? '烹饪 ' + durationText(r.cook * 60) : '', ...Object.entries(holdNames).map(([k, t]) => (r[k] ? t + ' ' + durationText(r[k]) : '')), r.total ? '合计 ' + r.total + ' 分' : '', r.yield].filter(Boolean).map(esc).join(' · ')}</p></div><div class="hero">${pic(cover(r), 'photo')}</div></div>
+<div class="line pad"><div class="grow"><div class="en">${esc([r.cuisine, r.category].filter(Boolean).join(' / '))}</div><h1>${esc(r.name)}</h1><p class="meta">${esc(r.status)}${r.partial && r.status !== statuses[2] ? ' · 资料待补全' : ''}${r.often ? ' · 常做' : ''}</p><p class="meta">${[r.prep ? '准备 ' + durationText(r.prep * 60) : '', r.cook ? '烹饪 ' + durationText(r.cook * 60) : '', ...Object.entries(holdNames).map(([k, t]) => (r[k] ? t + ' ' + durationText(r[k]) : '')), r.total ? '合计 ' + r.total + ' 分' : '', r.yield].filter(Boolean).map(esc).join(' · ')}</p></div>${cover(r) ? '<div class="hero">' + pic(cover(r), 'photo') + '</div>' : ''}</div>
 ${r.photo ? pic(r.photo, 'photo') : ''}${r.notes ? '<div class="note pre">' + esc(r.notes) + '</div>' : ''}
 <div class="row">${r.steps.length ? btn('开始烹饪', "step=0;go('cook');saltAction('prep')", 'primary grow') : ''}${btn('记一次', 'startLog()', 'grow')}${btn('分享', "go('share')", 'grow')}</div>
 ${r.ingredients.length ? `<div class="line sp portion">${btn('−', 'adjust(scale-1/' + n + ')', '', 'aria-label="减少"')}<input aria-label="份量" type="number" step="any" value="${round(n * scale)}" onchange="adjust(+this.value/${n})"><b class="grow" style="flex:none">${+r.servings ? '人份' : '倍'}</b>${btn('＋', 'adjust(scale+1/' + n + ')')}${btn('还原', 'adjust(1)', 'plain')}</div>${ingredients(r)}<div class="bar sp">${btn('未勾选项加入购物清单', 'toCart()', 'blue')}${btn('购物清单', "go('shop')", 'plain')}</div>${nutrition(r)}` : ''}
 ${cut('制作步骤')}${r.steps.map((s, i) => '<div class="panel"><b class="num">' + String(i + 1).padStart(2, '0') + '</b> ' + stepText(s, i) + '</div>').join('') || empty('还没有步骤，可在编辑页补全')}
 ${r.source ? '<p class="meta pad">来源 · ' + (/^https?:\/\//i.test(r.source) ? '<a target="_blank" rel="noreferrer" href="' + esc(r.source) + '">' + esc(r.source) + '</a>' : esc(r.source)) + '</p>' : ''}
 ${cut('制作记录 · ' + logs(r).length)}${logRows(logs(r))}
-<div class="row cut">${btn('替换封面', 'artSelect()')}${btn('导出菜谱', 'exportRecipe()')}${btn('删除', 'delRecipe()', 'plain red')}</div>`;
+<div class="row cut">${btn('成品插画', 'artSelect()')}${btn('导出菜谱', 'exportRecipe()')}${btn('删除', 'delRecipe()', 'plain red')}</div>`;
 }
 const nutNames = ['热量', '蛋白质', '碳水', '脂肪', '膳食纤维', '糖', '钠', '饱和脂肪'];
 function nutritionFields(v, i) {
@@ -2044,8 +2045,8 @@ ${preferencesUI()}
 ${cut('存档与恢复')}<div class="row">${btn('导出完整 ZIP', 'backup()', 'primary')}${fileInput('恢复备份', '.zip,.json', 'previewBackup(this.files[0])')}${btn('查看自动备份', 'previewBackup()')}</div>
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
-<p id="offline" class="note">${offline ? '离线资源已就绪' : location.protocol === 'file:' ? '本地文件模式 · 请定期导出备份' : '离线资源尚未确认就绪'}</p>
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.2 · 数据格式 2</p>`
+${offlineStatusHTML()}
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.3 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -2076,7 +2077,7 @@ function gallery() {
     btn('添加插画', 'manageArt(-1)') +
     btn('导出资源包', 'exportArt()') +
     fileInput('导入资源包', '.zip,.json', 'importArt(this.files[0])') +
-    '</div><p class="meta sp">内置 157 种食材与 15 张料理及分类图。点图替换或恢复。名称与食材一致会自动关联。</p>' +
+    '</div><p class="meta sp">食材采用抽象色块。点图可替换或恢复默认。成品插画在对应菜谱里管理。</p>' +
     artBrowser(false)
   );
 }
@@ -2094,21 +2095,8 @@ function artBrowser(pick) {
   );
 }
 function artGrid(pick) {
-  artNames = [...new Set([...Object.keys(db.art), ...Object.keys(ART)])].filter((n) => n.includes(artQuery));
-  return artNames
-    .map((n, i) => btn(pic(artURL(n)) + esc(n), (pick ? 'linkArt' : 'manageArt') + '(' + i + ')'))
-    .join('');
-}
-function artSelect() {
-  artQuery = '';
-  modal('<h2>选择菜谱封面</h2>' + btn('恢复自动关联', 'linkArt(-1)') + artBrowser(true));
-}
-function linkArt(i) {
-  if (i < 0) delete db.links[id];
-  else db.links[id] = artNames[i];
-  save();
-  closeModal();
-  render();
+  artNames = [...new Set([...Object.keys(db.art), ...foodArtNames])].filter((n) => n.includes(artQuery));
+  return artNames.map((n, i) => btn(pic(artURL(n)) + esc(n), 'manageArt(' + i + ')')).join('');
 }
 function manageArt(i) {
   let n = artNames[i] || '';
@@ -2170,7 +2158,12 @@ function exportRecipe() {
   )
     return;
   let r = get(),
-    names = [r.name, r.category, db.links[id], ...r.ingredients.map((i) => i.name)];
+    names = [
+      r.name,
+      r.category,
+      db.links[id],
+      ...r.ingredients.flatMap((i) => [i.name, ingredientArtName(i.name)]),
+    ];
   pack(
     {
       kind: 'pinch-recipe',
@@ -2391,7 +2384,7 @@ async function importFile(f) {
   progress('正在本机读取…');
   try {
     if (/\.(zip|json)$/i.test(f.name)) {
-      importJSON(await unpack(f));
+      await importJSON(await readRecipeImport(f));
     } else if (/\.pdf$/i.test(f.name)) setRaw(await readPDF(f));
     else if (/\.txt$/i.test(f.name)) setRaw(await f.text());
     else {
@@ -2467,8 +2460,9 @@ async function drawShare() {
     im = new Image();
   $('#png').disabled = true;
   try {
-    im.src = (photoMode && ((layout === 'C' && l?.photo) || r.photo)) || cover(r);
-    await Promise.all([im.decode(), document.fonts.load('italic 60px Pin')]);
+    const src = (photoMode && ((layout === 'C' && l?.photo) || r.photo)) || cover(r);
+    if (src) im.src = src;
+    await Promise.all([src ? im.decode() : Promise.resolve(), document.fonts.load('italic 60px Pin')]);
     if (run !== renderId || !c.isConnected) return;
     const w = (c.width = 1080),
       h = (c.height = { '1:1': 1080, '3:4': 1440, '9:16': 1920 }[ratio]),
@@ -2490,6 +2484,7 @@ async function drawShare() {
       ctx.fillText(s, x, y);
     }
     function draw(x, y, a, b) {
+      if (!src) return;
       let k = Math.min(a / im.naturalWidth, b / im.naturalHeight),
         iw = im.naturalWidth * k,
         ih = im.naturalHeight * k;
@@ -2560,6 +2555,7 @@ async function drawShare() {
     band(h - 107);
     $('#png').disabled = false;
   } catch {
+    if (!c.isConnected || run !== renderId) return;
     $('#desc').textContent = '预览生成失败，请改用默认插画。';
   }
 }
@@ -2988,7 +2984,23 @@ function unlock(create = true) {
     if (audioCtx?.state !== 'running') audioCtx?.resume().catch(() => {});
   } catch {}
 }
+let soundSequence = 0;
 function beep(alarm = false, kind = 'tap', preview = false) {
+  const ctx = audioCtx;
+  if (!ctx || !db || document.hidden) return;
+  if (ctx.state === 'running') {
+    soundSequence++;
+    return playTone(alarm, kind, preview);
+  }
+  const key = ++soundSequence;
+  ctx
+    .resume()
+    .then(() => {
+      if (key === soundSequence && ctx.state === 'running') playTone(alarm, kind, preview);
+    })
+    .catch(() => {});
+}
+function playTone(alarm = false, kind = 'tap', preview = false) {
   if (!db || document.hidden) return;
   const channel = alarm ? 'alarm' : 'sound',
     volume = (+db[channel] || 0) / 100;
@@ -2997,7 +3009,16 @@ function beep(alarm = false, kind = 'tap', preview = false) {
     return;
   if (alarm && activeTone?.alarm && kind === 'three') return;
   if (!alarm) lastTap = performance.now();
-  const notes = kind === 'three' ? [880] : alarm ? [880, 1046] : kind === 'done' ? [494, 659] : [575];
+  const notes =
+    kind === 'three'
+      ? [880]
+      : alarm
+        ? [880, 1046]
+        : kind === 'done'
+          ? [494, 659]
+          : kind === 'start'
+            ? [526, 704]
+            : [620];
   if (activeTone) activeTone.stop();
   const now = audioCtx.currentTime,
     nodes = [];
@@ -3013,14 +3034,14 @@ function beep(alarm = false, kind = 'tap', preview = false) {
   activeTone = token;
   notes.forEach((f, i) => {
     const start = now + i * 0.15,
-      end = start + (alarm ? 0.12 : 0.07);
+      end = start + (alarm ? 0.12 : 0.105);
     const o = audioCtx.createOscillator(),
       g = audioCtx.createGain();
     nodes.push(o);
     o.type = 'sine';
     o.frequency.setValueAtTime(f, start);
     g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(volume * (alarm ? 0.48 : 0.31), start + 0.012);
+    g.gain.exponentialRampToValueAtTime(volume * (alarm ? 0.48 : 0.52), start + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, end);
     o.connect(g).connect(audioCtx.destination);
     o.start(start);
@@ -3154,6 +3175,11 @@ function timerControls(t, compact = false) {
       : btn(t.end ? '暂停' : left(t) ? '继续' : '重新开始', "timerAct('" + t.id + "','toggle')") +
         btn('重置', "timerAct('" + t.id + "','reset')") +
         btn('+1 分', "timerAct('" + t.id + "','extend')")) +
+    (t.phases?.length &&
+    t.state !== 'done' &&
+    (t.end || !t.rang || (t.state === 'waiting' && !+t.phases[t.phase].sec))
+      ? btn('跳过阶段', "timerAct('" + t.id + "','skip')", 'plain')
+      : '') +
     btn('取消', "timerAct('" + t.id + "','cancel')") +
     '</div>' +
     (t.state === 'waiting'
@@ -3198,7 +3224,8 @@ function startTimer(name, duration, key, phases) {
   if (key && timerFor(key)) return;
   if (!(duration > 0) && !phases?.length) return notice('请先设置计时时长');
   unlock();
-  beep();
+  beep(false, 'start');
+  saltAction('prep');
   const t = {
     id: uid(),
     name,
@@ -3208,7 +3235,8 @@ function startTimer(name, duration, key, phases) {
     key,
     ...(phases ? { phases, phase: 0, baseName: name } : {}),
   };
-  if (!duration) t.state = 'waiting';
+  if (phases?.length) initPhase(t, 0);
+  else if (!duration) t.state = 'waiting';
   db.timers.push(t);
   save();
   updateTimerRegions();
@@ -3241,7 +3269,10 @@ function timerAct(id, action) {
       t.state = '';
     }
   }
-  if (action === 'reset') {
+  if (action === 'reset' && t.phases?.length) {
+    initPhase(t, 0);
+    if (t.end) t.end = 0;
+  } else if (action === 'reset') {
     t.end = 0;
     t.left = t.duration;
     t.state = '';
@@ -3251,9 +3282,11 @@ function timerAct(id, action) {
     else t.left = v + 60;
     t.state = '';
   }
-  if (action === 'next') {
-    if (t.phase + 1 < t.phases.length) initPhase(t, t.phase + 1);
-    else {
+  if (action === 'next' || action === 'skip') {
+    if (t.phase + 1 < t.phases.length) {
+      initPhase(t, t.phase + 1);
+      saltAction('prep');
+    } else {
       t.state = 'done';
       t.rang = true;
       t.end = 0;
@@ -3270,12 +3303,6 @@ function startStep(i, seconds) {
     phases = s.phases?.length ? s.phases.map(({ text, sec }) => ({ text, sec })) : null;
   const key = r.id + ':' + i;
   startTimer(r.name + ' · 步骤 ' + (i + 1), phases ? +phases[0].sec || 0 : +seconds || +s.sec, key, phases);
-  if (phases) {
-    const t = timerFor(key);
-    initPhase(t, 0);
-    save();
-    updateTimerRegions();
-  }
 }
 function stepRegion(i) {
   const s = get().steps[i],
@@ -3387,6 +3414,12 @@ function stepPath(v, index) {
   const indices = String(index).split('-').map(Number);
   return indices.length === 1 ? v.steps[indices[0]] : v.steps[indices[0]].phases[indices[1]];
 }
+const temperatureLabels = { ovenC: '烤箱设定', coreC: '食物中心', chillC: '冷藏条件' };
+function tempValid(s) {
+  return Object.keys(temperatureLabels).every(
+    (k) => s[k] === '' || s[k] == null || (Number.isFinite(+s[k]) && +s[k] >= -80 && +s[k] <= 550)
+  );
+}
 function stageFields(v, index, phase = false) {
   return (
     ta('text' + index, phase ? '阶段操作' : '做法', v.text) +
@@ -3394,6 +3427,20 @@ function stageFields(v, index, phase = false) {
     pickerField('heat' + index, '火候或条件', v.heat, 'condition') +
     durField('sec' + index, '时间', v.sec) +
     '</div>' +
+    '<details ' +
+    (Object.keys(temperatureLabels).some((k) => v[k] !== '' && v[k] != null) ? 'open' : '') +
+    '><summary>温度详情</summary><div class="matrix">' +
+    Object.entries(temperatureLabels)
+      .map(([k, l]) =>
+        field(
+          k + index,
+          l + ' / °C',
+          v[k],
+          'inputmode="decimal" type="number" min="-80" max="550" step="any"'
+        )
+      )
+      .join('') +
+    '</div></details>' +
     upload(phase ? '阶段图片' : '步骤图片', index, v)
   );
 }
@@ -3435,8 +3482,12 @@ function alterPhase(i, j, up = false) {
   $('#steps').innerHTML = stepFields();
   saveDraft();
 }
-function readStage(v, k, val) {
-  Object.assign(v, { text: val('text' + k), heat: val('heat' + k), sec: val('sec' + k) });
+function readStage(v, kIndex, val) {
+  for (const k of Object.keys(temperatureLabels)) {
+    const v0 = val(k + kIndex);
+    v[k] = v0 === '' ? '' : +v0;
+  }
+  Object.assign(v, { text: val('text' + kIndex), heat: val('heat' + kIndex), sec: val('sec' + kIndex) });
 }
 function validatePhases(s) {
   return (
@@ -3447,6 +3498,7 @@ function validatePhases(s) {
           p &&
           typeof p.text === 'string' &&
           (!p.photo || imgOK(p.photo)) &&
+          tempValid(p) &&
           (!p.sec || (Number.isFinite(+p.sec) && +p.sec >= 0))
       ))
   );
@@ -3457,6 +3509,10 @@ function showStep(s) {
     esc(s.text) +
     '</span>' +
     (s.heat ? '<p class="meta red">' + esc(s.heat) + '</p>' : '') +
+    Object.entries(temperatureLabels)
+      .filter(([k]) => s[k] !== '' && s[k] != null)
+      .map(([k, l]) => '<p class="meta red">' + l + ' · ' + esc(s[k]) + ' °C</p>')
+      .join('') +
     (s.photo ? pic(s.photo, 'photo') : '')
   );
 }
@@ -3536,9 +3592,561 @@ function importReviewNotes(r) {
     '<div class="paper"><b>导入预览</b><p class="meta">' +
     (missing.length ? '待补全 · ' + missing.join('、') : '请核对用量、火候和时间') +
     '</p>' +
+    (r.review?.length
+      ? '<p class="meta red">请核对下面 ' +
+        r.review.length +
+        ' 项原文。</p><ul>' +
+        r.review.map((v) => '<li>' + esc(v) + '</li>').join('') +
+        '</ul>'
+      : '') +
     r.ingredients.map((v) => preferenceHint(v.name)).join('') +
     '</div>'
   );
+}
+
+;
+const dishCatalog = Object.freeze({
+  日式咖喱饭: 'dish-curry.png',
+  蜂蜜烤鸡翅: 'dish-wings.png',
+});
+function defaultDish(name) {
+  if (/咖[喱哩]/.test(name) && /饭|咖[喱哩]鸡/.test(name)) return dishCatalog['日式咖喱饭'];
+  if (/鸡翅|中翅|翅中/.test(name) && /烤|蜂蜜|蜜汁/.test(name)) return dishCatalog['蜂蜜烤鸡翅'];
+  return '';
+}
+function recipeArt(r) {
+  if (r.illustration) return r.illustration;
+  if (r.defaultIllustration) return defaultDish(r.name);
+  const linked = db.links[r.id];
+  if (linked && Object.hasOwn(dishCatalog, linked)) return dishCatalog[linked];
+  if (linked && Object.hasOwn(db.art, linked)) return db.art[linked];
+  if (linked && Object.hasOwn(ART, linked)) return artSrc(linked);
+  if (Object.hasOwn(db.art, r.name)) return db.art[r.name];
+  return defaultDish(r.name);
+}
+const dishImageTypes = ['image/png', 'image/webp'];
+const dishImageURL = (s) =>
+  typeof s === 'string' && /^data:image\/(?:png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(s);
+function dishMediaType(bytes) {
+  if (bytes.length >= 24 && [137, 80, 78, 71, 13, 10, 26, 10].every((x, i) => bytes[i] === x))
+    return 'image/png';
+  if (
+    bytes.length >= 16 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
+    String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
+  )
+    return 'image/webp';
+  return '';
+}
+async function importDishImage(file) {
+  assert(file?.size > 0 && file.size <= 12 * 1024 * 1024, '插画需小于或等于 12 MB');
+  const mime = dishMediaType(new Uint8Array(await file.slice(0, 32).arrayBuffer()));
+  assert(dishImageTypes.includes(mime), '请选择有效的 PNG 或 WebP 插画');
+  const url = URL.createObjectURL(new Blob([file], { type: mime }));
+  try {
+    const im = new Image();
+    im.src = url;
+    await im.decode();
+    assert(im.naturalWidth * im.naturalHeight <= 16000000, '插画像素总数需小于或等于 1600 万');
+    if (Math.max(im.naturalWidth, im.naturalHeight) <= 1440) {
+      return await new Promise((ok, no) => {
+        const reader = new FileReader();
+        reader.onload = () => ok(reader.result);
+        reader.onerror = () => no(reader.error);
+        reader.readAsDataURL(new Blob([file], { type: mime }));
+      });
+    }
+    const size = 1440 / Math.max(im.naturalWidth, im.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * size));
+    c.height = Math.max(1, Math.round(im.naturalHeight * size));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    // PNG fallback preserves transparency where WebP encoding is unavailable.
+    return c.toDataURL(mime, 0.9);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function artSelect() {
+  const r = get();
+  modal(
+    '<h2>成品插画</h2>' +
+      (recipeArt(r) ? pic(recipeArt(r), 'photo') : '<p class="meta">还没有专属插画</p>') +
+      '<div class="row">' +
+      fileInput('上传或替换插画', '.png,.webp,image/png,image/webp', 'writeDishIllustration(this.files[0])') +
+      btn('恢复默认插画', "setDishIllustration('',true)") +
+      '</div>' +
+      '<details><summary>选用已有插画</summary><div class="scroll-options">' +
+      dishChoices()
+        .map((name, i) => btn(esc(name), 'chooseExistingDish(' + i + ')'))
+        .join('') +
+      '</div></details>' +
+      (defaultDish(r.name) ? '' : '<p class="meta">这道菜暂无对应定稿。恢复默认后留空。</p>')
+  );
+}
+function dishChoices() {
+  return [...new Set([...Object.keys(dishCatalog), ...dishArtNames, ...Object.keys(db.art)])];
+}
+function chooseExistingDish(i) {
+  const name = dishChoices()[i];
+  if (name) setDishIllustration('', false, name);
+}
+async function writeDishIllustration(file) {
+  if (!file) return;
+  const recipeId = id;
+  try {
+    const data = await importDishImage(file);
+    if (page === 'detail' && id === recipeId) await setDishIllustration(data);
+  } catch (e) {
+    notice(e.message || '插画读取失败');
+  }
+}
+async function setDishIllustration(data, reset = false, name = '') {
+  const r = get(),
+    old = r.illustration,
+    linked = db.links[r.id],
+    oldDefault = r.defaultIllustration;
+  if (data) r.illustration = data;
+  else delete r.illustration;
+  if (reset) {
+    delete db.links[r.id];
+    r.defaultIllustration = true;
+  }
+  if (name) {
+    db.links[r.id] = name;
+    r.defaultIllustration = false;
+  }
+  if (await save()) {
+    closeModal();
+    render();
+    notice(data || name ? '插画已保存' : '已恢复默认');
+  } else {
+    if (old) r.illustration = old;
+    else delete r.illustration;
+    if (linked) db.links[r.id] = linked;
+    else delete db.links[r.id];
+    r.defaultIllustration = oldDefault;
+  }
+}
+function dishUpload(r) {
+  return (
+    '<div class="stack"><label>成品插画 · PNG / WebP<input type="file" accept=".png,.webp,image/png,image/webp" onchange="draftIllustration(this)"></label>' +
+    '<div id="dishDraft">' +
+    dishDraftPreview(r) +
+    '</div></div>'
+  );
+}
+function dishDraftPreview(r) {
+  return r.illustration
+    ? pic(r.illustration, 'thumb') + btn('移除上传的插画', 'clearDraftIllustration()', 'plain')
+    : '';
+}
+function clearDraftIllustration() {
+  delete draft.illustration;
+  $('#dishDraft').innerHTML = '';
+  saveDraft();
+}
+async function draftIllustration(el) {
+  if (!el.files.length) return;
+  const r = draft,
+    form = el.form;
+  form.dataset.loading = (+form.dataset.loading || 0) + 1;
+  try {
+    r.illustration = await importDishImage(el.files[0]);
+    if (draft === r && form.isConnected) $('#dishDraft').innerHTML = dishDraftPreview(r);
+  } catch (e) {
+    notice(e.message || '插画读取失败');
+  } finally {
+    form.dataset.loading--;
+    if (draft === r && form.isConnected && !+form.dataset.loading) saveDraft();
+  }
+}
+
+;
+const durationTokens = () =>
+  /(\d+(?:\.\d+)?)\s*(小时|分钟|分(?!钟)|秒钟|秒|hours?|hrs?|minutes?|mins?|seconds?|secs?)/gi;
+const stageWords = /^(?:提醒|取出|翻面|刷(?:蜂蜜|酱|油|蛋液)|涂(?:抹)?蜂蜜|手动确认)/;
+const stageNext = /^(?:然后|随后|再|接着|继续|返回|取出后|放回)/;
+const metadata = {
+  菜名: 'name',
+  名称: 'name',
+  分类: 'category',
+  菜系: 'cuisine',
+  成品份量: 'yield',
+  成品产量: 'yield',
+  产量: 'yield',
+  人数: 'servings',
+  适用人数: 'servings',
+  份量: 'servings',
+  准备时间: 'prep',
+  烹饪时间: 'cook',
+  腌制时间: 'marinate',
+  冷藏时间: 'chill',
+  静置时间: 'rest',
+  成品净重: 'weight',
+  来源: 'source',
+};
+const sections = {
+  食材: 'ing',
+  用料: 'ing',
+  原料: 'ing',
+  材料: 'ing',
+  主料: 'ing',
+  配料: 'ing',
+  准备食材: 'ing',
+  Ingredients: 'ing',
+  调味料: 'season',
+  调料: 'season',
+  辅料: 'season',
+  做法: 'step',
+  步骤: 'step',
+  制作: 'step',
+  制作方法: 'step',
+  制作步骤: 'step',
+  烹饪步骤: 'step',
+  Directions: 'step',
+  Instructions: 'step',
+  Method: 'step',
+  小贴士: 'notes',
+  备注: 'notes',
+  说明: 'notes',
+  替代: 'sub',
+  替代方案: 'sub',
+  可替代: 'sub',
+};
+const recipeHeads = [...Object.keys(metadata), ...Object.keys(sections)]
+  .sort((a, b) => b.length - a.length)
+  .join('|');
+const headPattern = new RegExp(
+  '^(?:[【\\[])?(' + recipeHeads + ')(?:[】\\]])?(?:\\s*[:：]\\s*(.*)|\\s*$)',
+  'i'
+);
+const inlineHeads = new RegExp('(?<=\\s|[;；。])(?=(?:' + recipeHeads + ')\\s*[:：])', 'i');
+
+function temperatureFields(text, warnings) {
+  const result = {};
+  const re =
+    /(?:(食物中心温度|鸡肉中心温度|内部温度|中心温度|中心|内部|烤箱(?:设定|温度)?|冷藏(?:温度)?|冰箱(?:温度)?)\s*(?:调至|达到|至|为|设为|预热至|预热|[:：=])?\s*)?([-−]?\d+(?:\.\d+)?)\s*(?:°\s*C|℃|摄氏度)/gi;
+  for (const m of text.matchAll(re)) {
+    const prefix = text.slice(Math.max(0, m.index - 22), m.index);
+    const label =
+      m[1] ||
+      (/(?:核心|中心|内部)(?:的?温度)?\s*(?:至少|达到|不低于|应为|到|需达)?\s*$/i.test(prefix)
+        ? '中心'
+        : /烤箱[^。；;]{0,12}(?:预热|设定|温度)[^。；;]{0,6}$/.test(prefix)
+          ? '烤箱'
+          : /(?:冷藏|冰箱)[^。；;]{0,5}$/.test(prefix)
+            ? '冷藏'
+            : '');
+    if (/^[-–~至]\s*\d+/.test(text.slice(m.index + m[0].length)) || /\d+\s*[-–~至]\s*$/.test(prefix)) {
+      warnings.push('温度范围需确认 · ' + text);
+      continue;
+    }
+    const key = /中心|内部/.test(label)
+      ? 'coreC'
+      : /烤箱/.test(label)
+        ? 'ovenC'
+        : /冷藏|冰箱/.test(label)
+          ? 'chillC'
+          : '';
+    if (!key) {
+      warnings.push('温度用途未确认 · ' + text);
+      continue;
+    }
+    const n = +m[2].replace('−', '-');
+    if (result[key] != null && n !== result[key]) {
+      warnings.push('同一阶段有多个温度 · ' + text);
+      delete result[key];
+    } else result[key] = n;
+  }
+  return result;
+}
+function stepFromText(text, warnings = []) {
+  const heat = [
+    ...new Set(
+      text.match(
+        /中大火|中小火|大火|中火|小火|微火|关火|上下火|上火|下火|热风|空气炸锅|水浴|冷藏|冷冻|室温静置|解冻/g
+      ) || []
+    ),
+  ].join(' · ');
+  const tokens = [...text.matchAll(durationTokens())];
+  const timingRemainder =
+    tokens.length > 1 ? text.slice(tokens[0].index + tokens[0][0].length, tokens.at(-1).index) : '';
+  const uncertain = /\d\s*[-–—~至]\s*\d|约\s*\d|\d\s*(?:秒|分|小时)\s*左右/.test(text);
+  const ungrouped = !!timingRemainder.replace(new RegExp(durationTokens().source, 'gi'), '').trim();
+  const sec = uncertain || ungrouped ? '' : durationSeconds(text) || '';
+  if (tokens.length && !sec) warnings.push('时长需确认 · ' + text);
+  return { text, heat, sec, ...temperatureFields(text, warnings) };
+}
+function splitStep(text, warnings) {
+  return text
+    .split(
+      /\s*[。；;]\s*|[，,]\s*(?=(?:继续|提醒|取出|翻面|刷|涂|再(?:烤|蒸|煮|放)|接着|随后|然后|返回|放回|(?:烤|蒸|煮|煎)\s*\d))/
+    )
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => stepFromText(x, warnings));
+}
+function combineStep(stageList) {
+  if (stageList.length === 1) return stageList[0];
+  const overall = { text: '', phases: stageList };
+  return overall;
+}
+function parseText(raw, source) {
+  const r = {
+    name: '',
+    category: '',
+    cuisine: '',
+    servings: '',
+    source,
+    ingredients: [],
+    steps: [],
+    notes: '',
+    partial: true,
+    status: '待尝试',
+    review: [],
+  };
+  let mode = '',
+    rawSteps = [],
+    alternatives = [],
+    notes = [],
+    warnings = r.review;
+  const lines = raw
+    .normalize('NFKC')
+    .split(/\r?\n/)
+    .flatMap((l) => l.split(inlineHeads))
+    .map((s) => s.trim().replace(/^[#\s]+/, ''))
+    .filter(Boolean);
+  for (let line of lines) {
+    const h = line.match(headPattern);
+    if (h) {
+      const key = Object.keys(metadata)
+        .concat(Object.keys(sections))
+        .find((k) => k.toLowerCase() === h[1].toLowerCase());
+      const v = (h[2] || '').trim();
+      const field = metadata[key];
+      if (field) {
+        if (!v) {
+          warnings.push('缺少' + key);
+          continue;
+        }
+        if (['prep', 'cook', 'marinate', 'chill', 'rest'].includes(field)) {
+          const seconds = durationSeconds(v);
+          if (seconds) r[field] = ['prep', 'cook'].includes(field) ? seconds / 60 : seconds;
+          else warnings.push(line);
+        } else if (field === 'servings') {
+          const m = v.match(/^(\d+(?:\.\d+)?)\s*(人份|人|份)?$/);
+          if (m && +m[1] > 0) r.servings = m[1];
+          else if (key === '份量') r.yield = v;
+          else warnings.push(line);
+        } else if (field === 'weight') {
+          const m = v.match(/^(\d+(?:\.\d+)?)\s*(?:g|克)?$/i);
+          if (m) r.weight = m[1];
+          else warnings.push(line);
+        } else r[field] = v;
+        continue;
+      }
+      mode = sections[key];
+      line = v;
+      if (!line) continue;
+    }
+    if (mode === 'sub') {
+      alternatives.push(line);
+      continue;
+    }
+    if (mode === 'notes') {
+      notes.push(line);
+      continue;
+    }
+    const ordinal = line.match(/^(?:(?:步骤\s*)?\d+[、.)）:]\s*|第[一二三四五六七八九十\d]+步[\s:、]*)(.+)$/);
+    if (ordinal) {
+      line = ordinal[1];
+      mode = 'step';
+    }
+    if (!mode) {
+      const serving = line.match(/^\(?\s*(\d+)\s*(?:人份|份|人)\s*\)?$/);
+      const title = line.match(/^(.+?)\s*\(\s*(\d+)\s*(?:人份|份|人)\s*\)$/);
+      if (serving) {
+        r.servings = serving[1];
+        continue;
+      }
+      if (title && !r.name) {
+        r.name = title[1];
+        r.servings = title[2];
+        continue;
+      }
+      if (parseIngredient(line).amount) {
+        mode = 'ing';
+      } else if (!r.name && line.length <= 60 && !/[。！？]/.test(line)) {
+        r.name = line;
+        continue;
+      }
+    }
+    if (
+      (mode === 'ing' || mode === 'season') &&
+      /^(?:将|先|预热|然后|最后|倒入|放入|翻面|取出|烤制)/.test(line) &&
+      !parseIngredient(line).amount
+    )
+      mode = 'step';
+    if (mode === 'step') {
+      rawSteps.push(line);
+      continue;
+    }
+    if (mode === 'ing' || mode === 'season') {
+      const triplet = line.split(/[,，]/);
+      const split =
+        triplet.length === 3 && /^(?:\d+(?:\.\d+)?|适量|少许)$/.test(triplet[1].trim())
+          ? [line]
+          : line.split(/[、;；,，]/);
+      for (let x of split.map((x) => x.trim()).filter(Boolean)) {
+        const item = parseIngredient(x, mode === 'season');
+        if (item.amount !== '' && item.name.length && item.name.length <= 45 && !/[。:：]/.test(item.name))
+          r.ingredients.push(item);
+        else warnings.push('用料待确认 · ' + x);
+      }
+    } else warnings.push(line);
+  }
+  for (let line of alternatives) {
+    const match = r.ingredients.find(
+      (i) => line.startsWith(i.name) && /(?:可用|换成|替代|替换|改用)/.test(line.slice(i.name.length))
+    );
+    if (match) match.alt = [match.alt, line].filter(Boolean).join('；');
+    else notes.push('替代 · ' + line);
+  }
+  const group = [];
+  for (let text of rawSteps) {
+    const ss = splitStep(text, warnings);
+    if (
+      ss.length === 1 &&
+      group.length &&
+      (stageWords.test(ss[0].text) ||
+        (group.at(-1).some((s) => !s.sec && stageWords.test(s.text)) && ss[0].sec) ||
+        (stageNext.test(ss[0].text) && ss[0].sec))
+    )
+      group.at(-1).push(...ss);
+    else group.push(ss);
+  }
+  r.steps = group.filter((g) => g.length).map(combineStep);
+  r.review = [...new Set(warnings)];
+  if (r.review.length) notes.push('待核对原文\n' + r.review.join('\n'));
+  r.notes = notes.join('\n');
+  return r;
+}
+
+;
+const recipeFormat = 'pinch-recipes';
+function validateStructuredRecipes(x) {
+  assert(x && x.format === recipeFormat && x.version === 1, '菜谱 JSON 协议版本不支持');
+  assert(Array.isArray(x.recipes) && x.recipes.length > 0 && x.recipes.length <= 250, '请提供 1～250 道菜谱');
+  const text = (v, max = 8000) => v === undefined || (typeof v === 'string' && v.length <= max);
+  const number = (v, min, max) =>
+    v === undefined || (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max);
+  function stage(s) {
+    assert(
+      s &&
+        typeof s.text === 'string' &&
+        s.text.trim() &&
+        text(s.text) &&
+        text(s.heat, 160) &&
+        number(s.sec, 0, 3599999) &&
+        number(s.ovenC, 0, 550) &&
+        number(s.coreC, -80, 550) &&
+        number(s.chillC, -80, 30),
+      '步骤、温度或计时字段格式不正确'
+    );
+  }
+  for (const r of x.recipes) {
+    assert(r && typeof r.name === 'string' && r.name.trim() && text(r.name, 150), '菜谱需要名称');
+    assert(
+      ['category', 'cuisine', 'yield', 'notes', 'source'].every((k) => text(r[k])),
+      '分类、菜系、成品份量、说明和来源须为文字'
+    );
+    assert(
+      number(r.servings, 0.01, 10000) &&
+        number(r.weight, 0, 1000000) &&
+        ['prep', 'cook', 'marinate', 'chill', 'rest'].every((k) => number(r[k], 0, 3599999)),
+      '份量或时长格式不正确'
+    );
+    assert(Array.isArray(r.ingredients) && Array.isArray(r.steps), '食材和步骤须为数组');
+    assert(
+      !r.illustration || dishImageURL(r.illustration) || dishAssetPath(r.illustration),
+      '成品插画格式不正确'
+    );
+    for (const i of r.ingredients)
+      assert(
+        i &&
+          typeof i.name === 'string' &&
+          i.name.trim() &&
+          text(i.name, 100) &&
+          (text(i.amount, 80) || number(i.amount, 0, 1000000)) &&
+          text(i.unit, 24) &&
+          text(i.amountNote, 400) &&
+          text(i.alt, 500) &&
+          (i.season === undefined || typeof i.season === 'boolean'),
+        '食材字段格式不正确'
+      );
+    for (const s of r.steps) {
+      stage(s);
+      if (s.phases !== undefined) {
+        assert(
+          Array.isArray(s.phases) && s.phases.length > 0 && s.phases.length <= 60 && !(s.sec > 0),
+          '有阶段的步骤请逐阶段设时长'
+        );
+        for (const p of s.phases) {
+          stage(p);
+          assert(p.phases === undefined, '阶段只支持一层');
+        }
+      }
+    }
+  }
+}
+const dishAssetPath = (s) =>
+  typeof s === 'string' &&
+  /^(?:illustrations\/)?[A-Za-z0-9][A-Za-z0-9_.-]{0,79}\.(png|webp)$/i.test(s) &&
+  !s.includes('..');
+async function readRecipeImport(file) {
+  if (!/\.zip$/i.test(file.name)) return unpack(file);
+  assert(file.size <= 96 * 1024 * 1024, '联合导入 ZIP 需小于或等于 96 MB');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let total = 0,
+    count = 0;
+  const files = fflate.unzipSync(bytes, {
+    filter: (f) => {
+      if (f.name !== 'pinch.json' && !dishAssetPath(f.name)) return false;
+      const max = f.name === 'pinch.json' ? 72 : 12;
+      total += f.originalSize;
+      count++;
+      assert(
+        f.originalSize <= max * 1024 * 1024 && total <= 112 * 1024 * 1024 && count <= 251,
+        '菜谱 ZIP 资源过大'
+      );
+      return true;
+    },
+  });
+  assert(Object.hasOwn(files, 'pinch.json'), 'ZIP 根目录缺少 pinch.json');
+  const x = JSON.parse(new TextDecoder().decode(files['pinch.json']));
+  if (x.format !== recipeFormat) return x;
+  validateStructuredRecipes(x);
+  const images = new Map();
+  for (const r of x.recipes) {
+    const key = r.illustration;
+    if (!dishAssetPath(key)) continue;
+    assert(Object.hasOwn(files, key), 'ZIP 缺少插画 ' + key);
+    if (!images.has(key)) images.set(key, await importDishImage(new Blob([files[key]])));
+    r.illustration = images.get(key);
+  }
+  return x;
+}
+async function validateImportedArt(r) {
+  if (!r.illustration) return;
+  assert(
+    dishImageURL(r.illustration) && r.illustration.length < 17 * 1024 * 1024,
+    '成品插画需使用 PNG 或 WebP 数据，或放进 ZIP 联合导入'
+  );
+  const img = new Image();
+  img.src = r.illustration;
+  await img.decode();
+  assert(img.naturalWidth * img.naturalHeight <= 16000000, '插画像素总数需小于或等于 1600 万');
 }
 
 ;
@@ -3598,131 +4206,14 @@ function parseIngredient(line, season = false) {
     ),
   };
 }
-function stepFromText(text) {
-  const matches =
-    text.match(
-      /(?:中大火|中小火|大火|中火|小火|微火|关火|上下火|上火|下火|预热|热风|空气炸锅|水浴|冷藏|冷冻|室温静置|解冻|\d+\s*(?:℃|°\s*C|摄氏度))/gi
-    ) || [];
-  return { text, heat: [...new Set(matches)].join(' · '), sec: durationSeconds(text) || '' };
-}
-function parseText(raw, source) {
-  const r = {
-    name: '',
-    category: '',
-    cuisine: '',
-    servings: '',
-    source,
-    ingredients: [],
-    steps: [],
-    notes: '',
-    partial: true,
-    status: '待尝试',
-  };
-  let mode = '',
-    extras = [];
-  const lines = raw
-    .normalize('NFKC')
-    .split(/\r?\n/)
-    .flatMap((l) =>
-      l.split(/(?=\s*(?:调味料|调料|做法|步骤|制作方法|备注|小贴士)\s*[:：])|(?=\s+\d+[.、)]\s*)/)
-    )
-    .map((s) => s.trim().replace(/^[#\s]+/, ''))
-    .filter(Boolean);
-  for (let line of lines) {
-    const meta = line.match(
-      /^(菜名|名称|分类|菜系|份量|人数|适用人数|准备时间|烹饪时间|腌制时间|冷藏时间|静置时间)\s*[:：]?\s*(.+)$/
-    );
-    if (meta) {
-      const [, key, v] = meta;
-      if (key === '菜名' || key === '名称') r.name = v;
-      else if (key === '分类' || key === '菜系') r[key === '分类' ? 'category' : 'cuisine'] = v;
-      else if (/人数|份量/.test(key)) {
-        const n = v.match(/^(\d+(?:\.\d+)?)\s*(?:人|份|$)/);
-        if (n && !/[-–~至]/.test(v)) r.servings = n[1];
-        else extras.push(line);
-      } else {
-        const n = durationSeconds(v),
-          field = {
-            准备时间: 'prep',
-            烹饪时间: 'cook',
-            腌制时间: 'marinate',
-            冷藏时间: 'chill',
-            静置时间: 'rest',
-          }[key];
-        if (n) r[field] = /prep|cook/.test(field) ? n / 60 : n;
-        else extras.push(line);
-      }
-      continue;
-    }
-    let h = line.match(
-      /^[【\[]?(食材|用料|原料|材料|主料|配料|调味料|调料|辅料|准备食材|做法|步骤|制作方法|小贴士|备注|Ingredients|Directions|Instructions|Method)[】\]]*\s*[:：]?\s*(.*)$/i
-    );
-    if (h) {
-      mode = /调|辅/.test(h[1])
-        ? 'season'
-        : /做法|步骤|制作|direction|instruct|method/i.test(h[1])
-          ? 'step'
-          : /贴士|备注/.test(h[1])
-            ? 'notes'
-            : 'ing';
-      line = h[2];
-      if (!line) continue;
-    }
-    const num = line.match(/^(?:步骤\s*)?\d+[、.)）:]\s*(.+)$/);
-    if (num) {
-      line = num[1];
-      mode = 'step';
-    }
-    if (/^(?:第[一二三四五六七八九十\d]+步)[\s:、]*/.test(line)) {
-      mode = 'step';
-      line = line.replace(/^第[一二三四五六七八九十\d]+步[\s:、]*/, '');
-    }
-    if (
-      (mode === 'ing' || mode === 'season' || !mode) &&
-      !num &&
-      /(?:切好|放入|倒入|下锅|烧热|翻面|腌制|搅拌|收汁|焯水|^将|^先|^然后|^最后|^把)/.test(line) &&
-      (!parseIngredient(line).amount || /分钟|秒|小时/.test(line))
-    )
-      mode = 'step';
-    if (!mode) {
-      const serving = line.match(/^\(?\s*(\d+)\s*(?:人份|份|人)\s*\)?$/);
-      if (serving) {
-        r.servings = serving[1];
-        continue;
-      }
-      if (parseIngredient(line).amount) mode = 'ing';
-      else if (!r.name) {
-        const title = line.match(/^(.+?)\s*\(\s*(\d+)\s*(?:人份|份|人)\s*\)$/);
-        if (title) {
-          r.name = title[1];
-          r.servings = title[2];
-        } else if (line.length <= 60 && !/[。！？]/.test(line)) r.name = line;
-        else extras.push(line);
-        continue;
-      }
-    }
-    if (mode === 'ing' || mode === 'season') {
-      const triplet = line.split(/[,，]/);
-      const split =
-        triplet.length === 3 &&
-        new RegExp('^\\s*(?:' + amountPattern + '|' + softAmounts + ')\\s*$').test(triplet[1])
-          ? [line]
-          : line.split(/[、;；,，]/);
-      split.filter((x) => x.trim()).forEach((x) => r.ingredients.push(parseIngredient(x, mode === 'season')));
-    } else if (mode === 'step' && line) {
-      for (const sentence of line.split(/(?<=[。；;])\s*/).filter((s) => s.trim()))
-        r.steps.push(stepFromText(sentence.trim()));
-    } else if (mode === 'notes') r.notes += (r.notes ? '\n' : '') + line;
-    else extras.push(line);
-  }
-  if (extras.length) r.notes += (r.notes ? '\n\n' : '') + '待核对原文\n' + extras.join('\n');
-  return r;
-}
+
 let batchEditing = false,
   batchRecipes = [],
   batchOrigin = null,
   batchIndex = 0;
-function importJSON(a) {
+async function importJSON(a) {
+  assert(a && typeof a === 'object', '无法读取菜谱 JSON');
+  if (a.format !== undefined) validateStructuredRecipes(a);
   assert(!a.shopping, '这是整库备份，请从「我的」恢复。');
   const list = Array.isArray(a)
     ? a
@@ -3757,6 +4248,7 @@ function importJSON(a) {
       partial: r.partial ?? true,
     };
   });
+  for (const recipe of batchRecipes) await validateImportedArt(recipe);
   batchOrigin = a.kind === 'pinch-recipe' ? a : null;
   batchRecipes = validate({ recipes: batchRecipes, logs: [], shopping: [] }).recipes;
   if (batchOrigin)
@@ -3772,7 +4264,13 @@ function reviewBatch() {
       batchRecipes
         .map((r, i) =>
           btn(
-            esc(r.name) + ' · ' + r.ingredients.length + ' 项食材 / ' + r.steps.length + ' 步',
+            (r.illustration ? pic(r.illustration, 'thumb') : '') +
+              esc(r.name) +
+              ' · ' +
+              r.ingredients.length +
+              ' 项食材 / ' +
+              r.steps.length +
+              ' 步',
             'editBatch(' + i + ')'
           )
         )
@@ -3857,25 +4355,97 @@ function setupViewport() {
   document.addEventListener('focusin', sync);
   document.addEventListener('focusout', () => requestAnimationFrame(sync));
 }
-async function useOffline() {
-  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+const offlineState = { shell: '正在连接', imports: '尚未缓存', details: '' };
+let offlineReg, offlineTimeout;
+function offlineStatusHTML() {
+  return (
+    '<p class="note" id="offline">核心离线 · ' +
+    esc(offlineState.shell) +
+    '<br>识字和 PDF · ' +
+    esc(offlineState.imports) +
+    (offlineState.details ? '<br><small>' + esc(offlineState.details) + '</small>' : '') +
+    '</p>' +
+    btn('重新检查离线资源', 'refreshOffline()', 'plain red')
+  );
+}
+function showOffline() {
+  const el = $('#offline');
+  if (!el) return;
+  const box = document.createElement('div');
+  box.innerHTML = offlineStatusHTML();
+  el.replaceWith(box.firstElementChild);
+}
+function requestOffline() {
+  const controller = navigator.serviceWorker.controller || offlineReg?.active;
+  if (!controller) return;
+  clearTimeout(offlineTimeout);
+  controller.postMessage({ type: 'pinch-status', release: '0.9.3', warm: navigator.onLine });
+  offlineTimeout = setTimeout(() => {
+    offlineState.shell = '未收到当前版本响应';
+    offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
+    showOffline();
+  }, 5000);
+}
+async function refreshOffline() {
+  if (!offlineReg) {
+    await useOffline();
+    return;
+  }
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-    const version = $('meta[name=pinch-release]').content;
-    const send = () => {
-      const controller = navigator.serviceWorker.controller || reg.active;
-      if (controller) controller.postMessage({ type: 'warm', version });
-    };
-    navigator.serviceWorker.addEventListener('message', (e) => {
-      if (e.data?.type !== 'offline-ready' || e.data.version !== version) return;
-      offline = true;
-      if ($('#offline')) $('#offline').textContent = '离线资源已就绪';
-    });
-    await navigator.serviceWorker.ready;
-    send();
-    navigator.serviceWorker.addEventListener('controllerchange', send);
-    addEventListener('online', send);
+    await offlineReg.update();
   } catch {}
+  requestOffline();
+}
+async function useOffline() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') {
+    offlineState.shell = '当前打开方式不支持服务工作线程';
+    showOffline();
+    return;
+  }
+  navigator.serviceWorker.addEventListener('message', offlineMessage);
+  navigator.serviceWorker.addEventListener('controllerchange', requestOffline);
+  addEventListener('online', requestOffline);
+  try {
+    offlineReg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    if (offlineReg.active) requestOffline();
+    else {
+      offlineState.shell = '正在安装网页缓存';
+      showOffline();
+      if (offlineReg.installing)
+        offlineReg.installing.addEventListener('statechange', (e) => {
+          if (e.target.state === 'redundant' && !offlineReg.active) {
+            offlineState.shell = '安装失败';
+            offlineState.details = '请确认 Pages 的 0.9.3 全部文件已部署。';
+            showOffline();
+          }
+        });
+    }
+    navigator.serviceWorker.ready.then(requestOffline);
+  } catch {
+    offlineState.shell = '无法注册离线服务';
+    offlineState.details = '请从 GitHub Pages 的 HTTPS 地址打开。';
+    showOffline();
+  }
+}
+function offlineMessage(e) {
+  const s = e.data;
+  if (s?.type !== 'offline-status') return;
+  clearTimeout(offlineTimeout);
+  if (s.release !== '0.9.3') {
+    offlineState.shell = '网页与缓存版本不同';
+    offlineState.details = '联网关闭本页后重新打开。';
+    showOffline();
+    return;
+  }
+  offline = !!s.core;
+  offlineState.shell = s.core ? '已就绪' : '缓存不完整';
+  offlineState.imports = !s.missing.length
+    ? '已就绪'
+    : s.settled || !navigator.onLine
+      ? '暂不可完全离线'
+      : '正在准备';
+  offlineState.details = s.failed?.length ? '缺少 ' + s.failed.join('、') : '';
+  showOffline();
 }
 setupViewport();
 boot();
