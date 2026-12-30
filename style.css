@@ -750,3 +750,101 @@ nav button:nth-child(3)::after {display:none!important}
 @keyframes salt-point{25%{transform:rotate(7deg) translateY(-2px)}}
 @keyframes salt-look{35%,52%{opacity:1}}
 @keyframes salt-signal{20%,64%{opacity:1;transform:translateY(-1px)}}
+/* The dock moves as one block. Keep the center of each touch target above the gesture area. */
+:root{
+  --dock-nudge:max(clamp(0px,calc(env(safe-area-inset-bottom) - 10px),6px),clamp(0px,calc(env(safe-area-inset-bottom) - 17px),10px));
+  --form-return-top:max(8px,env(safe-area-inset-top));
+}
+nav{--dock-offset:var(--dock-nudge)}
+body[data-page=add] header,body[data-page=edit] header{display:none}
+body[data-page=add] #app,body[data-page=edit] #app{padding-top:46px}
+.recipe-back{position:fixed;left:max(16px,env(safe-area-inset-left));top:var(--form-return-top);z-index:5;
+  display:flex;align-items:center;gap:7px;min-height:44px;background:var(--bg);padding:6px 12px;
+  color:var(--ink);border:1px solid var(--line);border-radius:3px;}
+.repair-option{justify-content:flex-start;align-items:start;padding:9px 0;border-top:1px solid var(--line);gap:10px}
+.repair-option small{display:block;margin-top:4px}
+.timer-summary{margin:4px 0 8px;display:grid;gap:4px}
+.timer-summary .planned{font-variant-numeric:tabular-nums}
+.timer-summary ol{margin:5px 0 6px;padding-left:22px}
+.timer-summary summary{padding:3px 0}
+.timer-summary li{margin-top:3px}
+#barTotal:not(:empty){font-size:11px;white-space:nowrap;}
+#timerbar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:center;min-height:38px;padding-inline:10px;}
+#barName{min-width:0;max-width:min(52vw,460px);}
+#barClock,#barTotal{flex:none;}
+
+.salt-rig{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.salt-part{transform-box:view-box}
+.salt-left-leg{transform-origin:108px 224px}
+.salt-right-leg{transform-origin:172px 222px}
+.salt-left-arm{transform-origin:80px 137px}
+.salt-right-arm{transform-origin:209px 145px}
+.salt-torso{transform-origin:143px 207px}
+.salt-mouth{transform-origin:160px 151px}
+.salt-moving,.salt-eyes,.salt-mouth,.salt-idle-eyes{opacity:0}
+[data-motion] .salt-idle-eyes{animation:none}
+.salt-idle-eyes{animation:salt-idle-blink 8s steps(1,end) infinite}
+[data-motion="blink"] .salt-idle-eyes{animation:salt-blink .48s steps(1,end)}
+[data-motion]:not([data-motion="blink"]) .salt-rest{opacity:0}
+[data-motion]:not([data-motion="blink"]) .salt-moving{opacity:1}
+[data-motion="wave"] .salt-right-arm,[data-motion="entrance"] .salt-right-arm{animation:salt-wave-hand .86s ease-in-out}
+[data-motion="wave"] .salt-left-arm,[data-motion="entrance"] .salt-left-arm{animation:salt-loose-arm .86s ease-in-out}
+[data-motion="wave"] .salt-mouth,[data-motion="celebrate"] .salt-mouth{animation:salt-smile .95s ease-out}
+[data-motion="walk"] .salt-left-leg{animation:salt-step-left .47s ease-in-out 2}
+[data-motion="walk"] .salt-right-leg{animation:salt-step-right .47s ease-in-out 2}
+[data-motion="walk"] .salt-torso{animation:salt-torso-walk .47s ease-in-out 2}
+[data-motion="walk"] .salt-left-arm{animation:salt-arm-walk .47s ease-in-out 2}
+[data-motion="walk"] .salt-right-arm{animation:salt-arm-walk .47s ease-in-out 2 reverse}
+[data-motion="jump"] .salt-torso,[data-motion="celebrate"] .salt-torso{animation:salt-jump-torso .9s cubic-bezier(.37,.04,.31,1)}
+[data-motion="jump"] .salt-left-leg,[data-motion="celebrate"] .salt-left-leg{animation:salt-jump-left .9s ease-in-out}
+[data-motion="jump"] .salt-right-leg,[data-motion="celebrate"] .salt-right-leg{animation:salt-jump-right .9s ease-in-out}
+[data-motion="jump"] .salt-left-arm,[data-motion="celebrate"] .salt-left-arm{animation:salt-jump-arm-left .9s ease-out}
+[data-motion="jump"] .salt-right-arm,[data-motion="celebrate"] .salt-right-arm{animation:salt-jump-arm-right .9s ease-out}
+[data-motion="peek"] .salt-torso{animation:salt-peek-torso .92s ease-in-out}
+[data-motion="peek"] .salt-left-arm,[data-motion="peek"] .salt-right-arm{animation:salt-peek-arm .92s ease-in-out}
+[data-motion="peek"] .salt-left-leg,[data-motion="peek"] .salt-right-leg{animation:salt-peek-leg .92s ease-in-out}
+[data-motion="peek"] .salt-eyes,[data-motion="celebrate"] .salt-eyes{animation:salt-blink .45s steps(1,end)}
+@keyframes salt-idle-blink{0%,91%,94%,100%{opacity:0}92%,93%{opacity:1}}
+@keyframes salt-blink{0%,30%,70%,100%{opacity:0}32%,62%{opacity:1}}
+@keyframes salt-smile{0%,10%,100%{opacity:0}32%,65%{opacity:1}}
+@keyframes salt-wave-hand{0%,100%{transform:none}20%,66%{transform:rotate(14deg)}44%,82%{transform:rotate(-8deg)}}
+@keyframes salt-loose-arm{0%,100%{transform:none}28%,66%{transform:rotate(-5deg)}}
+@keyframes salt-step-left{0%,50%,100%{transform:none}25%{transform:translate(-10px,-8px) rotate(10deg)}75%{transform:rotate(-8deg)}}
+@keyframes salt-step-right{0%,50%,100%{transform:none}25%{transform:rotate(8deg)}75%{transform:translate(11px,-9px) rotate(-11deg)}}
+@keyframes salt-torso-walk{0%,50%,100%{transform:none}25%,75%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes salt-arm-walk{0%,50%,100%{transform:none}25%{transform:rotate(6deg)}75%{transform:rotate(-5deg)}}
+@keyframes salt-jump-torso{0%,100%{transform:none}20%,80%{transform:translateY(5px) scale(1.03,.97)}46%{transform:translateY(-22px)}}
+@keyframes salt-jump-left{0%,100%{transform:none}20%,80%{transform:translateY(3px) rotate(5deg)}46%{transform:translate(-3px,-18px) rotate(12deg)}}
+@keyframes salt-jump-right{0%,100%{transform:none}20%,80%{transform:translateY(3px) rotate(-5deg)}46%{transform:translate(3px,-20px) rotate(-13deg)}}
+@keyframes salt-jump-arm-left{0%,100%{transform:none}20%,80%{transform:translateY(3px)}46%{transform:translate(0,-21px) rotate(15deg)}}
+@keyframes salt-jump-arm-right{0%,100%{transform:none}20%,80%{transform:translateY(3px)}46%{transform:translate(0,-21px) rotate(-12deg)}}
+@keyframes salt-peek-torso{0%,100%{transform:none}38%,62%{transform:translate(-10px,5px) rotate(-6deg)}}
+@keyframes salt-peek-arm{0%,100%{transform:none}38%,62%{transform:translate(-7px,4px) rotate(-4deg)}}
+@keyframes salt-peek-leg{0%,100%{transform:none}38%,62%{transform:translateX(-4px) rotate(4deg)}}
+.salt-offscreen .salt-idle-eyes,.hidden-view .salt-idle-eyes{animation-play-state:paused}
+.salt-slot{width:72px;min-height:80px;flex:0 0 72px;overflow:hidden;position:relative;align-self:center;pointer-events:none}
+.salt-slot .salt-rig{width:57px;margin:auto;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+.salt-slot[data-visible] .salt-rig{opacity:1;transform:none}
+.salt-with-scene{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.salt-with-scene > :first-child{min-width:0;flex:1}
+.salt-with-scene .heading{margin:13px 0}
+#alarm .salt-slot{min-height:56px;width:44px;flex-basis:44px}
+#alarm .salt-rig{width:36px}
+#splash{background:#faf2e0;color:#173650}
+#splash .mascot{width:min(22vw,108px);animation:none}
+#splash .salt-rig{width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){
+  .salt-rig *{animation:none!important}
+  .salt-rig .salt-rest{opacity:1!important}
+  .salt-rig .salt-moving,.salt-rig .salt-idle-eyes{opacity:0!important}
+  .salt-slot .salt-rig{transition:none}
+}
+.less-motion .salt-rig *{animation:none!important}
+.less-motion .salt-rig .salt-rest{opacity:1!important}
+.less-motion .salt-rig .salt-moving,.less-motion .salt-rig .salt-idle-eyes{opacity:0!important}
+.less-motion .salt-slot .salt-rig{transition:none}
+[data-motion="walk"] .salt-moving{animation:salt-travel .94s ease-in-out}
+.salt-shoulder{opacity:0}
+[data-motion="peek"] .salt-shoulder{animation:salt-join .92s steps(1,end)}
+@keyframes salt-travel{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(8px)}}
+@keyframes salt-join{0%,88%,100%{opacity:0}18%,72%{opacity:1}}

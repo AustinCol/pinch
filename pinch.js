@@ -1204,28 +1204,18 @@ function theme() {
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => db && theme());
 function go(p) {
-  if (['edit', 'record'].includes(page) && p !== page && !confirm('确定离开编辑页？未提交的制作记录会丢失。'))
-    return;
-  if (page === 'edit') saveDraft();
-  if (p === 'share') logIndex = 0;
-  page = p;
-  render();
-  scrollTo(0, 0);
+  return routePage({ page: p });
 }
 function done(p) {
-  page = p;
-  render();
-  scrollTo(0, 0);
+  return routePage({ page: p }, true);
 }
-function openR(k) {
+function openR(k, confirmed = false) {
   logIndex = 0;
   photoMode = false;
-  prev = ['home', 'later', 'reverse', 'me', 'calendar', 'random', 'stats'].includes(page) ? page : 'home';
-  id = k;
-  scale = 1;
-  check.clear();
-  step = 0;
-  go('detail');
+  const from = ['home', 'later', 'reverse', 'me', 'calendar', 'random', 'stats'].includes(page)
+    ? page
+    : 'home';
+  return routePage({ page: 'detail', id: k, prev: from, step: 0, scale: 1, check: [] }, confirmed);
 }
 function render() {
   if (page !== 'cook' && wake) {
@@ -1266,6 +1256,7 @@ function render() {
       '<div class="bar note">已有一周没有备份' + btn('导出 ZIP', 'backup();render()', 'plain') + '</div>'
     );
   if (page === 'add') hints();
+  if (recipeFormPages.has(page)) $('#app').insertAdjacentHTML('afterbegin', formBackControl());
   if (page === 'add' && db.draft)
     $('#app').insertAdjacentHTML(
       'afterbegin',
@@ -1289,7 +1280,7 @@ document.addEventListener('click', (e) => {
   }
 });
 window.addEventListener('beforeunload', (e) => {
-  if (['edit', 'record'].includes(page)) {
+  if (page === 'record' || hasRecipeChanges()) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -1380,10 +1371,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveDraft();
 });
 function resumeDraft() {
+  editorFromAdd = page === 'add';
   if (!db.draft) return;
   id = db.draft.id || '';
   draft = clone(db.draft);
   if (!get()) delete draft.id;
+  draftDirty = true;
   go('edit');
 }
 function discardDraft() {
@@ -1394,14 +1387,17 @@ function discardDraft() {
   }
 }
 function startEdit(r, isBatch = false) {
+  editorFromAdd = page === 'add';
   batchEditing = isBatch;
   draft = clone(r || { name: '', status: '待尝试', partial: false, ingredients: [{}], steps: [{}] });
+  draftDirty = !!(r?.imported || isBatch);
   go('edit');
 }
 const upload = (label, n, obj) =>
   `<label>${label}<input type="file" accept="image/*" onchange="loadPhoto(this,'${n}')"></label><div id="pv${n}">${obj.photo ? pic(obj.photo) + btn('移除', 'removePhoto("' + n + '")', 'plain red') : ''}</div>`;
 const photoObj = (n) => (n === 'log' ? logDraft : n === 'cover' ? draft : stepPath(draft, n));
 function removePhoto(n) {
+  markRecipeDraft();
   photoObj(n).photo = '';
   $('#pv' + n).innerHTML = '';
 }
@@ -1412,6 +1408,7 @@ async function loadPhoto(el, n) {
   form.dataset.loading = +form.dataset.loading + 1 || 1;
   try {
     ob.photo = await photoFile(el.files[0]);
+    markRecipeDraft();
     $('#pv' + n).innerHTML = pic(ob.photo) + btn('移除', 'removePhoto("' + n + '")', 'plain red');
   } catch {
     alert('无法读取图片');
@@ -1435,7 +1432,7 @@ ${cb('partial', '资料仍待补全', r.partial)}${cb('often', '常做', r.often
 ${cut('食材与调味料')}<div id="ings">${ingFields()}</div>${btn('＋ 加一项食材', "alter('ingredients',-1)")}
 ${cut('制作步骤')}<div id="steps">${stepFields()}</div>${btn('＋ 加一步', "alter('steps',-1)")}
 ${field('source', '来源或链接', r.source)}${ta('notes', '配方说明', r.notes)}
-<div class="pair">${btn('取消', "go('" + (r.id ? 'detail' : 'home') + "')")}<button class="primary">${batchEditing ? '保存预览修改' : '保存菜谱'}</button></div></form>`
+<div class="pair">${btn('取消', 'closeRecipePage()')}<button class="primary">${batchEditing ? '保存预览修改' : '保存菜谱'}</button></div></form>`
   );
 }
 function ingFields() {
@@ -1486,6 +1483,18 @@ function readDraft() {
 }
 function alter(k, i, up) {
   if (!readDraft()) return;
+  markRecipeDraft();
+  const hasActiveStep =
+    k === 'steps' &&
+    i >= 0 &&
+    draft.id &&
+    db.timers.some(
+      (t) => t.key?.startsWith(draft.id + ':') && t.state !== 'done' && (!t.rang || t.state === 'waiting')
+    );
+  if (hasActiveStep) {
+    notice('先结束这道菜正在运行的计时，再调整步骤顺序或删除步骤。');
+    return;
+  }
   let a = draft[k];
   if (i < 0) a.push({});
   else if (up) [a[i - 1], a[i]] = [a[i], a[i - 1]];
@@ -1526,9 +1535,9 @@ async function storeRecipe(e) {
       originalImage = '';
     }
     importSource = importText = '';
-    page = 'home';
+    draftDirty = addDirty = false;
     resetFilters();
-    openR(r.id);
+    openR(r.id, true);
     notice('菜谱已保存');
     beep(false, 'done');
   }
@@ -1583,7 +1592,7 @@ ${r.ingredients.length ? `<div class="line sp portion">${btn('−', 'adjust(scal
 ${cut('制作步骤')}${r.steps.map((s, i) => '<div class="panel"><b class="num">' + String(i + 1).padStart(2, '0') + '</b> ' + stepText(s, i) + '</div>').join('') || empty('还没有步骤，可在编辑页补全')}
 ${r.source ? '<p class="meta pad">来源 · ' + (/^https?:\/\//i.test(r.source) ? '<a target="_blank" rel="noreferrer" href="' + esc(r.source) + '">' + esc(r.source) + '</a>' : esc(r.source)) + '</p>' : ''}
 ${cut('制作记录 · ' + logs(r).length)}${logRows(logs(r))}
-<div class="row cut">${btn('成品插画', 'artSelect()')}${btn('导出菜谱', 'exportRecipe()')}${btn('删除', 'delRecipe()', 'plain red')}</div>`;
+<div class="row cut">${btn('成品插画', 'artSelect()')}${repairCandidates(r).length ? btn('检查旧版误识别', 'openRepair(id)') : ''}${btn('导出菜谱', 'exportRecipe()')}${btn('删除', 'delRecipe()', 'plain red')}</div>`;
 }
 const nutNames = ['热量', '蛋白质', '碳水', '脂肪', '膳食纤维', '糖', '钠', '饱和脂肪'];
 function nutritionFields(v, i) {
@@ -1784,7 +1793,7 @@ function pick(a) {
 function random() {
   return (
     back() +
-    title('PICK ONE', '今天吃什么？') +
+    saltHeading(title('PICK ONE', '今天吃什么？'), 'random') +
     sel(
       'random',
       '分类',
@@ -1825,7 +1834,7 @@ function cook() {
     s = r.steps[step];
   return (
     back('detail') +
-    title('STEP ' + (step + 1) + ' / ' + r.steps.length, esc(r.name)) +
+    saltHeading(title('STEP ' + (step + 1) + ' / ' + r.steps.length, esc(r.name)), 'cook') +
     '<progress value="' +
     (step + 1) +
     '" max="' +
@@ -1837,7 +1846,7 @@ function cook() {
     '</div><div class="pair">' +
     btn('上一步', 'step--;render()', '', !step ? 'disabled' : '') +
     (step === r.steps.length - 1
-      ? btn('完成并记录', "saltAction('done');beep(false,'done');startLog()", 'primary')
+      ? btn('完成并记录', "beep(false,'done');startLog();saltAction('done')", 'primary')
       : btn('下一步', 'step++;render()', 'primary')) +
     '</div><details><summary>查看食材 · ' +
     scale +
@@ -1857,7 +1866,7 @@ function record() {
   let l = logDraft,
     rate = [['', '暂不评分'], 5, 4, 3, 2, 1];
   return (
-    title('COOKING NOTES', esc(get().name)) +
+    saltHeading(title('COOKING NOTES', esc(get().name)), 'record') +
     `<form class="stack" onsubmit="storeLog(event)"><div class="matrix">${field('date', '制作日期', l.date, 'type="date" max="' + today() + '"')}${field('mins', '实际用时 / 分钟', l.mins, num)}${sel('rating', '口味', rate, l.rating)}${sel('satisfaction', '满意度', rate, l.satisfaction)}</div>${ta('notes', '这次怎么做的', l.notes)}${ta('fail', '失败原因', l.fail)}${ta('improve', '下次改进', l.improve)}${upload('这次的成品', 'log', l)}<div class="pair">${btn('取消', "go('detail')")}<button class="primary">保存记录</button></div>${l.key ? btn('删除这条记录', 'delLog()', 'plain red') : ''}</form>`
   );
 }
@@ -1876,6 +1885,10 @@ async function storeLog(e) {
   get().status = '已实做';
   if (await save()) {
     done('detail');
+    const description = $('#app .line.pad');
+    if (description && !description.querySelector('[data-salt-scene]')) {
+      description.insertAdjacentHTML('beforeend', saltSlot('detail'));
+    }
     saltAction('done');
     beep(false, 'done');
   }
@@ -2043,10 +2056,11 @@ ${soundControls()}
 ${preferencesUI()}
 <details><summary>自定义分类</summary><form class="line" onsubmit="event.preventDefault();newCat(this.elements.cat.value)"><input name="cat" required><button>添加</button></form>${db.categories.map((n, i) => '<div class="line"><span class="grow">' + esc(n) + '</span>' + btn('改名', 'changeCat(' + i + ')', 'plain') + ib('x', '移除分类', 'changeCat(' + i + ',true)') + '</div>').join('')}</details>
 ${cut('存档与恢复')}<div class="row">${btn('导出完整 ZIP', 'backup()', 'primary')}${fileInput('恢复备份', '.zip,.json', 'previewBackup(this.files[0])')}${btn('查看自动备份', 'previewBackup()')}</div>
+${btn('检查旧菜谱误识别', 'openRepair()', 'plain red')}
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.3 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.4 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -2303,6 +2317,7 @@ function correctWord(w, n) {
   hints();
 }
 function setRaw(v) {
+  addDirty = true;
   assert(v.trim(), '未识别到文字，请选择清晰图片');
   importText = v;
   if ($('#raw')) $('#raw').value = v;
@@ -2975,9 +2990,7 @@ function preferenceHint(name) {
 ;
 let audioCtx,
   lastTap = 0,
-  activeTone = null,
-  saltTimeout,
-  saltVisible = true;
+  activeTone = null;
 function unlock(create = true) {
   try {
     if (!audioCtx && create) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -3116,41 +3129,6 @@ function soundControls() {
     ' onchange="db.reduceMotion=this.checked;save();theme()">减少动画</label>'
   );
 }
-function saltAction(state) {
-  if (
-    !saltVisible ||
-    document.hidden ||
-    db?.reduceMotion ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-    return;
-  const s = $('#salt');
-  if (!s) return;
-  s.dataset.action = '';
-  clearTimeout(saltTimeout);
-  requestAnimationFrame(() => {
-    s.dataset.action = state;
-    saltTimeout = setTimeout(() => {
-      s.dataset.action = '';
-    }, 680);
-  });
-}
-function greet() {
-  const date = today().slice(5);
-  saltAction(['01-01', '10-31', '12-25'].includes(date) ? 'season' : 'hello');
-  beep();
-}
-function setupSalt() {
-  document.addEventListener('visibilitychange', () =>
-    document.body.classList.toggle('hidden-view', document.hidden)
-  );
-  const s = $('#salt');
-  if ('IntersectionObserver' in window)
-    new IntersectionObserver(([e]) => {
-      saltVisible = e.isIntersecting;
-      s.classList.toggle('offscreen', !saltVisible);
-    }).observe(s);
-}
 const clock = (seconds) => {
   const s = Math.max(0, Math.ceil(seconds || 0)),
     p = (n) => String(n).padStart(2, '0');
@@ -3158,6 +3136,57 @@ const clock = (seconds) => {
 };
 const left = (t) => (t.end ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : t.left);
 const timerFor = (key) => db.timers.find((t) => t.key === key);
+function stageSnapshot(t) {
+  if (!t.phases?.length) return null;
+  const index = Math.max(0, Math.min(t.phases.length - 1, Number.isInteger(t.phase) ? t.phase : 0));
+  const later = t.state === 'done' ? [] : t.phases.slice(index + 1);
+  const current = t.phases[index];
+  const remaining =
+    t.state === 'done' ? 0 : Math.max(0, left(t) || 0) + later.reduce((n, p) => n + (Number(p.sec) || 0), 0);
+  const manual = t.state === 'done' ? 0 : (!+current.sec ? 1 : 0) + later.filter((p) => !+p.sec).length;
+  return { index, later, current, remaining, manual };
+}
+function phaseSummary(t) {
+  const info = stageSnapshot(t);
+  if (!info) return '';
+  const { index, later, current, remaining, manual } = info;
+  const status =
+    t.state === 'waiting' ? ' · 等待确认' : t.state === 'done' ? ' · 已完成' : !t.end ? ' · 已暂停' : '';
+  return (
+    '<div class="timer-summary meta"><b>第 ' +
+    (index + 1) +
+    ' / ' +
+    t.phases.length +
+    ' 阶段' +
+    status +
+    '</b>' +
+    '<span>' +
+    esc(current.text || '当前操作') +
+    '</span>' +
+    '<span>剩余阶段 ' +
+    later.length +
+    ' &nbsp; · &nbsp; 总剩余计时 <strong class="planned" data-total-clock="' +
+    t.id +
+    '">' +
+    clock(remaining) +
+    '</strong>' +
+    (manual ? '，另有 ' + manual + ' 项手动确认' : '') +
+    '</span>' +
+    (later.length
+      ? '<details><summary>查看接下来的阶段</summary><ol start="' +
+        (index + 2) +
+        '">' +
+        later
+          .map(
+            (p) =>
+              '<li>' + esc(p.text || '下一阶段') + ' · ' + (+p.sec ? clock(+p.sec) : '手动确认') + '</li>'
+          )
+          .join('') +
+        '</ol></details>'
+      : '') +
+    '</div>'
+  );
+}
 function timerControls(t, compact = false) {
   return (
     '<div class="timer-controls ' +
@@ -3169,6 +3198,7 @@ function timerControls(t, compact = false) {
     '">' +
     clock(left(t)) +
     '</b>' +
+    phaseSummary(t) +
     '<div class="row">' +
     (t.state === 'waiting'
       ? btn('确认完成 · 下一阶段', "timerAct('" + t.id + "','next')", 'primary')
@@ -3328,7 +3358,10 @@ function updateTimerRegions() {
   if (bar) {
     bar.hidden = !active.length;
     const first = active.find((t) => t.state === 'waiting') || active.find((t) => t.end) || active[0];
+    const ph = first && stageSnapshot(first);
     $('#barName').textContent = first ? first.name + ' · ' + active.length + ' 个计时' : '';
+    $('#barTotal').textContent = ph ? '总计 ' + clock(ph.remaining) : '';
+    $('#barTotal').dataset.totalClock = ph ? first.id : '';
     $('#barClock').textContent = first ? (first.state === 'waiting' ? '待确认' : clock(left(first))) : '';
     if (first) $('#barClock').dataset.clock = first.state === 'waiting' ? '' : first.id;
     document.body.classList.toggle('has-timer', !bar.hidden);
@@ -3350,12 +3383,14 @@ function ring(t) {
     a = document.createElement('aside');
     a.id = 'alarm';
     a.setAttribute('role', 'status');
+    a.innerHTML = '<div class="salt-with-scene"><div data-alarm-list></div>' + saltSlot('timer') + '</div>';
     $('#app').before(a);
   }
   const msg = t.state === 'waiting' ? '阶段到时，确认后继续' : '计时结束';
-  const old = [...a.children].find((el) => el.dataset.notice === t.id);
+  const notices = a.querySelector('[data-alarm-list]');
+  const old = [...notices.children].find((el) => el.dataset.notice === t.id);
   if (old) old.remove();
-  a.insertAdjacentHTML(
+  notices.insertAdjacentHTML(
     'beforeend',
     '<div class="bar" data-notice="' +
       esc(t.id) +
@@ -3366,7 +3401,7 @@ function ring(t) {
       '</span>' +
       btn(
         '知道了',
-        'let a=this.parentNode.parentNode;this.parentNode.remove();if(!a.children.length)a.remove()'
+        'let a=this.parentNode.parentNode;this.parentNode.remove();if(!a.children.length)a.closest("#alarm").remove()'
       ) +
       '</div>'
   );
@@ -3375,9 +3410,12 @@ function tick() {
   if (!db) return;
   let changed = false;
   const vals = new Map();
+  const totals = new Map();
   for (let t of db.timers) {
     const v = left(t);
     vals.set(t.id, clock(v));
+    const phase = stageSnapshot(t);
+    if (phase) totals.set(t.id, clock(phase.remaining));
     if (!t.end) continue;
     if (v > 0 && v <= 3 && t.warned !== v && !document.hidden) {
       t.warned = v;
@@ -3393,17 +3431,18 @@ function tick() {
       changed = true;
       if (!document.hidden) {
         beep(true, 'done');
-        saltAction('alert');
       }
       ring(t);
+      if (!document.hidden) saltAction('alert');
     }
   }
   if (changed) {
     save();
     updateTimerRegions();
+    return;
   }
-  all('[data-clock]').forEach((el) => {
-    const v = vals.get(el.dataset.clock);
+  all('[data-clock], [data-total-clock]').forEach((el) => {
+    const v = el.dataset.totalClock ? totals.get(el.dataset.totalClock) : vals.get(el.dataset.clock);
     if (v && el.textContent !== v) el.textContent = v;
   });
 }
@@ -3468,13 +3507,36 @@ function stepFields() {
               '</div>'
           )
           .join('') +
-        btn('＋ 增加阶段', 'alterPhase(' + i + ',-1)', 'sp') +
+        (v.phases?.length
+          ? btn('＋ 增加阶段', 'alterPhase(' + i + ',-1)', 'sp')
+          : btn('拆为计时阶段', 'splitExistingStep(' + i + ')', 'sp')) +
         '</section>'
     )
     .join('');
 }
+function splitExistingStep(i) {
+  if (!readDraft()) return;
+  const v = draft.steps[i];
+  if (v.phases?.length) return alterPhase(i, -1);
+  if (!v.text) {
+    notice('先写下第一段操作。');
+    return;
+  }
+  const first = { text: v.text };
+  for (const k of ['heat', 'sec', 'photo', ...Object.keys(temperatureLabels)]) {
+    if (v[k] !== undefined) {
+      first[k] = v[k];
+      delete v[k];
+    }
+  }
+  v.phases = [first, { text: '' }];
+  markRecipeDraft();
+  $('#steps').innerHTML = stepFields();
+  saveDraft();
+}
 function alterPhase(i, j, up = false) {
   if (!readDraft()) return;
+  markRecipeDraft();
   const p = (draft.steps[i].phases ??= []);
   if (j < 0) p.push({ text: '' });
   else if (up) [p[j - 1], p[j]] = [p[j], p[j - 1]];
@@ -3742,6 +3804,7 @@ function dishDraftPreview(r) {
     : '';
 }
 function clearDraftIllustration() {
+  markRecipeDraft();
   delete draft.illustration;
   $('#dishDraft').innerHTML = '';
   saveDraft();
@@ -4319,10 +4382,382 @@ async function saveBatch() {
   batchOrigin = null;
   batchRecipes = [];
   closeModal();
-  openR(d.recipes[0].id);
+  openR(d.recipes[0].id, true);
   notice('已导入 ' + d.recipes.length + ' 道菜谱');
   beep(false, 'done');
 }
+
+;
+const recipeFormPages = new Set(['edit', 'add']);
+let recipeReturn = null,
+  flowToken = null,
+  pendingRoute = null,
+  draftDirty = false,
+  recipeEntrySerial = 0;
+const flowSession = 'pinch-form-' + Math.random().toString(36).slice(2);
+function currentLocation() {
+  return { page, id, prev, step, scale, check: [...check] };
+}
+function applyLocation(route) {
+  page = route.page;
+  if (route.id !== undefined) id = route.id;
+  if (route.prev !== undefined) prev = route.prev;
+  if (route.step !== undefined) step = route.step;
+  if (route.scale !== undefined) scale = route.scale;
+  if (route.check !== undefined) check = new Set(route.check);
+  if (page === 'share') logIndex = 0;
+  render();
+  scrollTo(0, 0);
+}
+function hasRecipeChanges() {
+  if (page === 'edit') return draftDirty || +($('#editor')?.dataset.loading || 0) > 0;
+  if (page === 'add') return addDirty || working;
+  return false;
+}
+let addDirty = false,
+  editorFromAdd = false;
+function guardRecipeExit(next) {
+  if (
+    !recipeFormPages.has(page) ||
+    next === page ||
+    (page === 'add' && next === 'edit') ||
+    !hasRecipeChanges()
+  )
+    return true;
+  if (page === 'edit') {
+    if (+($('#editor')?.dataset.loading || 0) > 0) {
+      notice('图片处理中，请稍候');
+      return false;
+    }
+    if (!confirm('退出编辑？这次修改会暂存为草稿，原菜谱保持不变。')) return false;
+    saveDraft();
+    return true;
+  }
+  if (working) {
+    notice('导入文件仍在读取，请稍候');
+    return false;
+  }
+  return confirm('退出新增？未保存的导入内容会留在本次打开的页面里。');
+}
+function markRecipeDraft() {
+  draftDirty = true;
+}
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#editor')) markRecipeDraft();
+  if (page === 'add' && e.target.matches('input,textarea')) addDirty = true;
+});
+document.addEventListener('change', (e) => {
+  if (e.target.closest('#editor')) markRecipeDraft();
+});
+function routePage(route, confirmed = false) {
+  const next = route.page;
+  const entering = recipeFormPages.has(next);
+  if (!confirmed && !guardRecipeExit(next)) return false;
+  if (!confirmed && page === 'record' && next !== page && !confirm('退出制作记录？未保存的修改会丢失。'))
+    return false;
+  if (entering && !flowToken) {
+    recipeReturn = currentLocation();
+    flowToken = flowSession + ++recipeEntrySerial;
+    try {
+      history.pushState({ pinchForm: flowToken }, '');
+    } catch {
+      flowToken = null;
+    }
+  }
+  if (!entering && flowToken && history.state?.pinchForm === flowToken) {
+    if (pendingRoute) return false;
+    pendingRoute = route;
+    history.back();
+    return true;
+  }
+  applyLocation(route);
+  return true;
+}
+function closeRecipePage() {
+  if (pendingRoute) return;
+  if (batchEditing && page === 'edit') {
+    if (routePage({ page: 'add' })) reviewBatch();
+    return;
+  }
+  if (page === 'edit' && editorFromAdd) {
+    routePage({ page: 'add' });
+    return;
+  }
+  routePage(recipeReturn || { page: 'home' });
+}
+window.addEventListener('popstate', (e) => {
+  if (!flowToken || e.state?.pinchForm === flowToken) return;
+  if (!pendingRoute && !guardRecipeExit(recipeReturn?.page || 'home')) {
+    history.pushState({ pinchForm: flowToken }, '');
+    return;
+  }
+  if (!pendingRoute && page === 'edit' && editorFromAdd) {
+    history.pushState({ pinchForm: flowToken }, '');
+    applyLocation({ page: 'add' });
+    if (batchEditing) reviewBatch();
+    return;
+  }
+  const route = pendingRoute || recipeReturn || { page: 'home' };
+  flowToken = null;
+  pendingRoute = null;
+  recipeReturn = null;
+  applyLocation(route);
+});
+function formBackControl() {
+  return btn(icon('back') + ' 返回', 'closeRecipePage()', 'recipe-back', 'aria-label="返回上页"');
+}
+let edgeStart = null;
+document.addEventListener(
+  'touchstart',
+  (e) => {
+    const t = e.touches[0];
+    const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    edgeStart =
+      standalone &&
+      recipeFormPages.has(page) &&
+      !$('#modal')?.open &&
+      !$('#picker')?.open &&
+      e.touches.length === 1 &&
+      t.clientX <= 20 &&
+      !e.target.closest('input,textarea,select,button,[role=dialog]')
+        ? [t.clientX, t.clientY, e.timeStamp]
+        : null;
+  },
+  { passive: true }
+);
+document.addEventListener(
+  'touchend',
+  (e) => {
+    if (!edgeStart) return;
+    const [x, y, time] = edgeStart;
+    edgeStart = null;
+    const t = e.changedTouches[0];
+    if (
+      recipeFormPages.has(page) &&
+      t.clientX - x > 78 &&
+      Math.abs(t.clientY - y) < 42 &&
+      e.timeStamp - time < 700
+    )
+      closeRecipePage();
+  },
+  { passive: true }
+);
+document.addEventListener(
+  'touchcancel',
+  () => {
+    edgeStart = null;
+  },
+  { passive: true }
+);
+
+;
+function repairCandidates(recipe) {
+  const found = [];
+  for (const [index, v] of recipe.ingredients.entries()) {
+    // Fields typed on purpose, and ambiguity outside exact legacy labels, stay intact.
+    if (v.alt || v.amountNote || v.nut?.some((n) => n != null)) continue;
+    const name = String(v.name || '').trim();
+    const quantity = [v.amount, v.unit].map((n) => String(n ?? '').trim()).join('');
+    const yieldMatch = name.match(/^(?:成品份量|成品产量|成品数量|成品分量|产量)\s*(?:[:：]\s*(.*))?$/);
+    const substitute = name.match(/^(?:替代|替代说明|替代方案|替换方案)\s*[:：]\s*(.+)$/);
+    if (yieldMatch) {
+      const value = [yieldMatch[1], quantity].filter(Boolean).join(' ').trim();
+      if (value)
+        found.push({
+          index,
+          type: 'yield',
+          value,
+          enabled: !recipe.yield || String(recipe.yield).trim() === value,
+        });
+    } else if (substitute) {
+      found.push({
+        index,
+        type: 'sub',
+        value: [substitute[1], quantity].filter(Boolean).join(' '),
+        enabled: true,
+      });
+    } else if (
+      !quantity &&
+      /^(?:制作|制作步骤|制作方法|烹饪步骤|步骤|做法|用料|食材|调味料|备注)\s*[:：]?$/.test(name)
+    ) {
+      found.push({ index, type: 'heading', value: name, enabled: true });
+    }
+  }
+  return found;
+}
+const repairSignature = r => r && JSON.stringify([r.ingredients,r.yield,r.notes]);
+let repairPlan = [];
+function openRepair(only) {
+  repairPlan = db.recipes
+    .filter((r) => !only || r.id === only)
+    .map((r) => ({ id: r.id, candidates: repairCandidates(r), signature: repairSignature(r) }))
+    .filter((x) => x.candidates.length);
+  if (!repairPlan.length) {
+    modal('<h2>检查旧版误识别</h2><p>没找到可安全建议修复的旧条目。</p>');
+    return;
+  }
+  let i = 0;
+  const options = repairPlan
+    .flatMap((group) => {
+      const r = db.recipes.find((r) => r.id === group.id);
+      return (
+        '<section class="stack"><h3>' +
+        esc(r.name) +
+        '</h3>' +
+        group.candidates
+          .map((c) => {
+            const original = r.ingredients[c.index];
+            const explanation =
+              c.type === 'heading'
+                ? '移除误当作用料的章节标题'
+                : c.type === 'yield'
+                  ? c.enabled
+                    ? '移到成品份量'
+                    : '当前份量为 ' + r.yield + '。勾选后保留现有份量，并把旧值 ' + c.value + ' 放进配方说明'
+                  : '移至对应食材的替换说明。无法关联时写进配方说明';
+            c.choice = 'repair-' + ++i;
+            return (
+              '<label class="bar repair-option"><input type="checkbox" name="' +
+              c.choice +
+              '" ' +
+              (c.enabled ? 'checked' : '') +
+              '><span class="grow"><b>' +
+              esc(
+                [original.name, original.amount, original.unit].filter((x) => x !== '' && x != null).join(' ')
+              ) +
+              '</b><small>' +
+              esc(explanation) +
+              '</small></span></label>'
+            );
+          })
+          .join('') +
+        '</section>'
+      );
+    })
+    .join('');
+  modal(
+    '<h2>核对旧菜谱</h2><p class="meta">确认后只处理勾选的项目。修复前会留一份自动备份。</p>' +
+      '<form class="stack" onsubmit="applyRepair(event)">' +
+      options +
+      '<div class="pair">' +
+      btn('取消', 'closeModal()') +
+      '<button class="primary">确认修复选中项</button></div></form>'
+  );
+}
+function applyRecipeRepair(recipe, candidates) {
+  const notes = []; // Preserved original text when the destination field is occupied.
+  const removed = new Set(candidates.map((x) => x.index));
+  recipe.ingredients = recipe.ingredients.filter((_, i) => !removed.has(i));
+  for (const item of candidates) {
+    if (item.type === 'heading') continue;
+    if (item.type === 'yield') {
+      if (!recipe.yield) recipe.yield = item.value;
+      else if (String(recipe.yield).trim() !== item.value) notes.push('旧导入成品份量 · ' + item.value);
+    } else {
+      const matches = recipe.ingredients.filter(
+        (v) =>
+          v.name &&
+          item.value.startsWith(v.name) &&
+          /^(?:\s*[:：]\s*)?\s*(?:可|用|能|换|改|以|替)/.test(item.value.slice(v.name.length))
+      );
+      if (matches.length === 1) {
+        const target = matches[0];
+        if (!String(target.alt || '').includes(item.value))
+          target.alt = [target.alt, item.value].filter(Boolean).join('；');
+      } else notes.push('旧导入替代 · ' + item.value);
+    }
+  }
+  if (notes.length) recipe.notes = [recipe.notes, notes.join('\n')].filter(Boolean).join('\n\n');
+}
+async function applyRepair(e) {
+  e.preventDefault();
+  const picked = new FormData(e.currentTarget);
+  const planned = repairPlan
+    .map((g) => ({ ...g, candidates: g.candidates.filter((c) => picked.has(c.choice)) }))
+    .filter((g) => g.candidates.length);
+  if (!planned.length) {
+    notice('还没有勾选项目');
+    return;
+  }
+  const recipes = new Map(db.recipes.map((r) => [r.id, r]));
+  if (planned.some((g) => repairSignature(recipes.get(g.id)) !== g.signature)) {
+    notice('菜谱已经改动，请重新检查');
+    return;
+  }
+  e.submitter.disabled = true;
+  const previous = db.recipes;
+  db.recipes = previous.map((r) => {
+    const plan = planned.find((g) => g.id === r.id);
+    if (!plan) return r;
+    const result = clone(r);
+    applyRecipeRepair(result, plan.candidates);
+    return result;
+  });
+  if (!(await save(true))) {
+    db.recipes = previous;
+    e.submitter.disabled = false;
+    return;
+  }
+  repairPlan = [];
+  closeModal();
+  render();
+  notice('已修复 ' + planned.length + ' 道菜谱');
+}
+
+;
+const saltActions = ['blink', 'wave', 'walk', 'jump', 'peek', 'celebrate'];
+const reducedSalt = () => !!db?.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastSaltAction = '',
+  saltInView = true;
+const saltStops = new WeakMap();
+function playSalt(host, move, temporary = false) {
+  if (!host || document.hidden || reducedSalt()) return;
+  if (!host.querySelector('.salt-rig')) {
+    host.innerHTML = $('#salt-scene-template').innerHTML.replaceAll('scene-', uid() + '-');
+  }
+  const rig = host.querySelector('.salt-rig');
+  clearTimeout(saltStops.get(host));
+  rig.removeAttribute('data-motion');
+  if (temporary) host.setAttribute('data-visible', '');
+  // Replaying a move resets just these SVG layers.
+  rig.getBoundingClientRect();
+  rig.dataset.motion = move;
+  saltStops.set(
+    host,
+    setTimeout(
+      () => {
+        rig.removeAttribute('data-motion');
+        if (temporary) host.removeAttribute('data-visible');
+      },
+      temporary ? 1140 : 1020
+    )
+  );
+}
+function saltAction(action) {
+  const moves = { prep: 'walk', alert: 'jump', done: 'celebrate', random: 'peek' };
+  const target = action === 'alert' ? $('#alarm [data-salt-scene="timer"]') : $('#app [data-salt-scene]');
+  if (target && moves[action]) playSalt(target, moves[action], true);
+  else if (saltInView) playSalt($('#salt'), moves[action] || action);
+}
+function greet() {
+  const choices = saltActions.filter((n) => n !== lastSaltAction);
+  lastSaltAction = choices[Math.floor(Math.random() * choices.length)];
+  saltAction(lastSaltAction);
+  beep();
+}
+function setupSalt() {
+  document.addEventListener('visibilitychange', () =>
+    document.body.classList.toggle('hidden-view', document.hidden)
+  );
+  if ('IntersectionObserver' in window)
+    new IntersectionObserver(([entry]) => {
+      saltInView = entry.isIntersecting;
+      entry.target.classList.toggle('salt-offscreen', !saltInView);
+    }).observe($('#salt'));
+}
+const saltSlot = (scene) =>
+  '<div class="salt-slot" data-salt-scene="' + scene + '" aria-hidden="true"></div>';
+const saltHeading = (html, scene) => '<div class="salt-with-scene">' + html + saltSlot(scene) + '</div>';
 
 ;
 function finishSplash() {
@@ -4379,7 +4814,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.3', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.4', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -4415,7 +4850,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.3 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.4 全部文件已部署。';
             showOffline();
           }
         });
@@ -4431,7 +4866,7 @@ function offlineMessage(e) {
   const s = e.data;
   if (s?.type !== 'offline-status') return;
   clearTimeout(offlineTimeout);
-  if (s.release !== '0.9.3') {
+  if (s.release !== '0.9.4') {
     offlineState.shell = '网页与缓存版本不同';
     offlineState.details = '联网关闭本页后重新打开。';
     showOffline();
