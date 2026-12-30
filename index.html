@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="pinch-release" content="0.9.5">
+<meta charset="utf-8"><meta name="pinch-release" content="0.9.6">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf2e0">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PINCH!">
@@ -10,7 +10,7 @@
 <script>
 try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.classList.add('less-motion'); const t=localStorage.getItem('pinch-display'); if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');} } catch {}
 </script>
-<link rel="stylesheet" href="style.css?v=bc00aae12c59" integrity="sha256-vACq4SxZTEueVO5EbA5iP9651tIQHD5QPxLQzSgTj+c="><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=b93e6014986e" integrity="sha256-uT5gFJhuBgfosZ53z7eYCtuhQXFpGlqDm1lILqjvekk="><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="apple-touch-startup-image" href="start-1024-1366-2-dark.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="start-1024-1366-2-light.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
@@ -40,49 +40,27 @@ try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.cla
 <link rel="apple-touch-startup-image" href="start-820-1180-2-light.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="start-834-1194-2-dark.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="start-834-1194-2-light.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
-<script defer src="pinch.js?v=5be92dde3a48" integrity="sha256-W+kt3jpICwNBcsRNtWmfZgLdWBQfEcD2IFJXnDv6Apo=" onerror="document.querySelector('#splash').innerHTML='<p>应用文件未加载，请联网后重试。</p><button onclick=&quot;location.reload()&quot;>重新加载</button>';navigator.serviceWorker?.getRegistration().then(r=>r?.update())"></script>
+<script defer src="pinch.js?v=0315065dcc78" integrity="sha256-AxUGXcx4fgRJXASyWfvbAsFU6qBSVFGTIm4HbJtAqKU=" onerror="document.querySelector('#splash').innerHTML='<p>应用文件未加载，请联网后重试。</p><button onclick=&quot;location.reload()&quot;>重新加载</button>';navigator.serviceWorker?.getRegistration().then(r=>r?.update())"></script>
 </head><body>
-<div id="splash" aria-label="正在打开 PINCH!" role="status"><img class="word" src="logo.png" alt="PINCH!"><div class="mascot"><svg class="salt-rig" viewBox="0 0 288 315" width="288" height="315" aria-hidden="true">
-<defs><image id="splash-source" href="salt.png" width="288" height="315"/><clipPath id="splash-torso"><path d="M60 0H175L185 31L199 95L205 132L222 202L216 218L178 230L120 232L75 221L71 200L71 146L65 130L68 75L60 70Z"/></clipPath><clipPath id="splash-left-arm"><path d="M4 119L59 119L74 124L90 130Q104 139 99 145Q93 153 80 148L71 145L69 158L75 166L78 194L70 216L3 227Z"/></clipPath><clipPath id="splash-right-arm"><path d="M204 139L213 132L202 117L196 98L199 85L209 70L217 49L231 36L252 42L277 68L279 109L267 135L235 154L212 161L201 160Z"/></clipPath><clipPath id="splash-left-leg"><path d="M108 221L124 226L115 246L109 276L119 302L49 315L29 273L44 225L78 223L94 235Z"/></clipPath><clipPath id="splash-right-leg"><path d="M165 221L184 217L199 243L211 232L247 218L267 237L267 281L216 315L164 315L163 254Z"/></clipPath><clipPath id="splash-eyes"><path d="M130 95H160V141H130ZM162 91H186V135H162Z"/></clipPath><clipPath id="splash-mouth"><path d="M131 143L143 139L160 141L184 134L188 140L182 152L179 160L158 167L140 163L133 157Z"/></clipPath></defs>
-<use class="salt-rest" href="#splash-source"/>
-<g class="salt-moving">
-<g class="salt-part salt-left-leg" data-part="left-leg"><use href="#splash-source" clip-path="url(#splash-left-leg)"/></g><g class="salt-part salt-right-leg" data-part="right-leg"><use href="#splash-source" clip-path="url(#splash-right-leg)"/></g><g class="salt-part salt-right-arm" data-part="right-arm"><use href="#splash-source" clip-path="url(#splash-right-arm)"/></g>
-<path class="salt-shoulder" d="M190 149Q200 150 211 141" fill="none" stroke="#142e47" stroke-width="9" stroke-linecap="round"/>
-<g class="salt-part salt-torso" data-part="body"><use href="#splash-source" clip-path="url(#splash-torso)"/>
-<g class="salt-part salt-eyes" data-part="eyes">
-<path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
-<path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
-</g>
-<g class="salt-part salt-mouth" data-part="mouth">
-<path d="M133 148Q131 142 140 138Q158 146 181 134Q190 136 187 148Q182 162 170 165Q145 173 135 158Z" fill="#f9ecda"/>
-<path d="M143 146Q161 150 179 141Q177 154 168 159Q153 163 143 146Z" fill="#142e47"/>
-<path d="M153 156Q161 152 170 155Q164 161 153 156Z" fill="#e27a69"/>
-</g></g>
-<g class="salt-part salt-left-arm" data-part="left-arm"><use href="#splash-source" clip-path="url(#splash-left-arm)"/></g>
-</g>
-<g class="salt-idle-eyes">
-<path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
-<path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
-</g>
-</svg></div></div>
+<div id="splash" aria-label="正在打开 PINCH!" role="status"><img class="word" src="logo.png" alt="PINCH!"></div>
 <main><header><button class="logo" aria-label="PINCH! 返回菜谱" data-go="home"><img src="logo.png" alt="PINCH!" width="560" height="264"></button><div class="mast"><b id="kitchen">MY LITTLE KITCHEN</b><div class="check"></div></div><button id="salt" aria-label="和盐罐打招呼" onclick="greet()"><svg class="salt-rig" viewBox="0 0 288 315" width="288" height="315" aria-hidden="true">
-<defs><image id="header-source" href="salt.png" width="288" height="315"/><clipPath id="header-torso"><path d="M60 0H175L185 31L199 95L205 132L222 202L216 218L178 230L120 232L75 221L71 200L71 146L65 130L68 75L60 70Z"/></clipPath><clipPath id="header-left-arm"><path d="M4 119L59 119L74 124L90 130Q104 139 99 145Q93 153 80 148L71 145L69 158L75 166L78 194L70 216L3 227Z"/></clipPath><clipPath id="header-right-arm"><path d="M204 139L213 132L202 117L196 98L199 85L209 70L217 49L231 36L252 42L277 68L279 109L267 135L235 154L212 161L201 160Z"/></clipPath><clipPath id="header-left-leg"><path d="M108 221L124 226L115 246L109 276L119 302L49 315L29 273L44 225L78 223L94 235Z"/></clipPath><clipPath id="header-right-leg"><path d="M165 221L184 217L199 243L211 232L247 218L267 237L267 281L216 315L164 315L163 254Z"/></clipPath><clipPath id="header-eyes"><path d="M130 95H160V141H130ZM162 91H186V135H162Z"/></clipPath><clipPath id="header-mouth"><path d="M131 143L143 139L160 141L184 134L188 140L182 152L179 160L158 167L140 163L133 157Z"/></clipPath></defs>
+<defs><image id="header-source" href="salt.png" width="288" height="315"/>
+<clipPath id="header-plate"><path d="M0 0H197V105L202 134L207 159L219 173H288V315H0Z"/></clipPath>
+<clipPath id="header-hand"><path d="M199 88L215 39H270V127L247 135L220 136L201 125Z"/></clipPath></defs>
 <use class="salt-rest" href="#header-source"/>
 <g class="salt-moving">
-<g class="salt-part salt-left-leg" data-part="left-leg"><use href="#header-source" clip-path="url(#header-left-leg)"/></g><g class="salt-part salt-right-leg" data-part="right-leg"><use href="#header-source" clip-path="url(#header-right-leg)"/></g><g class="salt-part salt-right-arm" data-part="right-arm"><use href="#header-source" clip-path="url(#header-right-arm)"/></g>
-<path class="salt-shoulder" d="M190 149Q200 150 211 141" fill="none" stroke="#142e47" stroke-width="9" stroke-linecap="round"/>
-<g class="salt-part salt-torso" data-part="body"><use href="#header-source" clip-path="url(#header-torso)"/>
-<g class="salt-part salt-eyes" data-part="eyes">
-<path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
-<path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
-</g>
+<g class="salt-part salt-right-arm" data-part="arm">
+<path d="M196 150Q225 149 228 124" fill="none" stroke="#102740" stroke-width="18" stroke-linecap="round"/>
+<g class="salt-part glove" data-part="hand">
+<path d="M212 114Q205 131 229 134Q247 135 250 119Z" fill="#faeddd" stroke="#102740" stroke-width="4"/>
+<use href="#header-source" clip-path="url(#header-hand)"/></g></g>
+<path d="M194 119L204 165" stroke="#102740" stroke-width="6" stroke-linecap="round"/>
+<use href="#header-source" clip-path="url(#header-plate)"/>
 <g class="salt-part salt-mouth" data-part="mouth">
 <path d="M133 148Q131 142 140 138Q158 146 181 134Q190 136 187 148Q182 162 170 165Q145 173 135 158Z" fill="#f9ecda"/>
 <path d="M143 146Q161 150 179 141Q177 154 168 159Q153 163 143 146Z" fill="#142e47"/>
 <path d="M153 156Q161 152 170 155Q164 161 153 156Z" fill="#e27a69"/>
 </g></g>
-<g class="salt-part salt-left-arm" data-part="left-arm"><use href="#header-source" clip-path="url(#header-left-arm)"/></g>
-</g>
 <g class="salt-idle-eyes">
 <path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
 <path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
@@ -92,79 +70,47 @@ try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.cla
 <button id="timerbar" onclick="go('timers')" hidden><span id="barName"></span><b id="barClock"></b><small id="barTotal"></small><span id="barSalt" aria-hidden="true"></span></button>
 <aside role="status" id="toast" hidden></aside><dialog id="modal"></dialog><dialog id="picker"></dialog><dialog id="decision" aria-labelledby="question"></dialog>
 <template id="salt-scene-template"><svg class="salt-rig" viewBox="0 0 288 315" width="288" height="315" aria-hidden="true">
-<defs><image id="scene-source" href="salt.png" width="288" height="315"/><clipPath id="scene-torso"><path d="M60 0H175L185 31L199 95L205 132L222 202L216 218L178 230L120 232L75 221L71 200L71 146L65 130L68 75L60 70Z"/></clipPath><clipPath id="scene-left-arm"><path d="M4 119L59 119L74 124L90 130Q104 139 99 145Q93 153 80 148L71 145L69 158L75 166L78 194L70 216L3 227Z"/></clipPath><clipPath id="scene-right-arm"><path d="M204 139L213 132L202 117L196 98L199 85L209 70L217 49L231 36L252 42L277 68L279 109L267 135L235 154L212 161L201 160Z"/></clipPath><clipPath id="scene-left-leg"><path d="M108 221L124 226L115 246L109 276L119 302L49 315L29 273L44 225L78 223L94 235Z"/></clipPath><clipPath id="scene-right-leg"><path d="M165 221L184 217L199 243L211 232L247 218L267 237L267 281L216 315L164 315L163 254Z"/></clipPath><clipPath id="scene-eyes"><path d="M130 95H160V141H130ZM162 91H186V135H162Z"/></clipPath><clipPath id="scene-mouth"><path d="M131 143L143 139L160 141L184 134L188 140L182 152L179 160L158 167L140 163L133 157Z"/></clipPath></defs>
+<defs><image id="scene-source" href="salt.png" width="288" height="315"/>
+<clipPath id="scene-plate"><path d="M0 0H197V105L202 134L207 159L219 173H288V315H0Z"/></clipPath>
+<clipPath id="scene-hand"><path d="M199 88L215 39H270V127L247 135L220 136L201 125Z"/></clipPath></defs>
 <use class="salt-rest" href="#scene-source"/>
 <g class="salt-moving">
-<g class="salt-part salt-left-leg" data-part="left-leg"><use href="#scene-source" clip-path="url(#scene-left-leg)"/></g><g class="salt-part salt-right-leg" data-part="right-leg"><use href="#scene-source" clip-path="url(#scene-right-leg)"/></g><g class="salt-part salt-right-arm" data-part="right-arm"><use href="#scene-source" clip-path="url(#scene-right-arm)"/></g>
-<path class="salt-shoulder" d="M190 149Q200 150 211 141" fill="none" stroke="#142e47" stroke-width="9" stroke-linecap="round"/>
-<g class="salt-part salt-torso" data-part="body"><use href="#scene-source" clip-path="url(#scene-torso)"/>
-<g class="salt-part salt-eyes" data-part="eyes">
-<path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
-<path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
-</g>
+<g class="salt-part salt-right-arm" data-part="arm">
+<path d="M196 150Q225 149 228 124" fill="none" stroke="#102740" stroke-width="18" stroke-linecap="round"/>
+<g class="salt-part glove" data-part="hand">
+<path d="M212 114Q205 131 229 134Q247 135 250 119Z" fill="#faeddd" stroke="#102740" stroke-width="4"/>
+<use href="#scene-source" clip-path="url(#scene-hand)"/></g></g>
+<path d="M194 119L204 165" stroke="#102740" stroke-width="6" stroke-linecap="round"/>
+<use href="#scene-source" clip-path="url(#scene-plate)"/>
 <g class="salt-part salt-mouth" data-part="mouth">
 <path d="M133 148Q131 142 140 138Q158 146 181 134Q190 136 187 148Q182 162 170 165Q145 173 135 158Z" fill="#f9ecda"/>
 <path d="M143 146Q161 150 179 141Q177 154 168 159Q153 163 143 146Z" fill="#142e47"/>
 <path d="M153 156Q161 152 170 155Q164 161 153 156Z" fill="#e27a69"/>
 </g></g>
-<g class="salt-part salt-left-arm" data-part="left-arm"><use href="#scene-source" clip-path="url(#scene-left-arm)"/></g>
-</g>
 <g class="salt-idle-eyes">
 <path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
 <path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
 </g>
-</svg></template><script>// The first frame can run while IndexedDB opens. Measured from a visible frame.
-let splashMarkup = document.getElementById('splash').outerHTML;
+</svg></template><script>const splashMarkup = document.getElementById('splash').outerHTML;
 let appReady = false,
   releaseSplash;
 function replayEntrance() {
   if (releaseSplash) return;
-  let host = document.getElementById('splash');
-  if (!host) {
-    document.body.insertAdjacentHTML('afterbegin', splashMarkup);
-    host = document.getElementById('splash');
-  }
-  const reduced =
-    matchMedia('(prefers-reduced-motion:reduce)').matches ||
-    document.documentElement.classList.contains('less-motion');
-  const start = () => {
-    if (!host.isConnected || document.hidden || host.dataset.live) return;
-    document.removeEventListener('visibilitychange', start);
-    host.dataset.live = 'yes';
-    if (!reduced) host.querySelector('svg').dataset.motion = 'entrance';
-    performance.mark('pinch-entrance');
-    setTimeout(
-      () => {
-        elapsed = true;
-        releaseSplash?.();
-      },
-      reduced ? 0 : 850
-    );
-  };
-  let elapsed = false,
-    closing = false;
+  if (!document.getElementById('splash')) document.body.insertAdjacentHTML('afterbegin', splashMarkup);
+  const host = document.getElementById('splash');
+  host.dataset.live = 'yes';
+  performance.mark('pinch-entrance');
   releaseSplash = () => {
-    if (!appReady || !elapsed || closing) return;
-    closing = true;
+    if (host.classList.contains('leaving')) return;
     host.classList.add('leaving');
-    setTimeout(
-      () => {
-        host.remove();
-        releaseSplash = null;
-        performance.mark('pinch-visible');
-        dispatchEvent(new Event('pinch-visible'));
-      },
-      reduced ? 0 : 180
-    );
+    setTimeout(() => {
+      host.remove();
+      releaseSplash = null;
+      performance.mark('pinch-visible');
+      dispatchEvent(new Event('pinch-visible'));
+    }, 185);
   };
-  document.addEventListener('visibilitychange', start);
-  requestAnimationFrame(() => requestAnimationFrame(start));
-  setTimeout(() => {
-    if (host.isConnected && !document.hidden && !elapsed) {
-      elapsed = true;
-      releaseSplash?.();
-    }
-  }, 1550);
+  if (appReady) setTimeout(releaseSplash, 320);
 }
 replayEntrance();
 </script></body></html>

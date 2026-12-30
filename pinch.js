@@ -1043,6 +1043,7 @@ let page = 'home',
   noticeTimer,
   wake;
 const paths = {
+  checkStage: 'M4 12l5 5L20 6',
   home: 'M5 3h15v18H5Q3 21 3 19V5q0-2 2-2M8 3v18m4-13h5m-5 4h4',
   later: 'M5 3h14v18l-7-5-7 5Z',
   add: 'M12 4v16M4 12h16',
@@ -1086,7 +1087,7 @@ const icon = (k) =>
       .filter((x) => x > 0);
     return a.length ? +(a.reduce((a, b) => a + b) / a.length).toFixed(1) : 0;
   },
-  time = (r) => +r.total || Math.round(((+r.prep || 0) + (+r.cook || 0)) * 100) / 100,
+  time = (r) => +r.total || Math.round(((+r.prep || 0) + (+r.cook || 0)) * 100) / 100 || knownSeconds(r) / 60,
   statuses = ['已实做', '待尝试', '资料待补全'],
   num = 'type="number" min="0" step="any"',
   fileInput = (label, accept, fn) =>
@@ -1271,7 +1272,9 @@ function render() {
       '<div class="bar note">已有一周没有备份' + btn('导出 ZIP', 'backup();render()', 'plain') + '</div>'
     );
   if (page === 'add') hints();
-  if (recipeFormPages.has(page)) $('#app').insertAdjacentHTML('afterbegin', formBackControl());
+  $('#returnBand')?.remove();
+  if (recipeFormPages.has(page))
+    $('main').insertAdjacentHTML('afterbegin', '<div id="returnBand">' + formBackControl() + '</div>');
   if (page === 'add') showDrafts();
   if (page === 'edit' && !editorBaseline) editorBaseline = formStamp();
   showUpdate();
@@ -1408,7 +1411,7 @@ ${field('name', '菜名', r.name, 'required')}${upload('成品照片', 'cover', 
 <details><summary>腌制、冷藏和静置</summary><div class="matrix">${Object.entries(holdNames)
       .map(([n, l]) => durField(n, l, r[n]))
       .join('')}</div></details>
-${r.imported ? importReviewNotes(r) : ''}
+${r.imported ? importReviewNotes(r) : ''}${recordFields(r)}
 ${cb('partial', '资料仍待补全', r.partial)}${cb('often', '常做', r.often)}${cb('favorite', '收藏', r.favorite)}
 ${cut('食材与调味料')}<div id="ings">${ingFields()}</div>${btn('＋ 加一项食材', "alter('ingredients',-1)")}
 ${cut('制作步骤')}<div id="steps">${stepFields()}</div>${btn('＋ 加一步', "alter('steps',-1)")}
@@ -1445,6 +1448,7 @@ function readDraft() {
   ])
     draft[n] = val(n);
   for (let n of ['partial', 'favorite', 'often']) draft[n] = data.has(n);
+  readRecords(draft, data, val);
   draft.ingredients.forEach((v, i) =>
     Object.assign(v, {
       name: val('ingredient' + i),
@@ -1506,7 +1510,10 @@ async function storeRecipe(e) {
     delete r.time;
   }
   if (!r.id) r.id = uid();
+  const entries = await confirmRecords([r]);
+  if (!entries) return;
   const previousState = { ...db, categories: [...db.categories] };
+  db.logs = [...entries, ...db.logs];
   db.recipes = [r, ...db.recipes.filter((x) => x.id !== r.id)];
   if (r.category && !db.categories.includes(r.category)) db.categories.push(r.category);
   clearTimeout(draftTimeout);
@@ -1572,7 +1579,7 @@ function detail() {
   let r = get(),
     n = +r.servings || 1;
   return `<div class="bar">${back(prev)}<div class="row">${ib('later', '收藏', 'fav(get().id)', r.favorite)}${btn('编辑', 'startEdit(get())', 'plain')}</div></div>
-<div class="line pad"><div class="grow"><div class="en">${esc([r.cuisine, r.category].filter(Boolean).join(' / '))}</div><h1>${esc(r.name)}</h1><p class="meta">${esc(r.status)}${r.partial && r.status !== statuses[2] ? ' · 资料待补全' : ''}${r.often ? ' · 常做' : ''}</p><p class="meta">${[r.prep ? '准备 ' + durationText(r.prep * 60) : '', r.cook ? '烹饪 ' + durationText(r.cook * 60) : '', ...Object.entries(holdNames).map(([k, t]) => (r[k] ? t + ' ' + durationText(r[k]) : '')), r.total ? '合计 ' + r.total + ' 分' : '', r.yield].filter(Boolean).map(esc).join(' · ')}</p></div>${cover(r) ? '<div class="hero">' + pic(cover(r), 'photo') + '</div>' : ''}</div>
+<div class="line pad"><div class="grow"><div class="en">${esc([r.cuisine, r.category].filter(Boolean).join(' / '))}</div><h1>${esc(r.name)}</h1><p class="meta">${esc(r.status)}${r.partial && r.status !== statuses[2] ? ' · 资料待补全' : ''}${r.often ? ' · 常做' : ''}</p><p class="meta">${[r.prep ? '准备 ' + durationText(r.prep * 60) : '', r.cook ? '烹饪 ' + durationText(r.cook * 60) : '', ...Object.entries(holdNames).map(([k, t]) => (r[k] ? t + ' ' + durationText(r[k]) : '')), !r.cook && !r.total && knownSeconds(r) ? '已计时 ' + round(knownSeconds(r) / 60) + ' 分' : '', r.total ? '合计 ' + r.total + ' 分' : '', r.yield].filter(Boolean).map(esc).join(' · ')}</p></div>${cover(r) ? '<div class="hero">' + pic(cover(r), 'photo') + '</div>' : ''}</div>
 ${r.photo ? pic(r.photo, 'photo') : ''}${r.notes ? '<div class="note pre">' + esc(r.notes) + '</div>' : ''}
 <div class="row">${r.steps.length ? btn('开始烹饪', "step=0;go('cook');saltAction('prep')", 'primary grow') : ''}${btn('记一次', 'startLog()', 'grow')}${btn('分享', "go('share')", 'grow')}</div>
 ${repairCandidates(r).some((c) => c.enabled) ? '<div class="note bar">发现可能误放的用料' + btn('预览修复', 'openRepair(id)') + '</div>' : ''}
@@ -2048,7 +2055,7 @@ ${btn('检查与修复旧菜谱', 'openRepair()', 'plain red')}${btn('查看修�
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.5 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.6 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -3140,50 +3147,54 @@ function stageSnapshot(t) {
 function phaseSummary(t) {
   const info = stageSnapshot(t);
   if (!info) return '';
-  const { index, later, current, remaining, manual } = info;
-  const status =
-    t.state === 'waiting' ? ' · 等待确认' : t.state === 'done' ? ' · 已完成' : !t.end ? ' · 已暂停' : '';
+  const { index, later, current, remaining } = info,
+    done = t.state === 'done',
+    waiting = t.state === 'waiting';
+  const label = done ? '完成' : waiting ? '等待确认' : t.end ? '进行中' : '已暂停';
   return (
-    '<div class="timer-summary meta"><b>第 ' +
+    '<div class="timer-summary"><div class="bar"><b>' +
     (index + 1) +
     ' / ' +
     t.phases.length +
-    ' 阶段' +
-    status +
-    '</b>' +
-    '<span>' +
-    esc(current.text || '当前操作') +
-    '</span>' +
-    '<span>剩余阶段 ' +
-    later.length +
-    ' &nbsp; · &nbsp; 总剩余计时 <strong class="planned" data-total-clock="' +
+    ' · ' +
+    esc(current.text) +
+    '</b><small>' +
+    label +
+    '</small></div>' +
+    '<div class="time-pair"><div><small>本阶段</small>' +
+    (waiting
+      ? '<b class="red">待确认</b>'
+      : '<b class="clock" data-clock="' + t.id + '">' + clock(left(t)) + '</b>') +
+    '</div><div><small>总剩余</small><b data-total-clock="' +
     t.id +
     '">' +
     clock(remaining) +
-    '</strong>' +
-    (manual ? '，另有 ' + manual + ' 项手动确认' : '') +
-    '</span>' +
+    '</b></div></div>' +
+    (t.key && t.key.startsWith(id + ':') && get()?.steps[+t.key.split(':')[1]]?.phases?.[index]
+      ? showStep({ ...get().steps[+t.key.split(':')[1]].phases[index], text: '' })
+      : '') +
     '<progress aria-label="阶段进度" max="' +
     t.phases.length +
     '" value="' +
-    (index + (t.state === 'done' ? 1 : 0)) +
+    (index + (done ? 1 : 0)) +
     '"></progress>' +
-    (later.length ? '<b>下一步 · ' + esc(later[0].text) + '</b>' : '') +
-    '<details open><summary>完整阶段列表</summary><ol>' +
+    (later.length ? '<small>下一步 · ' + esc(later[0].text) + '</small>' : '') +
+    '<details><summary>完整阶段列表</summary><ol class="rail">' +
     t.phases
       .map(
         (p, i) =>
           '<li class="' +
-          (i === index ? 'current' : '') +
+          (done || i < index ? 'past' : i === index ? 'now' : 'later') +
           '">' +
+          icon(+p.sec ? 'time' : 'checkStage') +
+          '<span>' +
           esc(p.text) +
-          ' · ' +
-          (+p.sec ? clock(p.sec) : '等待确认') +
-          '</li>'
+          '</span><small>' +
+          (+p.sec ? clock(+p.sec) : '手动确认') +
+          '</small></li>'
       )
       .join('') +
-    '</ol></details>' +
-    '</div>'
+    '</ol></details></div>'
   );
 }
 function timerControls(t, compact = false) {
@@ -3192,13 +3203,11 @@ function timerControls(t, compact = false) {
     (compact ? 'compact' : '') +
     '" data-timer="' +
     t.id +
-    '"><b class="clock" data-clock="' +
-    t.id +
     '">' +
-    clock(left(t)) +
-    '</b>' +
-    phaseSummary(t) +
-    '<div class="row">' +
+    (t.phases?.length
+      ? phaseSummary(t)
+      : '<b class="clock" data-clock="' + t.id + '">' + clock(left(t)) + '</b>') +
+    '<div class="row actions">' +
     (t.state === 'waiting'
       ? btn('重置', "timerAct('" + t.id + "','reset')") +
         btn('确认完成 · 下一阶段', "timerAct('" + t.id + "','next')", 'primary')
@@ -3212,17 +3221,7 @@ function timerControls(t, compact = false) {
       : '') +
     btn('取消', "timerAct('" + t.id + "','cancel')") +
     '</div>' +
-    (t.state === 'waiting'
-      ? '<p class="note">' +
-        esc(
-          (!t.phases?.[t.phase]?.sec
-            ? t.phases?.[t.phase]?.text
-            : '确认进入 ' + t.phases?.[t.phase + 1]?.text) || '请完成当前操作'
-        ) +
-        '</p>'
-      : t.state === 'done'
-        ? '<p class="meta">已结束</p>'
-        : '') +
+    (!t.phases?.length && t.state === 'done' ? '<p class="meta">已结束</p>' : '') +
     '</div>'
   );
 }
@@ -3242,7 +3241,10 @@ function timerUI() {
 }
 function timerList() {
   return db.timers
-    .map((t) => '<section class="panel"><b>' + esc(t.name) + '</b>' + timerControls(t) + '</section>')
+    .map(
+      (t) =>
+        '<section class="panel"><b>' + esc(t.baseName || t.name) + '</b>' + timerControls(t) + '</section>'
+    )
     .join('');
 }
 function addTime(e) {
@@ -3352,6 +3354,36 @@ function startStep(i, seconds) {
   startTimer(r.name + ' · 步骤 ' + (i + 1), phases ? +phases[0].sec || 0 : +seconds || +s.sec, key, phases);
 }
 function stepRegion(i) {
+  const s = get().steps[i];
+  return (
+    (s.phases?.length && !timerFor(id + ':' + i)
+      ? '<details class="stage-guide" ' +
+        (!s.text ? 'open' : '') +
+        '><summary>' +
+        s.phases.length +
+        ' 个阶段 · ' +
+        clock(knownSeconds({ steps: [s] })) +
+        '</summary>' +
+        s.phases
+          .map(
+            (p, j) =>
+              '<div class="guide-row"><small>' +
+              (j + 1) +
+              ' · ' +
+              (+p.sec ? clock(p.sec) : '手动确认') +
+              '</small>' +
+              showStep(p) +
+              '</div>'
+          )
+          .join('') +
+        '</details>'
+      : '') +
+    '<div class="step-actions">' +
+    stepButtons(i) +
+    '</div>'
+  );
+}
+function stepButtons(i) {
   const s = get().steps[i],
     key = id + ':' + i,
     t = timerFor(key);
@@ -3394,7 +3426,8 @@ function updateTimerRegions() {
         active.length +
         ' 个计时'
       : '';
-    $('#barTotal').textContent = ph ? '总计 ' + clock(ph.remaining) : '';
+    $('#timerbar').classList.toggle('phased', !!ph);
+    $('#barTotal').textContent = ph ? clock(ph.remaining) : '';
     $('#barTotal').dataset.totalClock = ph ? first.id : '';
     $('#barClock').textContent = first ? (first.state === 'waiting' ? '待确认' : clock(left(first))) : '';
     if (first) $('#barClock').dataset.clock = first.state === 'waiting' ? '' : first.id;
@@ -3408,7 +3441,10 @@ function updateTimerRegions() {
 function freeTimerList() {
   return db.timers
     .filter((t) => !t.key)
-    .map((t) => '<section class="panel"><b>' + esc(t.name) + '</b>' + timerControls(t) + '</section>')
+    .map(
+      (t) =>
+        '<section class="panel"><b>' + esc(t.baseName || t.name) + '</b>' + timerControls(t) + '</section>'
+    )
     .join('');
 }
 function ring(t) {
@@ -3529,6 +3565,9 @@ function stepFields() {
         ib('x', '删除步骤', "alter('steps'," + i + ')') +
         '</div></div>' +
         stageFields(v, i) +
+        '<details class="advanced" ' +
+        (v.phases?.length ? 'open' : '') +
+        '><summary>高级计时设置</summary>' +
         (v.phases || [])
           .map(
             (p, j) =>
@@ -3544,8 +3583,8 @@ function stepFields() {
           .join('') +
         (v.phases?.length
           ? btn('＋ 增加阶段', 'alterPhase(' + i + ',-1)', 'sp')
-          : btn('拆为计时阶段', 'splitExistingStep(' + i + ')', 'sp')) +
-        '</section>'
+          : btn('设置多阶段计时', 'splitExistingStep(' + i + ')', 'sp')) +
+        '</details></section>'
     )
     .join('');
 }
@@ -3614,25 +3653,7 @@ function showStep(s) {
   );
 }
 function stepText(s, i) {
-  return (
-    showStep(s) +
-    (s.phases || [])
-      .map(
-        (p, j) =>
-          '<div class="phase-edit panel"><small>阶段 ' +
-          (j + 1) +
-          (p.sec ? ' · ' + durationText(p.sec) : ' · 手动确认') +
-          '</small><div>' +
-          showStep(p) +
-          '</div></div>'
-      )
-      .join('') +
-    '<div class="step-timer" data-step-timer="' +
-    i +
-    '">' +
-    stepRegion(i) +
-    '</div>'
-  );
+  return showStep(s) + '<div class="step-timer" data-step-timer="' + i + '">' + stepRegion(i) + '</div>';
 }
 function ingredientField(v, i) {
   return (
@@ -3686,7 +3707,13 @@ function importReviewNotes(r) {
     !r.steps.length && '步骤',
   ].filter(Boolean);
   return (
-    '<div class="paper"><b>导入预览</b><p class="meta">' +
+    '<div class="paper"><b>导入预览</b><p>' +
+    r.steps.length +
+    ' 步 · ' +
+    (knownSeconds(r) ? '已明确计时 ' + round(knownSeconds(r) / 60) + ' 分钟' : '计时未设置') +
+    ' · ' +
+    (r.records?.length || 0) +
+    ' 条记录</p><p class="meta">' +
     (missing.length ? '待补全 · ' + missing.join('、') : '请核对用量、火候和时间') +
     '</p>' +
     (r.review?.length
@@ -3996,7 +4023,203 @@ function combineStep(stageList) {
   const overall = { text: '', phases: stageList };
   return overall;
 }
-function parseText(raw, source) {
+// Structural pass. Explicit numbers delimit a step, not a line break.
+const unknownValue =
+  /^(?:未(?:称重|称量|记录|评分|设置|提供|知|填写|测量)|不详|未知|无记录|不确定|暂无|[-—]+)$/;
+const logHeader = /^(?:实际)?(?:烹饪|制作|实做|烹调|实践|实操)记录(?:\s*\(.*?\))?\s*:?\s*(.*)$/;
+const logKey =
+  /^(制作次数|烹饪次数|实做次数|次数|制作日期|烹饪日期|实做日期|日期|评分|口味评分|实际(?:烹饪|煲汤|制作|煲制|烹调)?(?:时间|时长|用时)|实际耗时|制作耗时|记录备注|失败原因|改进备注|满意度)\s*[: ]\s*(.*)$/;
+const suggestion = /^(?:建议|推荐|参考|可选|提示|预计|估计|可根据|也可|可以考虑)/;
+const ordinalStep =
+  /^(?:(?:步骤|STEP)\s*[一二三四五六七八九十\d]+|第[一二三四五六七八九十\d]+步|\(\d+\)|(?:\d+|[一二三四五六七八九十]+)[、.):](?!\d))\s*[.、:)]?\s*(.*)$/i;
+const recipeLabels = {
+  ...metadata,
+  菜谱名称: 'name',
+  菜品名称: 'name',
+  菜谱名: 'name',
+  类型: 'category',
+  菜谱分类: 'category',
+  口味菜系: 'cuisine',
+  用餐人数: 'servings',
+  制作状态: 'status',
+  状态: 'status',
+  总时长: 'total',
+  烹饪总时长: 'cook',
+  煲制时间: 'cook',
+  烹饪时长: 'cook',
+  总煲制时间: 'cook',
+  总煲制时长: 'cook',
+  总烹饪时间: 'cook',
+  总烹饪时长: 'cook',
+};
+const groups = {
+  ...sections,
+  制作过程: 'step',
+  烹饪方法: 'step',
+  操作步骤: 'step',
+  制作流程: 'step',
+  步骤说明: 'step',
+  食材清单: 'ing',
+  主要食材: 'ing',
+  调味: 'season',
+  注意事项: 'notes',
+  补充说明: 'notes',
+  菜谱备注: 'notes',
+  配方说明: 'notes',
+  基本信息: 'meta',
+  菜谱信息: 'meta',
+  菜谱基本信息: 'meta',
+};
+const cleanLine = (s) =>
+  s
+    .normalize('NFKC')
+    .trim()
+    .replace(/^#{1,6}\s*|^>\s*/, '')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/^[-*•·]\s*/, '')
+    .replace(/^【([^】]+)】/, '$1:')
+    .replace(/^\[([^\]]+)\]/, '$1:')
+    .replace(/::+/g, ':')
+    .trim();
+function asMinutes(s) {
+  if (!s || unknownValue.test(s) || /约|左右|建议|预计|[-~至]/.test(s)) return '';
+  const explicit = s.match(/(?:共计?|合计|总计)\s*(\d+(?:\.\d+)?\s*(?:分钟|小时|分|秒))/);
+  if (explicit) return durationSeconds(explicit[1]) / 60;
+  const body = s.replace(/\([^)]*\)/g, '').trim();
+  if (body.replace(durationTokens(), '').replace(/[\s+、,。]/g, '')) return '';
+  return durationSeconds(body) / 60 || '';
+}
+function cleanDate(v) {
+  const m = v.match(/^(\d{4})[-年/.](\d{1,2})[-月/.](\d{1,2})日?$/);
+  if (!m) return '';
+  const date = m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  return !isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date ? date : '';
+}
+function extractLogs(lines, review) {
+  const list = [];
+  let entry = {},
+    count;
+  function flush() {
+    if (Object.keys(entry).length) list.push(entry);
+    entry = {};
+  }
+  for (const raw of lines) {
+    const line = cleanLine(raw);
+    if (!line) continue;
+    const match = line.replace(/^\d+[.)、]\s*/, '').match(logKey);
+    if (!match) {
+      review.push('记录待核对 · ' + raw);
+      continue;
+    }
+    let [, key, value] = match;
+    value = value.trim();
+    if (unknownValue.test(value)) continue;
+    if (/次数/.test(key)) {
+      if (/^\d+\s*次?$/.test(value)) count = parseInt(value);
+      else review.push(raw);
+      continue;
+    }
+    const k = /日期/.test(key)
+      ? 'date'
+      : /评分/.test(key)
+        ? 'rating'
+        : /满意度/.test(key)
+          ? 'satisfaction'
+          : /失败/.test(key)
+            ? 'fail'
+            : /改进/.test(key)
+              ? 'improve'
+              : /备注/.test(key)
+                ? 'notes'
+                : 'mins';
+    let val =
+      k === 'date'
+        ? cleanDate(value)
+        : k === 'mins'
+          ? asMinutes(value)
+          : ['rating', 'satisfaction'].includes(k)
+            ? Number(value.match(/^([1-5])(?:\s*分|\s*\/\s*5)?$/)?.[1])
+            : value;
+    if (!val) {
+      review.push('记录待核对 · ' + raw);
+      continue;
+    }
+    if (entry[k] !== undefined) {
+      if (k === 'date') flush();
+      else {
+        review.push('重复记录字段 · ' + raw);
+        continue;
+      }
+    }
+    entry[k] = val;
+  }
+  flush();
+  if (count === 1 && !list.length) list.push({});
+  if (count != null && count !== list.length)
+    review.push('原文制作次数 ' + count + '，可核对记录 ' + list.length + ' 条，不补造其余记录');
+  return list;
+}
+function currentOperation(text, review, prior = []) {
+  const clean = text
+    .replace(
+      /(?:^|[。;；,，\n])[^。;；,，\n]{0,18}?\d+\s*(?:小时|分钟|秒钟?)\s*(?:之)?后(?=[,，\s]*(?:再|加入|放入|继续|转|将|取出|倒入)[^。；;\n]*?\d+\s*(?:分钟|小时|秒))/g,
+      (x, at, source) => {
+        // Preserve explicit new actions. A leading elapsed condition may refer to another step.
+        if (/(?:先|开始|再|继续|然后|接着)/.test(x)) return x;
+        if (!prior.includes(durationSeconds(x)) && !/(?:此前|已|经过|前一步|前段)/.test(x)) return x;
+        review.push('时间引用待确认，未累加 · ' + x.trim());
+        return '；';
+      }
+    )
+    .replace(/(?:^|[，,；;。\n])\s*(?:建议|推荐|可选|预计|参考|约需|最好)[^，,；;。\n]*/g, (x) => {
+      review.push('建议未应用 · ' + x);
+      return '；';
+    })
+    .replace(
+      /(?:共计?|合计|总计|全程|累计|总时长|总用时|总计时)\s*[:约]?\s*\d+(?:\.\d+)?\s*(?:分钟|分|秒钟?|小时)/g,
+      ''
+    )
+    .replace(
+      /(?:(?:待|在|已|之前|先前|前面|前一步|上一步|经过|前段|此前|前序|第[一二三四五六七八九十\d]+步)[^，,。；;\n\d]{0,12})?\d+\s*(?:分钟|分|秒钟?|小时)\s*(?:结束|完成|过去|到时|之后|后|时)(?=[，,；;。\s]*(?:再|加入|放入|继续|转|将|取出|倒入))/g,
+      (x, pos, str) => {
+        if (/^(已|上一步|前|之前|经过|此前|第)/.test(x) || !str.slice(0, pos).trim()) return '';
+        return x;
+      }
+    )
+    .replace(/(?:已(?:经)?|之前|上一步|前一步|此前|前面|前段)[^，,。；;\n]*?\d+\s*(?:小时|分钟|秒钟?)/g, '');
+  return clean.trim();
+}
+function timedStep(text, review, prior = []) {
+  const clean = currentOperation(text, review, prior);
+  const tokens = [...clean.matchAll(durationTokens())];
+  if (/(?:大?约|大概|左右|预计|建议|推荐|参考|可选|视情况|酌情)/.test(clean) && tokens.length) {
+    review.push('非确定时长，未应用 · ' + text);
+    return { text, sec: '', needsPlan: tokens.length > 1 };
+  }
+  if (/(?:建议|推荐|可选|预计|参考|最好)/.test(clean)) {
+    review.push('建议待核对 · ' + text);
+    return { text, sec: '' };
+  }
+  if (ambiguousTime(clean) || /\d+\s*(?:分钟|小时|秒)\s*(?:或|到|至|~|-)\s*\d/.test(clean)) {
+    review.push('末段或时长需核对 · ' + text);
+    return { text, needsPlan: tokens.length > 1 };
+  }
+  const separated = clean
+    .replace(/(翻面|刷蜂蜜|刷蜜|刷酱)(?:后|并)?\s*(?=(?:再|继续|烤|蒸|煎|煮))/g, '$1；')
+    .replace(/(分钟|小时|秒)后?(?=翻面|刷蜂蜜|刷酱)/g, '$1；');
+  const parts = splitStep(separated.replace(/\n/g, '；'), review);
+  const timed = parts.filter((p) => +p.sec);
+  if (timed.length >= 2) {
+    const useful = parts.filter((p) => +p.sec || stageWords.test(p.text));
+    if (timed.length === tokens.length && !/或|再次提到|约|左右/.test(clean)) {
+      return { text, phases: useful };
+    }
+  }
+  const s = stepFromText(clean, review);
+  if (tokens.length > 1 && !s.sec) s.needsPlan = true;
+  return { ...s, text };
+}
+function parseText(raw, source = '') {
   const r = {
     name: '',
     category: '',
@@ -4010,161 +4233,208 @@ function parseText(raw, source) {
     status: '待尝试',
     review: [],
   };
+  const notes = [],
+    blocks = [],
+    logsRaw = [],
+    subs = [],
+    check = r.review;
   let mode = '',
-    rawSteps = [],
-    alternatives = [],
-    notes = [],
-    warnings = r.review;
+    block = null,
+    numbered = false;
   const lines = raw
     .normalize('NFKC')
+    .replace(/\*\*|__/g, '')
     .split(/\r?\n/)
-    .flatMap((l) => l.split(inlineHeads))
-    .map((s) => s.trim().replace(/^[#\s]+/, ''))
-    .filter(Boolean);
-  for (let line of lines) {
-    line = line.replace(/^[-•*]\s*/, '');
-    const row = classifyRow({ name: line });
-    if (row?.type === 'note') {
-      notes.push(line);
+    .flatMap((l) => l.split(inlineHeads));
+  const addBlock = (line, marked) => {
+    block = { parts: line ? [line] : [], marked };
+    blocks.push(block);
+  };
+  for (let rawLine of lines) {
+    let line = cleanLine(rawLine);
+    if (!line || /^[-=_*]{3,}$/.test(line)) continue;
+    const heading = /^\s*#/.test(rawLine);
+    const label = line
+      .replace(/^(?:[一二三四五六七八九十]+|\d+)[.、)]\s*/, '')
+      .replace(/\s*\((?:未称重|实际用量|实际使用量|共\d+步)\)/, '');
+    const [key, ...tail] = label.split(':');
+    const k = key.trim(),
+      v = tail.join(':').trim();
+    const rec = label.match(logHeader);
+    if (rec) {
+      mode = 'log';
+      block = null;
+      if (rec[1]) logsRaw.push(rec[1]);
       continue;
     }
-    if (row?.type === 'sub') {
-      alternatives.push(row.value);
+    if (logKey.test(label)) {
+      mode = 'log';
+      logsRaw.push(label);
+      block = null;
       continue;
     }
-    if (row?.type === 'yield' && !/[;；,，]/.test(line)) {
-      if (!r.yield) r.yield = row.value;
-      else if (r.yield !== row.value) warnings.push(line);
-      continue;
-    }
-    if (row?.type === 'servings') {
-      if (!r.servings) r.servings = row.value;
-      else if (r.servings !== row.value) warnings.push(line);
-      continue;
-    }
-    const h = line.match(headPattern);
-    if (h) {
-      const key = Object.keys(metadata)
-        .concat(Object.keys(sections))
-        .find((k) => k.toLowerCase() === h[1].toLowerCase());
-      const v = (h[2] || '').trim();
-      const field = metadata[key];
-      if (field) {
-        if (!v) {
-          warnings.push('缺少' + key);
-          continue;
-        }
-        if (['prep', 'cook', 'marinate', 'chill', 'rest'].includes(field)) {
-          const seconds = durationSeconds(v);
-          if (seconds) r[field] = ['prep', 'cook'].includes(field) ? seconds / 60 : seconds;
-          else warnings.push(line);
-        } else if (field === 'servings') {
-          const m = v.match(/^(\d+(?:\.\d+)?)\s*(人份|人|份)?$/);
-          if (m && +m[1] > 0) r.servings = m[1];
-          else if (key === '份量') r.yield = v;
-          else warnings.push(line);
-        } else if (field === 'weight') {
-          const m = v.match(/^(\d+(?:\.\d+)?)\s*(?:g|克)?$/i);
-          if (m) r.weight = m[1];
-          else warnings.push(line);
-        } else r[field] = v;
-        continue;
-      }
-      mode = sections[key];
+    if (Object.hasOwn(groups, k) && !(mode === 'step' && ordinalStep.test(line) && k === '调味')) {
+      mode = groups[k];
+      block = null;
+      numbered = false;
       line = v;
       if (!line) continue;
+    } else if (Object.hasOwn(recipeLabels, k) && tail.length) {
+      const dest = recipeLabels[k];
+      if (!v || unknownValue.test(v)) continue;
+      let val = v;
+      if (['prep', 'cook', 'total', 'chill', 'marinate', 'rest'].includes(dest)) {
+        val = asMinutes(v);
+        if (val && ['chill', 'marinate', 'rest'].includes(dest)) val *= 60;
+      } else if (dest === 'servings') val = v.match(/^(\d+(?:\.\d+)?)\s*(?:人份|人|份)?$/)?.[1];
+      else if (dest === 'weight') val = v.match(/^(\d+(?:\.\d+)?)\s*(?:g|克)?$/i)?.[1];
+      else if (dest === 'status' && !statuses.includes(v)) val = '';
+      if (!val || (r[dest] && r[dest] != val && dest !== 'status')) check.push('字段待核对 · ' + line);
+      else r[dest] = val;
+      continue;
+    } else if (suggestion.test(line.match(ordinalStep)?.[1] || line)) {
+      check.push('建议未应用 · ' + line);
+      continue;
+    } else if (
+      (heading || /^[^:]{1,14}:/.test(line)) &&
+      r.name &&
+      !ordinalStep.test(line) &&
+      !/^步骤\s*\d/.test(line) &&
+      !(mode === 'step' && block && heading && /^###/.test(rawLine)) &&
+      (!['ing', 'season'].includes(mode) || heading)
+    ) {
+      mode = 'review';
+      check.push(line);
+      continue;
     }
-    if (mode === 'sub' && /^(?:(?:步骤\s*)?\d+[、.)）:]|第[一二三四五六七八九十\d]+步)/.test(line))
-      mode = 'step';
-    if (mode === 'sub') {
-      alternatives.push(line);
+    if (mode === 'log') {
+      logsRaw.push(line);
       continue;
     }
     if (mode === 'notes') {
       notes.push(line);
       continue;
     }
-    const ordinal = line.match(/^(?:(?:步骤\s*)?\d+[、.)）:]\s*|第[一二三四五六七八九十\d]+步[\s:、]*)(.+)$/);
-    if (ordinal) {
-      line = ordinal[1];
-      mode = 'step';
+    if (mode === 'sub') {
+      subs.push(line);
+      continue;
     }
-    if (!mode) {
-      const serving = line.match(/^\(?\s*(\d+)\s*(?:人份|份|人)\s*\)?$/);
-      const title = line.match(/^(.+?)\s*\(\s*(\d+)\s*(?:人份|份|人)\s*\)$/);
-      if (serving) {
-        r.servings = serving[1];
-        continue;
-      }
-      if (title && !r.name) {
-        r.name = title[1];
-        r.servings = title[2];
-        continue;
-      }
-      if (parseIngredient(line).amount) {
-        mode = 'ing';
-      } else if (!r.name && line.length <= 60 && !/[。！？]/.test(line)) {
-        r.name = line;
-        continue;
-      }
+    if (/^无需(?:加|放|使用)/.test(line)) {
+      notes.push(line);
+      continue;
+    }
+    const num = line.match(ordinalStep);
+    if (mode === 'step' && /^(?:总计|合计|总用时|总耗时|共计|总共|共需|一共|总时间)/.test(line)) {
+      check.push('总时长未加入步骤 · ' + line);
+      continue;
     }
     if (
-      (mode === 'ing' || mode === 'season') &&
-      /^(?:将|先|预热|然后|最后|倒入|放入|翻面|取出|烤制)/.test(line) &&
-      !parseIngredient(line).amount
-    )
+      num &&
+      (!['ing', 'season', 'review'].includes(mode) ||
+        /^(步骤|第|STEP)/i.test(line) ||
+        /^(将|加入|先|取出|烤|煮|切|把|放入)/.test(num[1]))
+    ) {
       mode = 'step';
+      numbered = true;
+      addBlock(num[1], true);
+      continue;
+    }
+    if (mode === 'step' && !num && /^(?:已制作|做过|共做|已做|实做了?)\s*\d+次/.test(line)) {
+      mode = 'log';
+      check.push('制作次数待核对 · ' + line);
+      continue;
+    }
+    if (!r.name && (!mode || mode === 'meta') && !parseIngredient(line).amount && line.length < 100) {
+      const title = line.match(/^(.+?)\s*\((\d+)\s*(?:人份|份|人)\)$/);
+      r.name = title ? title[1] : line;
+      if (title) r.servings = title[2];
+      continue;
+    }
+    if (!mode && parseIngredient(line).amount) mode = 'ing';
     if (mode === 'step') {
-      rawSteps.push(line);
+      if (!numbered && !heading && /^(?:建议|记录时间|总计|合计|总用时|一共|总共|实际用时)/.test(line)) {
+        check.push(line);
+        continue;
+      }
+      if (!block || heading || (!numbered && !block.marked && !block.isTitle)) addBlock(line, heading);
+      else block.parts.push(line);
+      block.isTitle = block.parts.length === 1 && line.length <= 10 && !/[。,.，；\d]/.test(line);
       continue;
     }
     if (mode === 'ing' || mode === 'season') {
-      const triplet = line.split(/[,，]/);
-      const split =
-        triplet.length === 3 && /^(?:\d+(?:\.\d+)?|适量|少许)$/.test(triplet[1].trim())
-          ? [line]
-          : line.split(/[、;；,，]/);
-      for (let x of split.map((x) => x.trim()).filter(Boolean)) {
-        const item = parseIngredient(x, mode === 'season');
-        const tag = classifyRow(item);
-        if (tag && tag.type !== 'manual') {
-          r.ingredients.push(item);
+      const parts = (num ? num[1] : line).split(/[,、;，；]/);
+      if (parts.length === 3 && /^\d+(?:\.\d+)?$/.test(parts[1].trim())) parts.splice(0, 3, parts.join(','));
+      for (const rawItem of parts) {
+        const x = rawItem.trim().replace(/[。;]$/, '');
+        if (!x) continue;
+        const unweighed = x
+          .replace(/\s*(?::|\()?\s*(?:未称重|未记录|未称量|用量未知|不详|未知)\)?$/, '')
+          .trim();
+        if (/吃什么看情况|待定|不确定|不知道|^待补/.test(x)) {
+          check.push('用料待确认 · ' + x);
           continue;
         }
-        if (item.amount !== '' && item.name.length && item.name.length <= 45 && !/[。:：]/.test(item.name))
+        const item = parseIngredient(unweighed, mode === 'season');
+        if (
+          !item.name ||
+          item.name.length > 38 ||
+          /[。:，]/.test(item.name) ||
+          /^(?:建议|可选|大约|制作|第\d+步)/.test(item.name) ||
+          (!item.amount &&
+            unweighed === x &&
+            !foodArtNames.includes(canonical(x)) &&
+            !/^[\u4e00-\u9fff]{1,8}$/.test(x))
+        )
+          check.push('用料待确认 · ' + x);
+        else {
+          if (x !== unweighed) item.amountNote = '未称重或未记录';
           r.ingredients.push(item);
-        else warnings.push('用料待确认 · ' + x);
+        }
       }
-    } else warnings.push(line);
+    } else check.push(line);
   }
-  for (let line of alternatives) {
-    const match = r.ingredients.find(
-      (i) => line.startsWith(i.name) && /(?:可用|换成|替代|替换|改用)/.test(line.slice(i.name.length))
-    );
-    if (match) match.alt = [match.alt, line].filter(Boolean).join('；');
-    else notes.push('替代 · ' + line);
+  for (const line of subs) {
+    const target = subTarget(r, { value: line });
+    if (target) target.alt = [target.alt, line].filter(Boolean).join('；');
+    else check.push('替代待核对 · ' + line);
   }
-  const group = [];
-  for (let text of rawSteps) {
-    if (ambiguousTime(text)) {
-      warnings.push('末段是否另计需确认 · ' + text);
-      group.push([{ ...stepFromText(text, []), sec: '' }]);
+  for (let i = 0; i < blocks.length; i++) {
+    const text = blocks[i].parts.join('\n');
+    if (!text) {
+      check.push('空白步骤');
       continue;
     }
-    const ss = splitStep(text, warnings);
-    if (
-      ss.length === 1 &&
-      group.length &&
-      (stageWords.test(ss[0].text) ||
-        (group.at(-1).some((s) => !s.sec && stageWords.test(s.text)) && ss[0].sec) ||
-        (stageNext.test(ss[0].text) && ss[0].sec))
-    )
-      group.at(-1).push(...ss);
-    else group.push(ss);
+    const s = timedStep(
+      text,
+      check,
+      r.steps
+        .flatMap((s) => s.phases || [s])
+        .map((p) => +p.sec)
+        .filter(Boolean)
+    );
+    // Explicit alternating instructions form a chain only with a timed action on either side.
+    if (!s.phases && +s.sec && stageWords.test(blocks[i + 1]?.parts.join('') || '')) {
+      const chain = [s];
+      let j = i + 1;
+      while (j + 1 < blocks.length && stageWords.test(blocks[j].parts.join(''))) {
+        const manual = blocks[j].parts.join('\n'),
+          next = timedStep(blocks[j + 1].parts.join('\n'), check);
+        if (durationSeconds(manual) || !next.sec || !stageNext.test(next.text)) break;
+        chain.push({ text: manual, sec: 0 }, next);
+        j += 2;
+      }
+      if (chain.length > 1) {
+        r.steps.push({ text: '', phases: chain });
+        i = j - 1;
+        continue;
+      }
+    }
+    r.steps.push(s);
   }
-  r.steps = group.filter((g) => g.length).map(combineStep);
-  r.review = [...new Set(warnings)];
-  if (r.review.length) notes.push('待核对原文\n' + r.review.join('\n'));
+
+  r.records = extractLogs(logsRaw, check);
+  const unresolved = [...new Set(check)].filter((x) => !x.startsWith('建议未应用'));
+  if (unresolved.length) notes.push('待核对原文\n' + unresolved.join('\n'));
   r.notes = notes.join('\n');
   return normalizeImport(r);
 }
@@ -4172,7 +4442,7 @@ function parseText(raw, source) {
 ;
 const recipeFormat = 'pinch-recipes';
 function validateStructuredRecipes(x) {
-  assert(x && x.format === recipeFormat && x.version === 1, '菜谱 JSON 协议版本不支持');
+  assert(x && x.format === recipeFormat && [1, 2].includes(x.version), '菜谱 JSON 协议版本不支持');
   assert(Array.isArray(x.recipes) && x.recipes.length > 0 && x.recipes.length <= 250, '请提供 1～250 道菜谱');
   const text = (v, max = 8000) => v === undefined || (typeof v === 'string' && v.length <= max);
   const number = (v, min, max) =>
@@ -4192,6 +4462,7 @@ function validateStructuredRecipes(x) {
     );
   }
   for (const r of x.recipes) {
+    verifyRecords(r?.records);
     assert(r && typeof r.name === 'string' && r.name.trim() && text(r.name, 150), '菜谱需要名称');
     assert(
       ['category', 'cuisine', 'yield', 'notes', 'source'].every((k) => text(r[k])),
@@ -4286,6 +4557,295 @@ async function validateImportedArt(r) {
 }
 
 ;
+function knownSeconds(r) {
+  return r.steps
+    .flatMap((s) => (s.phases?.length ? s.phases : [s]))
+    .reduce((sum, s) => sum + (+s.sec || 0), 0);
+}
+function verifyRecords(records) {
+  if (records === undefined) return;
+  assert(Array.isArray(records) && records.length <= 500, 'records 须为不超过 500 条的数组');
+  for (const l of records) {
+    assert(
+      l && typeof l === 'object' && !Array.isArray(l) && (!l.date || cleanDate(l.date) === l.date),
+      '记录日期请使用 YYYY-MM-DD'
+    );
+    for (const k of ['rating', 'satisfaction'])
+      assert(
+        l[k] == null || l[k] === '' || (Number.isInteger(+l[k]) && +l[k] >= 1 && +l[k] <= 5),
+        '评分为 1 至 5 的整数'
+      );
+    assert(l.mins == null || l.mins === '' || (Number.isFinite(+l.mins) && +l.mins > 0), '请核对实际用时');
+    for (const k of ['notes', 'fail', 'improve'])
+      assert(l[k] == null || typeof l[k] === 'string', '记录说明需为文字');
+    assert(!l.photo || imgOK(l.photo), '制作记录图片无效');
+  }
+}
+function recordFields(r) {
+  if (!r.records?.length) return '';
+  return (
+    cut('真实制作记录 · ' + r.records.length + ' 次') +
+    '<p class="meta">未记录的内容留空。保存时会再确认，取消勾选只保存菜谱。</p>' +
+    r.records
+      .map(
+        (l, i) =>
+          '<section class="panel">' +
+          cb('include' + i, '导入记录 ' + (i + 1), l.selected !== false) +
+          '<div class="matrix">' +
+          field('dateLog' + i, '制作日期', l.date, 'type="date"') +
+          field('minsLog' + i, '实际分钟', l.mins, num) +
+          field('ratingLog' + i, '评分 / 5', l.rating, 'type="number" min="1" max="5"') +
+          field('satisfactionLog' + i, '满意度 / 5', l.satisfaction, 'type="number" min="1" max="5"') +
+          '</div>' +
+          ['notes', 'fail', 'improve']
+            .map((k, j) => ta(k + 'Log' + i, ['记录备注', '失败原因', '改进'][j], l[k]))
+            .join('') +
+          '</section>'
+      )
+      .join('')
+  );
+}
+function readRecords(r, data, val) {
+  r.records?.forEach((l, i) => {
+    l.selected = data.has('include' + i);
+    for (const k of ['date', 'mins', 'rating', 'satisfaction', 'notes', 'fail', 'improve'])
+      l[k] = val(k + 'Log' + i);
+  });
+}
+const recordKey = (name, l) =>
+  JSON.stringify([
+    name.normalize('NFKC').replace(/\s/g, ''),
+    l.date || '',
+    +l.mins || '',
+    +l.rating || '',
+    +l.satisfaction || '',
+    l.notes || '',
+    l.fail || '',
+    l.improve || '',
+    l.photo || '',
+  ]);
+async function confirmRecords(list) {
+  const names = new Map(db.recipes.map((r) => [r.id, r.name]));
+  const keys = new Set(db.logs.map((l) => recordKey(names.get(l.id) || l.name || '', l)));
+  const pending = [];
+  let dup = 0;
+  for (const r of list) {
+    try {
+      verifyRecords(r.records);
+    } catch (e) {
+      warn(e.message);
+      return null;
+    }
+    for (const l of r.records || []) {
+      if (l.selected === false) continue;
+      const k = recordKey(r.name, l);
+      if (keys.has(k)) {
+        dup++;
+        continue;
+      }
+      keys.add(k);
+      pending.push({ r, l });
+    }
+  }
+  if (pending.length || dup) {
+    const msg = pending
+      .slice(0, 5)
+      .map(({ r, l }) =>
+        [
+          r.name,
+          l.date || '日期未知',
+          l.mins ? l.mins + ' 分钟' : '用时未知',
+          l.rating ? l.rating + '/5' : '未评分',
+        ].join(' · ')
+      )
+      .join('\n');
+    const answer = await ask(
+      '导入 ' + pending.length + ' 次制作记录？' + (dup ? ' 跳过 ' + dup + ' 条相同记录。' : '') + '\n' + msg,
+      [
+        ['', '返回核对'],
+        ...(pending.length ? [['yes', '确认导入记录', 'primary']] : []),
+        ['only', '只保存菜谱'],
+      ]
+    );
+    if (!answer) return null;
+    if (answer === 'only') pending.length = 0;
+  }
+  for (const r of list) delete r.records;
+  return pending.map(({ r, l }) => {
+    r.status = '已实做';
+    const result = { id: r.id, key: uid() };
+    for (const k of ['date', 'mins', 'rating', 'satisfaction', 'notes', 'fail', 'improve', 'photo'])
+      if (l[k] != null && l[k] !== '') result[k] = l[k];
+    return result;
+  });
+}
+
+;
+function stepFlags(r) {
+  const rows = [];
+  let section = '',
+    prev = new Set();
+  r.steps.forEach((s, i) => {
+    const text = cleanLine(s.text),
+      result = [];
+    if (logHeader.test(text) || logKey.test(text)) section = '记录';
+    else if (/^(备注|说明|小贴士|注意事项)\s*(:|$)/.test(text)) section = '备注';
+    if (section) result.push('可能属于' + section);
+    if (
+      text.length > 0 &&
+      text.length <= 10 &&
+      !/[，。,.！!?]/.test(text) &&
+      i + 1 < r.steps.length &&
+      !s.sec &&
+      !s.phases?.length &&
+      !section
+    )
+      result.push('可能是下一条的标题');
+    for (const p of [s, ...(s.phases || [])]) {
+      const body = cleanLine(p.text);
+      if (p.sec && (+p.sec !== durationSeconds(currentOperation(body, [], [...prev])) || prev.has(+p.sec)))
+        result.push('时间与原文不符或和前段相同');
+      if (p.sec) prev.add(+p.sec);
+      if (
+        (p.heat && !body.includes(p.heat)) ||
+        ['coreC', 'ovenC', 'chillC'].some((k) => p[k] != null && p[k] !== '' && !body.includes(String(p[k])))
+      )
+        result.push('条件需核对');
+      if (p !== s && (logKey.test(body) || logHeader.test(body))) result.push('子阶段含记录，需手动核对');
+    }
+    if (result.length) rows.push([i, [...new Set(result)].join(' · ')]);
+  });
+  return rows;
+}
+function oldStepLinks(only) {
+  return db.recipes
+    .map((r, j) => {
+      if (only && r.id !== only) return '';
+      const issues = stepFlags(r);
+      return issues.length
+        ? btn(esc(r.name) + ' · ' + issues.length + ' 条待核对', 'inspectSteps(' + j + ')')
+        : '';
+    })
+    .join('');
+}
+let stepReview;
+function inspectSteps(j) {
+  const r = db.recipes[j],
+    issues = new Map(stepFlags(r));
+  stepReview = { id: r.id, stamp: JSON.stringify(r.steps) };
+  modal(
+    '<h2>核对制作步骤</h2><b>' +
+      esc(r.name) +
+      '</b><p>以下都是线索，手动设置也可能被标出。默认全部保留。合并时保留正文的时间和图片，带图或含阶段的标题请手动编辑。</p><form class="stack" id="stepFix">' +
+      r.steps
+        .map((s, i) => {
+          const plain =
+            !s.photo &&
+            !s.phases?.length &&
+            !s.sec &&
+            !s.heat &&
+            !Object.keys(temperatureLabels).some((k) => s[k] != null && s[k] !== '');
+          const options = [
+            ['keep', '保留'],
+            ...(i + 1 < r.steps.length && plain ? [['merge', '并入下一条']] : []),
+            ...(!s.photo && !s.phases?.length
+              ? [
+                  ['note', '移入备注'],
+                  ['log', '转为记录'],
+                ]
+              : []),
+            ...(s.sec ? [['clear', '清除本步时间']] : []),
+            ...(s.heat || Object.keys(temperatureLabels).some((k) => s[k])
+              ? [['condition', '清除本步条件']]
+              : []),
+          ];
+          return (
+            '<section class="panel"><small class="red">' +
+            (i + 1) +
+            ' · ' +
+            esc(issues.get(i) || '原步骤') +
+            '</small>' +
+            showStep(s) +
+            (s.sec ? ' · ' + clock(s.sec) : '') +
+            (s.phases || []).map((p) => showStep(p) + ' · ' + clock(p.sec)).join('') +
+            brandedSelect('fix' + i, '处理方式', options, 'keep') +
+            '</section>'
+          );
+        })
+        .join('') +
+      '<button class="primary">预览所选改动</button></form>'
+  );
+  $('#stepFix').onsubmit = previewStepFix;
+}
+async function previewStepFix(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const r = db.recipes.find((x) => x.id === stepReview.id);
+  if (!r || JSON.stringify(r.steps) !== stepReview.stamp) return warn('菜谱已修改，请重新检查');
+  if (db.timers.some((t) => t.key?.startsWith(r.id + ':')))
+    return warn('请先取消这道菜的计时，以免步骤编号错位');
+  const next = clone(r),
+    changes = [],
+    logLines = [],
+    notes = [];
+  next.steps = [];
+  for (let i = 0; i < r.steps.length; i++) {
+    let s = clone(r.steps[i]),
+      cmd = f.get('fix' + i);
+    if (cmd === 'merge') {
+      if (f.get('fix' + (i + 1)) !== 'keep') return warn('被合并的正文请选保留，合并完成后再改时间');
+      const title = s.text;
+      s = clone(r.steps[++i]);
+      s.text = title + '\n' + s.text;
+      changes.push('合并 → ' + s.text);
+    }
+    if (cmd === 'note' || cmd === 'log') {
+      notes.push(s.text);
+      if (cmd === 'log')
+        logLines.push(...s.text.split(/\n/).map((x) => cleanLine(x).replace(logHeader, '$1')));
+      changes.push((cmd === 'log' ? '提取记录，原文保留在备注' : '移入备注') + ' · ' + s.text);
+      continue;
+    }
+    if (cmd === 'clear') {
+      changes.push('清除 ' + clock(s.sec) + ' · ' + s.text);
+      delete s.sec;
+    }
+    if (cmd === 'condition') {
+      changes.push('清除条件 · ' + s.text);
+      for (const k of ['heat', ...Object.keys(temperatureLabels)]) delete s[k];
+    }
+    next.steps.push(s);
+  }
+  if (!changes.length) return warn('没有选择任何修改');
+  if (!next.steps.length) return warn('请至少保留一条真实步骤');
+  const review = [];
+  next.records = extractLogs(logLines, review);
+  if (notes.length) next.notes = [r.notes, ...notes].filter(Boolean).join('\n');
+  if (
+    !(await ask(
+      changes.join('\n') +
+        '\n' +
+        review.join('\n') +
+        '\n保留 ' +
+        next.steps.length +
+        ' 步。创建独立备份并应用？'
+    ))
+  )
+    return;
+  const entries = await confirmRecords([next]);
+  if (!entries) return;
+  const prev = db;
+  db = { ...db, recipes: db.recipes.map((x) => (x === r ? next : x)), logs: [...entries, ...db.logs] };
+  if (!(await save(true, 'repair-' + Date.now() + '-' + uid()))) {
+    db = prev;
+    return;
+  }
+  closeModal();
+  render();
+  notice('已保存，修复前备份可在「我的」查看');
+}
+
+;
 const units =
   '千克|公斤|毫升|公升|汤匙|大匙|茶匙|小匙|大勺|小勺|量杯|小撮|kg|ml|mg|g|L|克|斤|两|升|个|颗|根|片|块|瓣|勺|枚|只|把|条|杯|袋|盒|份|滴|撮|碗|包|段|串|罐';
 const amountPattern =
@@ -4372,7 +4932,7 @@ async function importJSON(a) {
           }
     );
     const steps = (r.steps ?? []).map((v) =>
-      typeof v === 'string' ? stepFromText(v) : { ...v, text: v.text || '' }
+      typeof v === 'string' ? { text: v } : { ...v, text: v.text || '' }
     );
     return {
       ...r,
@@ -4385,6 +4945,8 @@ async function importJSON(a) {
     };
   });
   for (const recipe of batchRecipes) {
+    if (a.kind === 'pinch-recipe' && a.logs?.length) recipe.records = clone(a.logs);
+    verifyRecords(recipe.records);
     normalizeImport(recipe);
     await validateImportedArt(recipe);
   }
@@ -4410,6 +4972,7 @@ function reviewBatch() {
               ' 项食材 / ' +
               r.steps.length +
               ' 步' +
+              (r.records?.length ? ' · ' + r.records.length + ' 条制作记录' : '') +
               (r.review?.length ? '<small class="pre">' + esc(r.review.join('\n')) + '</small>' : ''),
             'editBatch(' + i + ')'
           )
@@ -4440,14 +5003,17 @@ function storeBatchDraft() {
 }
 async function saveBatch() {
   let origin = batchOrigin,
-    list = batchRecipes;
+    list = clone(batchRecipes);
+  const entries = await confirmRecords(list);
+  if (!entries) return;
   const d = validate({ recipes: list, logs: [], shopping: [] });
   const old = clone(db);
   db.recipes.unshift(...d.recipes);
+  db.logs.unshift(...entries);
   if (origin) {
     const r = d.recipes[0],
       extras = validate({ recipes: [], logs: origin.logs || [], shopping: [], art: origin.art || {} });
-    db.logs.push(...extras.logs.map((l) => ({ ...l, id: r.id, key: uid() })));
+
     db.art = { ...extras.art, ...db.art };
     if (typeof origin.link === 'string') db.links[r.id] = origin.link;
   }
@@ -4906,21 +5472,10 @@ function normalizeImport(r) {
   applyRecipeRepair(r, known);
   for (const c of candidates)
     r.review.push(c.raw + ' · ' + (c.enabled ? destination(c) : '保留原项，归属待核对'));
-  for (const s of r.steps) {
-    if (s.phases?.length) continue;
-    if (ambiguousTime(s.text)) {
-      r.review.push('末段时长需确认，请在步骤内核对阶段 · ' + s.text);
-      continue;
-    }
-    const parts = splitStep(s.text, []);
-    if (parts.length > 1 && parts.filter((p) => +p.sec).length >= 2) {
-      const total = parts.reduce((n, p) => n + (+p.sec || 0), 0);
-      if (s.sec && +s.sec !== total) r.review.push('总时间与各段不一致，保留原值 · ' + s.text);
-      else {
-        s.phases = parts;
-        delete s.sec;
-      }
-    }
+  for (const step of r.steps) {
+    if (step.phases?.length || step.sec !== undefined || step.needsPlan) continue;
+    const detected = timedStep(step.text, r.review);
+    for (const k of ['phases', 'sec', 'needsPlan']) if (detected[k] !== undefined) step[k] = detected[k];
   }
   r.review = [...new Set(r.review)];
   return r;
@@ -4991,6 +5546,9 @@ function openRepair(only) {
     .join('');
   modal(
     '<h2>核对旧菜谱</h2>' +
+      cut('制作步骤 · 独立核对') +
+      (oldStepLinks(only) || '未发现疑似错放的步骤') +
+      cut('用料与购物项') +
       (options
         ? '<p class="meta">只处理勾选项，修复前保留独立备份。灰色项请手动核对。</p><form class="stack" onsubmit="applyRepair(event)">' +
           options +
@@ -5068,10 +5626,22 @@ async function listRepairs() {
 const ambiguousTime = (text) =>
   /(?:最后|末尾|剩余|倒数|结束前)\s*\d+(?:\.\d+)?\s*(?:分钟|秒|分|小时)/.test(text);
 function potentialPlan(s, r) {
+  if (s.phases?.length) return false;
+  const ops = currentOperation(
+    s.text,
+    [],
+    r.steps
+      .slice(0, r.steps.indexOf(s))
+      .flatMap((s) => s.phases || [s])
+      .map((p) => +p.sec)
+      .filter(Boolean)
+  );
   return (
-    /翻面|刷蜂蜜|刷蜜|刷酱|中途/.test(s.text) ||
-    [...s.text.matchAll(durationTokens())].length > 1 ||
-    (/蜂蜜.*鸡翅/.test(r.name) && +s.sec >= 900)
+    (!!s.needsPlan && !+s.sec) ||
+    (ambiguousTime(ops) && /翻面|刷|中途|分段/.test(ops)) ||
+    ([...ops.matchAll(durationTokens())].length >= 2 &&
+      /翻面|刷|中途|再|继续|随后/.test(ops) &&
+      (!s.sec || +s.sec === durationSeconds(ops)))
   );
 }
 let schedule;
@@ -5258,23 +5828,23 @@ function openStudio() {
   stopVisit();
   modal(
     '<h2>SALT · 动作预览</h2><div id="stage" data-salt-scene="studio"></div><div class="row">' +
-      ['眨眼', '挥手', '迈步', '跳跃', '探头', '庆祝', '指向提醒', '主动出场与退场']
+      ['眨眼', '挥手', '探头', '庆祝', '指向提醒', '主动出场与退场']
         .map((name, i) => btn(name, 'tryMove(' + i + ')'))
         .join('') +
       '</div><p class="meta">系统或应用开启减少动画时，动作暂停。</p>'
   );
-  tryMove(7);
+  tryMove(5);
 }
 function tryMove(i) {
   stopVisit();
   if (reducedSalt()) return;
   const host = $('#stage');
-  if (i === 7) visit(host, 'wave', true);
+  if (i === 5) visit(host, 'wave', true);
   else playSalt(host, [...saltActions, 'point'][i]);
 }
 
 ;
-const saltActions = ['blink', 'wave', 'walk', 'jump', 'peek', 'celebrate'];
+const saltActions = ['blink', 'wave', 'peek', 'celebrate'];
 const reducedSalt = () => !!db?.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastSaltAction = '',
   saltInView = true;
@@ -5303,9 +5873,13 @@ function playSalt(host, move, temporary = false) {
   );
 }
 function saltAction(action) {
-  const moves = { prep: 'walk', alert: 'jump', done: 'celebrate', random: 'peek' };
+  const moves = { prep: 'wave', alert: 'point', done: 'celebrate', random: 'wave' };
   let target = action === 'alert' ? $('#alarm [data-salt-scene="timer"]') : $('#app [data-salt-scene]');
-  if (action === 'alert' && target && target.getBoundingClientRect().top < 0) {
+  if (
+    action === 'alert' &&
+    target &&
+    (target.getBoundingClientRect().top < 0 || target.getBoundingClientRect().bottom > innerHeight - 80)
+  ) {
     if (!$('#timerbar').hidden && $('#timerbar').offsetHeight) target = $('#barSalt');
     else {
       const region = all('.timer-summary').find(
@@ -5362,24 +5936,15 @@ function stopVisit() {
 }
 function visit(h, endMove = 'wave', preview = false) {
   if (!h || document.hidden || reducedSalt() || (!preview && db.visits === false)) return;
-  if (actor.host === h && actor.state !== 'idle') return;
+  if (actor.host === h && actor.state !== 'idle' && endMove !== 'point') return;
   stopVisit();
   actor.host = h;
   const token = actor.token;
   const cue = endMove === 'point';
-  const list = cue
-    ? [
-        ['signal', endMove, 990],
-        ['hold', 'blink', 520],
-        ['exit', 'walk', 820],
-      ]
-    : [
-        ['edge', 'peek', 600],
-        ['arrive', 'walk', 920],
-        ['rest', 'blink', 510],
-        ['hello', endMove, 970],
-        ['exit', 'walk', 910],
-      ];
+  const list = [
+    [cue ? 'signal' : 'hello', endMove, 990],
+    ['exit', 'blink', 355],
+  ];
   let pos = 0;
   function next() {
     if (token !== actor.token) return;
@@ -5401,20 +5966,22 @@ function homeVisit() {
     db.visits === false ||
     document.hidden ||
     $('dialog[open]') ||
-    Date.now() - actor.last < 180000
+    Date.now() - actor.last < 59000
   )
     return;
+  if (!saltInView) return;
   actor.last = Date.now();
-  $('#app .heading').insertAdjacentHTML('afterbegin', '<div id="visitor" aria-hidden="true"></div>');
-  visit($('#visitor'));
+  playSalt($('#salt'), Math.random() < 0.5 ? 'wave' : 'peek');
 }
 function setupVisits() {
-  addEventListener('pinch-visible', () => setTimeout(homeVisit, 600), { once: true });
+  function schedule() {
+    homeVisit();
+    setTimeout(schedule, 60000 + Math.random() * 45000);
+  }
+  setTimeout(schedule, 12000 + Math.random() * 12000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopVisit();
-    else setTimeout(homeVisit, 1100);
   });
-  setInterval(homeVisit, 180000);
   $('#modal').addEventListener('close', () => {
     if (actor.host?.id === 'stage') stopVisit();
   });
@@ -5482,7 +6049,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.5', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.6', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -5524,7 +6091,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.5 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.6 全部文件已部署。';
             showOffline();
           }
         });
