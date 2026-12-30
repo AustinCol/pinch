@@ -758,15 +758,22 @@ function validate(x) {
   assert(
     Array.isArray(a.categories) && a.categories.every((n) => typeof n === 'string') && Array.isArray(a.timers)
   );
-  if (a.draft) {
-    let d = a.draft;
+  if (a.draftShelf !== undefined) {
+    assert(
+      Array.isArray(a.draftShelf) &&
+        a.draftShelf.every(
+          (e) => e && idOK(e.key) && (e.value || (typeof e.raw === 'string' && typeof e.source === 'string'))
+        )
+    );
+  }
+  for (const d of [a.draft, ...(a.draftShelf || []).map((x) => x.value)].filter(Boolean)) {
     assert(d.ingredients?.every?.((v) => v && (!v.nut || Array.isArray(v.nut))));
     assert(
       typeof d.name === 'string' &&
         (!d.id || idOK(d.id)) &&
         Array.isArray(d.steps) &&
         Array.isArray(d.ingredients) &&
-        d.steps.every((v) => v && typeof v === 'object') &&
+        d.steps.every((v) => v && typeof v === 'object' && validatePhases(v)) &&
         d.ingredients.every((v) => v && typeof v === 'object')
     );
   }
@@ -836,7 +843,7 @@ function read(k) {
     r.onerror = () => no(r.error);
   });
 }
-function save(force = false) {
+function save(force = false, snapshotKey = '') {
   let copy = typeof structuredClone === 'function' ? structuredClone(db) : clone(db);
   queue = queue
     .then(
@@ -852,6 +859,13 @@ function save(force = false) {
               blocked = true;
               t.abort();
               return;
+            }
+            if (snapshotKey) {
+              if (!old) {
+                t.abort();
+                return;
+              }
+              s.add(old, snapshotKey);
             }
             if (old && (force || old.day !== today())) s.put(old, 'backup');
             s.put({ day: today(), data: copy, rev: rev + 1 }, 'live');
@@ -871,7 +885,7 @@ function save(force = false) {
         })
     )
     .catch((e) => {
-      alert(e.message);
+      warn(e.message);
       return false;
     });
   return queue;
@@ -898,7 +912,7 @@ async function boot() {
         try {
           d = validate(JSON.parse(old));
         } catch {
-          alert('旧存档未能自动迁移，原始数据仍保留。可从「我的」手动导入。');
+          warn('旧存档未能自动迁移，原始数据仍保留。可从「我的」手动导入。');
           d = { ...db, recipes: [], logs: [] };
         }
         d.recipes.push(...db.recipes.filter((r) => !d.recipes.some((p) => r.id === p.id)));
@@ -958,9 +972,9 @@ function backup() {
   }
 }
 let pending;
-async function previewBackup(file) {
+async function previewBackup(file, slot = 'backup') {
   try {
-    let b = file ? await unpack(file) : (await read('backup'))?.data;
+    let b = file ? await unpack(file) : (await read(slot))?.data;
     assert(b, '还没有上一份自动备份');
     pending = validate(b);
     modal(
@@ -983,7 +997,7 @@ async function previewBackup(file) {
         btn('确认恢复', 'applyRestore()', 'primary')
     );
   } catch (e) {
-    alert('没有恢复数据。' + e.message);
+    warn('没有恢复数据。' + e.message);
   }
 }
 async function applyRestore() {
@@ -1218,6 +1232,7 @@ function openR(k, confirmed = false) {
   return routePage({ page: 'detail', id: k, prev: from, step: 0, scale: 1, check: [] }, confirmed);
 }
 function render() {
+  if (actor.host) stopVisit();
   if (page !== 'cook' && wake) {
     wake.release().catch(() => {});
     wake = null;
@@ -1257,18 +1272,16 @@ function render() {
     );
   if (page === 'add') hints();
   if (recipeFormPages.has(page)) $('#app').insertAdjacentHTML('afterbegin', formBackControl());
-  if (page === 'add' && db.draft)
-    $('#app').insertAdjacentHTML(
-      'afterbegin',
-      '<div class="bar paper"><span>' +
-        esc(db.draft.name || '未命名草稿') +
-        '</span>' +
-        btn('继续草稿', 'resumeDraft()') +
-        btn('删除草稿', 'discardDraft()', 'plain red') +
-        '</div>'
-    );
+  if (page === 'add') showDrafts();
+  if (page === 'edit' && !editorBaseline) editorBaseline = formStamp();
+  showUpdate();
   if (page === 'share') drawShare();
   if (page === 'cook') stayAwake();
+  if (page === 'detail' && celebrateSaved) {
+    celebrateSaved = false;
+    $('#app .line.pad')?.insertAdjacentHTML('beforeend', saltSlot('saved'));
+    saltAction('done');
+  }
   updateTimerRegions();
   tick();
 }
@@ -1279,11 +1292,9 @@ document.addEventListener('click', (e) => {
     go(p);
   }
 });
-window.addEventListener('beforeunload', (e) => {
-  if (page === 'record' || hasRecipeChanges()) {
-    e.preventDefault();
-    e.returnValue = true;
-  }
+// Browser exit UI belongs to the system. Persist pending changes on backgrounding.
+window.addEventListener('pagehide', () => {
+  if (hasRecipeChanges()) saveDraft();
 });
 function resetFilters() {
   q = {};
@@ -1355,38 +1366,8 @@ function filters() {
       '<button class="primary">应用</button></div></form>'
   );
 }
-let draftTimeout;
-function saveDraft() {
-  if (page !== 'edit' || !$('#editor') || !readDraft()) return;
-  db.draft = clone(draft);
-  save();
-}
-document.addEventListener('input', (e) => {
-  if (page === 'edit' && e.target.closest('#editor')) {
-    clearTimeout(draftTimeout);
-    draftTimeout = setTimeout(saveDraft, 850);
-  }
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saveDraft();
-});
-function resumeDraft() {
-  editorFromAdd = page === 'add';
-  if (!db.draft) return;
-  id = db.draft.id || '';
-  draft = clone(db.draft);
-  if (!get()) delete draft.id;
-  draftDirty = true;
-  go('edit');
-}
-function discardDraft() {
-  if (confirm('删除本机临时草稿？')) {
-    delete db.draft;
-    save();
-    render();
-  }
-}
 function startEdit(r, isBatch = false) {
+  beginDraft();
   editorFromAdd = page === 'add';
   batchEditing = isBatch;
   draft = clone(r || { name: '', status: '待尝试', partial: false, ingredients: [{}], steps: [{}] });
@@ -1411,7 +1392,7 @@ async function loadPhoto(el, n) {
     markRecipeDraft();
     $('#pv' + n).innerHTML = pic(ob.photo) + btn('移除', 'removePhoto("' + n + '")', 'plain red');
   } catch {
-    alert('无法读取图片');
+    warn('无法读取图片');
   } finally {
     form.dataset.loading--;
     if (page === 'edit') saveDraft();
@@ -1525,11 +1506,13 @@ async function storeRecipe(e) {
     delete r.time;
   }
   if (!r.id) r.id = uid();
+  const previousState = { ...db, categories: [...db.categories] };
   db.recipes = [r, ...db.recipes.filter((x) => x.id !== r.id)];
   if (r.category && !db.categories.includes(r.category)) db.categories.push(r.category);
   clearTimeout(draftTimeout);
-  delete db.draft;
+  clearCurrentDraft();
   if (await save()) {
+    addDraftKey = '';
     if (originalImage) {
       URL.revokeObjectURL(originalImage);
       originalImage = '';
@@ -1537,16 +1520,20 @@ async function storeRecipe(e) {
     importSource = importText = '';
     draftDirty = addDirty = false;
     resetFilters();
+    celebrateSaved = true;
     openR(r.id, true);
     notice('菜谱已保存');
     beep(false, 'done');
+  } else {
+    db = previousState;
+    draftDirty = true;
   }
 }
-function delRecipe() {
-  if (confirm('删除此菜谱？已有制作记录会保留，可从上一次自动备份恢复。')) {
+async function delRecipe() {
+  if (await ask('删除此菜谱？已有制作记录会保留，可从上一次自动备份恢复。')) {
     for (let l of logs(get())) l.name = get().name;
     db.recipes = db.recipes.filter((r) => r.id !== id);
-    if (db.draft?.id === id) delete db.draft;
+
     delete db.links[id];
     save(true);
     go('home');
@@ -1588,6 +1575,7 @@ function detail() {
 <div class="line pad"><div class="grow"><div class="en">${esc([r.cuisine, r.category].filter(Boolean).join(' / '))}</div><h1>${esc(r.name)}</h1><p class="meta">${esc(r.status)}${r.partial && r.status !== statuses[2] ? ' · 资料待补全' : ''}${r.often ? ' · 常做' : ''}</p><p class="meta">${[r.prep ? '准备 ' + durationText(r.prep * 60) : '', r.cook ? '烹饪 ' + durationText(r.cook * 60) : '', ...Object.entries(holdNames).map(([k, t]) => (r[k] ? t + ' ' + durationText(r[k]) : '')), r.total ? '合计 ' + r.total + ' 分' : '', r.yield].filter(Boolean).map(esc).join(' · ')}</p></div>${cover(r) ? '<div class="hero">' + pic(cover(r), 'photo') + '</div>' : ''}</div>
 ${r.photo ? pic(r.photo, 'photo') : ''}${r.notes ? '<div class="note pre">' + esc(r.notes) + '</div>' : ''}
 <div class="row">${r.steps.length ? btn('开始烹饪', "step=0;go('cook');saltAction('prep')", 'primary grow') : ''}${btn('记一次', 'startLog()', 'grow')}${btn('分享', "go('share')", 'grow')}</div>
+${repairCandidates(r).some((c) => c.enabled) ? '<div class="note bar">发现可能误放的用料' + btn('预览修复', 'openRepair(id)') + '</div>' : ''}
 ${r.ingredients.length ? `<div class="line sp portion">${btn('−', 'adjust(scale-1/' + n + ')', '', 'aria-label="减少"')}<input aria-label="份量" type="number" step="any" value="${round(n * scale)}" onchange="adjust(+this.value/${n})"><b class="grow" style="flex:none">${+r.servings ? '人份' : '倍'}</b>${btn('＋', 'adjust(scale+1/' + n + ')')}${btn('还原', 'adjust(1)', 'plain')}</div>${ingredients(r)}<div class="bar sp">${btn('未勾选项加入购物清单', 'toCart()', 'blue')}${btn('购物清单', "go('shop')", 'plain')}</div>${nutrition(r)}` : ''}
 ${cut('制作步骤')}${r.steps.map((s, i) => '<div class="panel"><b class="num">' + String(i + 1).padStart(2, '0') + '</b> ' + stepText(s, i) + '</div>').join('') || empty('还没有步骤，可在编辑页补全')}
 ${r.source ? '<p class="meta pad">来源 · ' + (/^https?:\/\//i.test(r.source) ? '<a target="_blank" rel="noreferrer" href="' + esc(r.source) + '">' + esc(r.source) + '</a>' : esc(r.source)) + '</p>' : ''}
@@ -1870,8 +1858,8 @@ function record() {
     `<form class="stack" onsubmit="storeLog(event)"><div class="matrix">${field('date', '制作日期', l.date, 'type="date" max="' + today() + '"')}${field('mins', '实际用时 / 分钟', l.mins, num)}${sel('rating', '口味', rate, l.rating)}${sel('satisfaction', '满意度', rate, l.satisfaction)}</div>${ta('notes', '这次怎么做的', l.notes)}${ta('fail', '失败原因', l.fail)}${ta('improve', '下次改进', l.improve)}${upload('这次的成品', 'log', l)}<div class="pair">${btn('取消', "go('detail')")}<button class="primary">保存记录</button></div>${l.key ? btn('删除这条记录', 'delLog()', 'plain red') : ''}</form>`
   );
 }
-function delLog() {
-  if (confirm('删除这条制作记录？')) {
+async function delLog() {
+  if (await ask('删除这条制作记录？')) {
     db.logs = db.logs.filter((l) => l.key !== logDraft.key);
     save(true);
     done('detail');
@@ -2052,15 +2040,15 @@ ${sel(
   db.theme,
   'onchange="db.theme=this.value;save();theme()"'
 )}
-${soundControls()}
+${soundControls()}${studio()}
 ${preferencesUI()}
 <details><summary>自定义分类</summary><form class="line" onsubmit="event.preventDefault();newCat(this.elements.cat.value)"><input name="cat" required><button>添加</button></form>${db.categories.map((n, i) => '<div class="line"><span class="grow">' + esc(n) + '</span>' + btn('改名', 'changeCat(' + i + ')', 'plain') + ib('x', '移除分类', 'changeCat(' + i + ',true)') + '</div>').join('')}</details>
 ${cut('存档与恢复')}<div class="row">${btn('导出完整 ZIP', 'backup()', 'primary')}${fileInput('恢复备份', '.zip,.json', 'previewBackup(this.files[0])')}${btn('查看自动备份', 'previewBackup()')}</div>
-${btn('检查旧菜谱误识别', 'openRepair()', 'plain red')}
+${btn('检查与修复旧菜谱', 'openRepair()', 'plain red')}${btn('查看修复前备份', 'listRepairs()', 'plain')}
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.4 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.5 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -2071,10 +2059,10 @@ function newCat(v) {
     render();
   }
 }
-function changeCat(i, del = false) {
+async function changeCat(i, del = false) {
   let n = db.categories[i],
-    v = del ? '' : prompt('新的分类名', n)?.trim();
-  if (del ? !confirm('移除分类并保留其中的菜谱？') : !v || db.categories.includes(v)) return;
+    v = del ? '' : (await ask('新的分类名', undefined, n))?.trim();
+  if (del ? !(await ask('移除分类并保留其中的菜谱？')) : !v || db.categories.includes(v)) return;
   db.recipes.filter((r) => r.category === n).forEach((r) => (r.category = v));
   db.categories.splice(i, 1, ...(v ? [v] : []));
   resetFilters();
@@ -2135,10 +2123,11 @@ async function writeArt(e) {
     artQuery = n;
     render();
   } catch {
-    alert('名称或图片无效');
+    warn('名称或图片无效');
   }
 }
-function clearArt(i) {
+async function clearArt(i) {
+  if (!(await ask('恢复默认食材插画？'))) return;
   let n = artNames[i];
   delete db.art[n];
   save(true);
@@ -2154,7 +2143,7 @@ async function importArt(file) {
     assert(a.kind === 'pinch-art' && a.art && a.links);
     let d = validate({ ...clone(db), art: { ...db.art, ...a.art }, links: { ...db.links, ...a.links } });
     if (
-      confirm(
+      await ask(
         '导入 ' + Object.keys(a.art).length + ' 张自定义图及封面关联？同名图会被替换。内置图使用本机版本。'
       )
     ) {
@@ -2163,12 +2152,14 @@ async function importArt(file) {
       render();
     }
   } catch {
-    alert('无法读取资源包');
+    warn('无法读取资源包');
   }
 }
-function exportRecipe() {
+async function exportRecipe() {
   if (
-    !confirm('完整菜谱包包括相关的照片、制作记录和备注。只想分享图片时，请选择分享页的保存 PNG。继续导出？')
+    !(await ask(
+      '完整菜谱包包括相关的照片、制作记录和备注。只想分享图片时，请选择分享页的保存 PNG。继续导出？'
+    ))
   )
     return;
   let r = get(),
@@ -3172,18 +3163,26 @@ function phaseSummary(t) {
     '</strong>' +
     (manual ? '，另有 ' + manual + ' 项手动确认' : '') +
     '</span>' +
-    (later.length
-      ? '<details><summary>查看接下来的阶段</summary><ol start="' +
-        (index + 2) +
-        '">' +
-        later
-          .map(
-            (p) =>
-              '<li>' + esc(p.text || '下一阶段') + ' · ' + (+p.sec ? clock(+p.sec) : '手动确认') + '</li>'
-          )
-          .join('') +
-        '</ol></details>'
-      : '') +
+    '<progress aria-label="阶段进度" max="' +
+    t.phases.length +
+    '" value="' +
+    (index + (t.state === 'done' ? 1 : 0)) +
+    '"></progress>' +
+    (later.length ? '<b>下一步 · ' + esc(later[0].text) + '</b>' : '') +
+    '<details open><summary>完整阶段列表</summary><ol>' +
+    t.phases
+      .map(
+        (p, i) =>
+          '<li class="' +
+          (i === index ? 'current' : '') +
+          '">' +
+          esc(p.text) +
+          ' · ' +
+          (+p.sec ? clock(p.sec) : '等待确认') +
+          '</li>'
+      )
+      .join('') +
+    '</ol></details>' +
     '</div>'
   );
 }
@@ -3201,7 +3200,8 @@ function timerControls(t, compact = false) {
     phaseSummary(t) +
     '<div class="row">' +
     (t.state === 'waiting'
-      ? btn('确认完成 · 下一阶段', "timerAct('" + t.id + "','next')", 'primary')
+      ? btn('重置', "timerAct('" + t.id + "','reset')") +
+        btn('确认完成 · 下一阶段', "timerAct('" + t.id + "','next')", 'primary')
       : btn(t.end ? '暂停' : left(t) ? '继续' : '重新开始', "timerAct('" + t.id + "','toggle')") +
         btn('重置', "timerAct('" + t.id + "','reset')") +
         btn('+1 分', "timerAct('" + t.id + "','extend')")) +
@@ -3255,7 +3255,7 @@ function startTimer(name, duration, key, phases) {
   if (!(duration > 0) && !phases?.length) return notice('请先设置计时时长');
   unlock();
   beep(false, 'start');
-  saltAction('prep');
+  if (page !== 'cook') saltAction('prep');
   const t = {
     id: uid(),
     name,
@@ -3274,6 +3274,7 @@ function startTimer(name, duration, key, phases) {
 function initPhase(t, index) {
   const p = t.phases[index];
   t.phase = index;
+  delete t.warned;
   t.duration = +p.sec || 1;
   t.left = +p.sec || 0;
   t.name = t.baseName + ' · ' + (index + 1) + '/' + t.phases.length + ' ' + p.text;
@@ -3281,16 +3282,32 @@ function initPhase(t, index) {
   t.state = +p.sec ? '' : 'waiting';
   t.rang = false;
 }
-function timerAct(id, action) {
+async function timerAct(id, action) {
   const t = db.timers.find((t) => t.id === id);
   if (!t) return;
   unlock();
   beep();
+  if (['cancel', 'reset', 'skip'].includes(action)) {
+    const oldPhase = t.phase,
+      oldState = t.state;
+    if (
+      !(await ask(
+        { cancel: '取消这项计时？', reset: '重置计时并返回起点？', skip: '跳过当前阶段？' }[action]
+      ))
+    )
+      return;
+    if (!db.timers.includes(t) || oldPhase !== t.phase || oldState !== t.state)
+      return notice('计时状态已变化，请重新操作');
+  }
+  if (actor.host?.id === 'barSalt') stopVisit();
+  clearAlarm(id);
   const v = left(t);
   t.rang = false;
   delete t.warned;
   if (action === 'cancel') db.timers = db.timers.filter((x) => x !== t);
-  if (action === 'toggle') {
+  if (action === 'toggle' && t.state === 'done' && t.phases?.length) {
+    initPhase(t, 0);
+  } else if (action === 'toggle') {
     if (t.end) {
       t.end = 0;
       t.left = v;
@@ -3315,7 +3332,7 @@ function timerAct(id, action) {
   if (action === 'next' || action === 'skip') {
     if (t.phase + 1 < t.phases.length) {
       initPhase(t, t.phase + 1);
-      saltAction('prep');
+      if (page !== 'cook') saltAction('prep');
     } else {
       t.state = 'done';
       t.rang = true;
@@ -3338,9 +3355,20 @@ function stepRegion(i) {
   const s = get().steps[i],
     key = id + ':' + i,
     t = timerFor(key);
-  if (t) return timerControls(t, true);
+  const setup =
+    !s.phases?.length && potentialPlan(s, get()) ? btn('核对阶段计时', 'planStep(' + i + ')', 'sp') : '';
+  if (t)
+    return (
+      timerControls(t, true) +
+      setup +
+      (s.phases?.length &&
+      JSON.stringify(t.phases) !== JSON.stringify(s.phases.map(({ text, sec }) => ({ text, sec })))
+        ? btn('改用已保存阶段', 'replaceClock(' + i + ')', 'primary sp')
+        : '')
+    );
   if (s.phases?.length) return btn(icon('time') + ' 开始阶段计时', 'startStep(' + i + ')');
-  if (+s.sec > 0) return btn(icon('time') + ' ' + clock(s.sec), 'startStep(' + i + ')');
+  if (+s.sec > 0) return btn(icon('time') + ' ' + clock(s.sec), 'startStep(' + i + ')') + setup;
+  if (setup) return setup;
   const m = s.text.match(/(\d+)\s*[-–~至]\s*(\d+)\s*分钟/);
   return m
     ? '<div class="row">' +
@@ -3349,6 +3377,7 @@ function stepRegion(i) {
     : '';
 }
 function updateTimerRegions() {
+  showUpdate();
   // Patch only timer controls while someone is typing, reading or checking ingredients.
   if (page === 'timers' && $('#allTimers')) $('#allTimers').innerHTML = timerList();
   all('[data-step-timer]').forEach((el) => (el.innerHTML = stepRegion(+el.dataset.stepTimer)));
@@ -3359,7 +3388,12 @@ function updateTimerRegions() {
     bar.hidden = !active.length;
     const first = active.find((t) => t.state === 'waiting') || active.find((t) => t.end) || active[0];
     const ph = first && stageSnapshot(first);
-    $('#barName').textContent = first ? first.name + ' · ' + active.length + ' 个计时' : '';
+    $('#barName').textContent = first
+      ? (ph ? ph.index + 1 + '/' + first.phases.length + ' ' + ph.current.text : first.name) +
+        ' · ' +
+        active.length +
+        ' 个计时'
+      : '';
     $('#barTotal').textContent = ph ? '总计 ' + clock(ph.remaining) : '';
     $('#barTotal').dataset.totalClock = ph ? first.id : '';
     $('#barClock').textContent = first ? (first.state === 'waiting' ? '待确认' : clock(left(first))) : '';
@@ -3433,12 +3467,13 @@ function tick() {
         beep(true, 'done');
       }
       ring(t);
-      if (!document.hidden) saltAction('alert');
+      if (!document.hidden) changed = 'alarm';
     }
   }
   if (changed) {
     save();
     updateTimerRegions();
+    if (changed === 'alarm') saltAction('alert');
     return;
   }
   all('[data-clock], [data-total-clock]').forEach((el) => {
@@ -3764,6 +3799,7 @@ async function writeDishIllustration(file) {
   }
 }
 async function setDishIllustration(data, reset = false, name = '') {
+  if (reset && !(await ask('恢复默认成品插画？成品照片会保留。'))) return;
   const r = get(),
     old = r.illustration,
     linked = db.links[r.id],
@@ -3803,7 +3839,8 @@ function dishDraftPreview(r) {
     ? pic(r.illustration, 'thumb') + btn('移除上传的插画', 'clearDraftIllustration()', 'plain')
     : '';
 }
-function clearDraftIllustration() {
+async function clearDraftIllustration() {
+  if (!(await ask('移除草稿里的插画？'))) return;
   markRecipeDraft();
   delete draft.illustration;
   $('#dishDraft').innerHTML = '';
@@ -3835,6 +3872,7 @@ const metadata = {
   名称: 'name',
   分类: 'category',
   菜系: 'cuisine',
+  成品分量: 'yield',
   成品份量: 'yield',
   成品产量: 'yield',
   产量: 'yield',
@@ -3873,6 +3911,7 @@ const sections = {
   小贴士: 'notes',
   备注: 'notes',
   说明: 'notes',
+  替代说明: 'sub',
   替代: 'sub',
   替代方案: 'sub',
   可替代: 'sub',
@@ -3943,6 +3982,8 @@ function stepFromText(text, warnings = []) {
 }
 function splitStep(text, warnings) {
   return text
+    .replace(/(翻面|刷蜂蜜|刷蜜|刷酱)(?:后|并)?\s*(?=(?:再|继续|烤制?|煎|煮|蒸)\s*[^，。；]{0,8}\d)/g, '$1；')
+    .replace(/((?:分钟|小时|秒钟|秒))\s*(?=翻面|刷蜂蜜|刷酱)/g, '$1；')
     .split(
       /\s*[。；;]\s*|[，,]\s*(?=(?:继续|提醒|取出|翻面|刷|涂|再(?:烤|蒸|煮|放)|接着|随后|然后|返回|放回|(?:烤|蒸|煮|煎)\s*\d))/
     )
@@ -3981,6 +4022,26 @@ function parseText(raw, source) {
     .map((s) => s.trim().replace(/^[#\s]+/, ''))
     .filter(Boolean);
   for (let line of lines) {
+    line = line.replace(/^[-•*]\s*/, '');
+    const row = classifyRow({ name: line });
+    if (row?.type === 'note') {
+      notes.push(line);
+      continue;
+    }
+    if (row?.type === 'sub') {
+      alternatives.push(row.value);
+      continue;
+    }
+    if (row?.type === 'yield' && !/[;；,，]/.test(line)) {
+      if (!r.yield) r.yield = row.value;
+      else if (r.yield !== row.value) warnings.push(line);
+      continue;
+    }
+    if (row?.type === 'servings') {
+      if (!r.servings) r.servings = row.value;
+      else if (r.servings !== row.value) warnings.push(line);
+      continue;
+    }
     const h = line.match(headPattern);
     if (h) {
       const key = Object.keys(metadata)
@@ -4013,6 +4074,8 @@ function parseText(raw, source) {
       line = v;
       if (!line) continue;
     }
+    if (mode === 'sub' && /^(?:(?:步骤\s*)?\d+[、.)）:]|第[一二三四五六七八九十\d]+步)/.test(line))
+      mode = 'step';
     if (mode === 'sub') {
       alternatives.push(line);
       continue;
@@ -4063,6 +4126,11 @@ function parseText(raw, source) {
           : line.split(/[、;；,，]/);
       for (let x of split.map((x) => x.trim()).filter(Boolean)) {
         const item = parseIngredient(x, mode === 'season');
+        const tag = classifyRow(item);
+        if (tag && tag.type !== 'manual') {
+          r.ingredients.push(item);
+          continue;
+        }
         if (item.amount !== '' && item.name.length && item.name.length <= 45 && !/[。:：]/.test(item.name))
           r.ingredients.push(item);
         else warnings.push('用料待确认 · ' + x);
@@ -4078,6 +4146,11 @@ function parseText(raw, source) {
   }
   const group = [];
   for (let text of rawSteps) {
+    if (ambiguousTime(text)) {
+      warnings.push('末段是否另计需确认 · ' + text);
+      group.push([{ ...stepFromText(text, []), sec: '' }]);
+      continue;
+    }
     const ss = splitStep(text, warnings);
     if (
       ss.length === 1 &&
@@ -4093,7 +4166,7 @@ function parseText(raw, source) {
   r.review = [...new Set(warnings)];
   if (r.review.length) notes.push('待核对原文\n' + r.review.join('\n'));
   r.notes = notes.join('\n');
-  return r;
+  return normalizeImport(r);
 }
 
 ;
@@ -4311,7 +4384,10 @@ async function importJSON(a) {
       partial: r.partial ?? true,
     };
   });
-  for (const recipe of batchRecipes) await validateImportedArt(recipe);
+  for (const recipe of batchRecipes) {
+    normalizeImport(recipe);
+    await validateImportedArt(recipe);
+  }
   batchOrigin = a.kind === 'pinch-recipe' ? a : null;
   batchRecipes = validate({ recipes: batchRecipes, logs: [], shopping: [] }).recipes;
   if (batchOrigin)
@@ -4333,7 +4409,8 @@ function reviewBatch() {
               r.ingredients.length +
               ' 项食材 / ' +
               r.steps.length +
-              ' 步',
+              ' 步' +
+              (r.review?.length ? '<small class="pre">' + esc(r.review.join('\n')) + '</small>' : ''),
             'editBatch(' + i + ')'
           )
         )
@@ -4355,7 +4432,8 @@ function storeBatchDraft() {
   r.ingredients = r.ingredients.filter((v) => v.name);
   r.steps = r.steps.filter((v) => v.text || v.phases?.length);
   batchRecipes[batchIndex] = r;
-  delete db.draft;
+  clearCurrentDraft();
+  save();
   clearTimeout(draftTimeout);
   done('add');
   reviewBatch();
@@ -4409,35 +4487,213 @@ function applyLocation(route) {
   render();
   scrollTo(0, 0);
 }
-function hasRecipeChanges() {
-  if (page === 'edit') return draftDirty || +($('#editor')?.dataset.loading || 0) > 0;
-  if (page === 'add') return addDirty || working;
-  return false;
-}
 let addDirty = false,
-  editorFromAdd = false;
-function guardRecipeExit(next) {
+  editorFromAdd = false,
+  draftTimeout,
+  editorBaseline = '',
+  draftKey = '',
+  addDraftKey = '',
+  celebrateSaved = false;
+function formStamp() {
+  const f = $('#editor');
+  if (!f) return '';
+  return JSON.stringify(
+    [...new FormData(f)]
+      .filter(([, v]) => typeof v === 'string')
+      .concat([
+        draft.photo,
+        draft.illustration,
+        ...draft.steps.flatMap((s) => [s.photo, ...(s.phases || []).map((p) => p.photo)]),
+      ])
+  );
+}
+function emptyNewRecipe() {
   if (
-    !recipeFormPages.has(page) ||
-    next === page ||
-    (page === 'add' && next === 'edit') ||
-    !hasRecipeChanges()
+    !draft ||
+    draft.id ||
+    batchEditing ||
+    draft.imported ||
+    draft.photo ||
+    draft.illustration ||
+    draft.steps.some((s) => s.photo || s.phases?.some((p) => p.photo))
   )
-    return true;
-  if (page === 'edit') {
-    if (+($('#editor')?.dataset.loading || 0) > 0) {
-      notice('图片处理中，请稍候');
-      return false;
+    return false;
+  return ![...new FormData($('#editor'))].some(
+    ([k, v]) =>
+      typeof v === 'string' &&
+      v.trim() &&
+      !(k === 'status' && v === '待尝试') &&
+      !(/^sec|^(?:marinate|prep|cook|rest|chill)$/.test(k) && v === '0')
+  );
+}
+function hasRecipeChanges() {
+  if (page === 'edit')
+    return (
+      +($('#editor')?.dataset.loading || 0) > 0 ||
+      !!(
+        draftDirty &&
+        !emptyNewRecipe() &&
+        (draft.imported || batchEditing || editorBaseline !== formStamp())
+      )
+    );
+  return page === 'add' && (working || !!(addDirty && (importText.trim() || importSource.trim())));
+}
+function beginDraft() {
+  clearTimeout(draftTimeout);
+  editorBaseline = '';
+  draftKey = '';
+}
+function draftList() {
+  return [...(db.draft ? [{ key: 'legacy', value: db.draft }] : []), ...(db.draftShelf || [])];
+}
+function showDrafts() {
+  $('#app').insertAdjacentHTML(
+    'afterbegin',
+    draftList()
+      .map(
+        ({ value, raw }, i) =>
+          '<div class="bar paper"><span>' +
+          esc(raw ? raw.slice(0, 32) : value?.name || '未命名草稿') +
+          '</span>' +
+          btn('继续草稿', 'resumeDraft(' + i + ')') +
+          btn('删除草稿', 'discardDraft(' + i + ')', 'plain red') +
+          '</div>'
+      )
+      .join('')
+  );
+}
+function removeSaved(key) {
+  if (key === 'legacy') delete db.draft;
+  else if (key && db.draftShelf) db.draftShelf = db.draftShelf.filter((x) => x.key !== key);
+}
+function clearCurrentDraft() {
+  removeSaved(draftKey);
+  draftKey = '';
+  editorBaseline = '';
+  clearTimeout(draftTimeout);
+}
+function resumeDraft(i) {
+  const item = draftList()[i];
+  if (!item) return;
+  if (item.raw !== undefined) {
+    if (hasRecipeChanges()) saveDraft();
+    importText = item.raw;
+    importSource = item.source;
+    addDraftKey = item.key;
+    addDirty = false;
+    render();
+    return;
+  }
+  beginDraft();
+  draftKey = item.key;
+  editorFromAdd = true;
+  batchEditing = false;
+  draft = clone(item.value);
+  id = draft.id || '';
+  if (!get()) delete draft.id;
+  draftDirty = false;
+  go('edit');
+}
+async function discardDraft(i) {
+  const item = draftList()[i];
+  if (item && (await ask('删除这份本机草稿？'))) {
+    removeSaved(item.key);
+    await save();
+    render();
+  }
+}
+async function saveDraft() {
+  if (!recipeFormPages.has(page) || working) return false;
+  const editing = page === 'edit';
+  let key = editing ? draftKey : addDraftKey;
+  if (!hasRecipeChanges()) {
+    if (
+      key &&
+      key !== 'legacy' &&
+      db.draftShelf?.some((x) => x.key === key && x.session === flowSession && x.auto)
+    ) {
+      removeSaved(key);
+      return save();
     }
-    if (!confirm('退出编辑？这次修改会暂存为草稿，原菜谱保持不变。')) return false;
+    return true;
+  }
+  if (editing && !readDraft()) return false;
+  const entry = editing ? { value: clone(draft) } : { raw: importText, source: importSource };
+  if (
+    !editing &&
+    key &&
+    db.draftShelf?.some((x) => x.key === key && x.raw === importText && x.source === importSource)
+  )
+    return save();
+  // Auto drafts have their own key. Never overwrite an earlier session's draft.
+  if (!key || !db.draftShelf?.some((x) => x.key === key && x.session === flowSession && x.auto)) {
+    key = uid();
+    if (editing) draftKey = key;
+    else addDraftKey = key;
+  }
+  db.draftShelf = [
+    { key, ...entry, session: flowSession, auto: true },
+    ...(db.draftShelf || []).filter((x) => x.key !== key),
+  ];
+  return save();
+}
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#editor,#raw,#url')) {
+    clearTimeout(draftTimeout);
+    draftTimeout = setTimeout(saveDraft, 850);
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveDraft();
+});
+function guardRecipeExit(route) {
+  const next = route.page;
+  if (!recipeFormPages.has(page) || (page === 'add' && next === 'edit')) return true;
+  if (next === page) return false;
+  if (+($('#editor')?.dataset.loading || 0) || working) {
+    notice('文件处理中，请稍候');
+    return false;
+  }
+  if (!hasRecipeChanges()) {
     saveDraft();
     return true;
   }
-  if (working) {
-    notice('导入文件仍在读取，请稍候');
-    return false;
+  exitChoice(route);
+  return false;
+}
+async function exitChoice(route) {
+  const editing = page === 'edit',
+    batch = editing && batchEditing;
+  const answer = await ask(
+    editing && draft.id && !batch ? '退出编辑？原菜谱会保留。' : '退出新增菜谱？还有未保存的内容。',
+    [
+      ['', '继续编辑'],
+      ['save', '保存草稿并退出', 'primary'],
+      ['discard', '放弃修改', 'plain red'],
+    ]
+  );
+  if (!answer) return;
+  clearTimeout(draftTimeout);
+  if (answer === 'save') {
+    if (!(await saveDraft())) return;
+    const entry = db.draftShelf?.find((x) => x.key === (editing ? draftKey : addDraftKey));
+    if (entry) entry.auto = false;
+    if (!(await save())) return;
+    notice('草稿已保存，在新增页继续');
+  } else {
+    const key = editing ? draftKey : addDraftKey;
+    if (db.draftShelf?.some((x) => x.key === key && x.session === flowSession && x.auto)) {
+      removeSaved(key);
+      if (!(await save())) return;
+    }
   }
-  return confirm('退出新增？未保存的导入内容会留在本次打开的页面里。');
+  draftDirty = false;
+  if (!editing) {
+    addDirty = false;
+    importSource = importText = addDraftKey = '';
+  }
+  routePage(route, true);
+  if (batch && route.page === 'add') reviewBatch();
 }
 function markRecipeDraft() {
   draftDirty = true;
@@ -4452,9 +4708,19 @@ document.addEventListener('change', (e) => {
 function routePage(route, confirmed = false) {
   const next = route.page;
   const entering = recipeFormPages.has(next);
-  if (!confirmed && !guardRecipeExit(next)) return false;
-  if (!confirmed && page === 'record' && next !== page && !confirm('退出制作记录？未保存的修改会丢失。'))
+  if (!confirmed && !guardRecipeExit(route)) return false;
+  if (!confirmed && page === 'record' && next !== page) {
+    ask('退出制作记录？未保存的修改会丢失。').then((ok) => {
+      if (ok) routePage(route, true);
+    });
     return false;
+  }
+  if (page === 'edit' && next !== 'edit') clearTimeout(draftTimeout);
+  if (page === 'add' && next === 'edit' && hasRecipeChanges()) saveDraft();
+  if (!entering && recipeFormPages.has(page) && addDirty && page === 'edit' && importText.trim()) {
+    addDirty = false;
+    importText = importSource = addDraftKey = '';
+  }
   if (entering && !flowToken) {
     recipeReturn = currentLocation();
     flowToken = flowSession + ++recipeEntrySerial;
@@ -4487,14 +4753,9 @@ function closeRecipePage() {
 }
 window.addEventListener('popstate', (e) => {
   if (!flowToken || e.state?.pinchForm === flowToken) return;
-  if (!pendingRoute && !guardRecipeExit(recipeReturn?.page || 'home')) {
+  if (!pendingRoute) {
     history.pushState({ pinchForm: flowToken }, '');
-    return;
-  }
-  if (!pendingRoute && page === 'edit' && editorFromAdd) {
-    history.pushState({ pinchForm: flowToken }, '');
-    applyLocation({ page: 'add' });
-    if (batchEditing) reviewBatch();
+    if (!$('dialog[open]')) closeRecipePage();
     return;
   }
   const route = pendingRoute || recipeReturn || { page: 'home' };
@@ -4551,157 +4812,465 @@ document.addEventListener(
 );
 
 ;
-function repairCandidates(recipe) {
-  const found = [];
-  for (const [index, v] of recipe.ingredients.entries()) {
-    // Fields typed on purpose, and ambiguity outside exact legacy labels, stay intact.
-    if (v.alt || v.amountNote || v.nut?.some((n) => n != null)) continue;
-    const name = String(v.name || '').trim();
-    const quantity = [v.amount, v.unit].map((n) => String(n ?? '').trim()).join('');
-    const yieldMatch = name.match(/^(?:成品份量|成品产量|成品数量|成品分量|产量)\s*(?:[:：]\s*(.*))?$/);
-    const substitute = name.match(/^(?:替代|替代说明|替代方案|替换方案)\s*[:：]\s*(.+)$/);
-    if (yieldMatch) {
-      const value = [yieldMatch[1], quantity].filter(Boolean).join(' ').trim();
-      if (value)
-        found.push({
-          index,
-          type: 'yield',
-          value,
-          enabled: !recipe.yield || String(recipe.yield).trim() === value,
-        });
-    } else if (substitute) {
-      found.push({
-        index,
-        type: 'sub',
-        value: [substitute[1], quantity].filter(Boolean).join(' '),
-        enabled: true,
-      });
-    } else if (
-      !quantity &&
-      /^(?:制作|制作步骤|制作方法|烹饪步骤|步骤|做法|用料|食材|调味料|备注)\s*[:：]?$/.test(name)
-    ) {
-      found.push({ index, type: 'heading', value: name, enabled: true });
+// Match the stored row, including fields that older parsers split across columns.
+function classifyRow(v, index) {
+  let n = String(v.name || '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/^[•*#\s-]+/, '')
+    .replace(/[【】\[\]]/g, '')
+    .trim();
+  const qty = [v.amount, v.unit].map((x) => String(x ?? '').trim()).join('');
+  const line = (n.endsWith(qty) ? n : n + qty).replace(/\s*:\s*/g, ':').trim();
+  const make = (type, value) => ({
+    type,
+    value,
+    index,
+    raw: [v.name, qty].filter(Boolean).join(' '),
+    enabled: true,
+  });
+  let m = line.match(/^(?:成品(?:份量|分量|产量|数量)|产量):?\s*(.+)$/);
+  if (m && /^(?:约\s*)?(?:\d+(?:\.\d+)?|[一二两三四五六七八九十]+)\s*[a-zA-Z\u4e00-\u9fff]{0,6}$/.test(m[1]))
+    return make('yield', m[1].trim());
+  m = line.match(/^(?:适用人数|用餐人数|人数):?\s*(\d+(?:\.\d+)?)\s*人?份?$/);
+  if (m && +m[1] > 0) return make('servings', m[1]);
+  m = line.match(/^(?:替代(?:说明|方案)?|替换(?:方案)?|可替代):?\s*(.+)$/);
+  if (m && m[1].trim() && m[1] !== ':') return make('sub', m[1].trim());
+  if (/^[^:]{1,15}(?:可用|可以用|可改用).+(?:替代|代替|替换)$/.test(line)) return make('sub', line);
+  if (/^(?:无需|不用|不必|不需|不要)(?:添加|放入|放|加入|加|使用)/.test(line)) return make('note', line);
+  if (
+    /^(?:制作|制作步骤|制作方法|烹饪步骤|步骤|做法|原料|主料|配料|用料|食材|调味料|调料|备注|材料|辅料):?$/.test(
+      n
+    )
+  ) {
+    if (!qty) return make('heading', n);
+    return { ...make('manual', line), enabled: false };
+  }
+  if (/^(?:成品份量|成品分量|替代|适用人数|人数|制作|食材|调味料)(?:[:\s]|$)/.test(n))
+    return { ...make('manual', line), enabled: false };
+}
+function subTarget(r, c) {
+  const hits = r.ingredients.filter(
+    (v) =>
+      v.name &&
+      c.value.startsWith(v.name.trim()) &&
+      /^(?:\s*[:：]\s*)?\s*(?:可|用|能|换|改|以|替)/.test(c.value.slice(v.name.trim().length))
+  );
+  return hits.length === 1 ? hits[0] : null;
+}
+function repairCandidates(r) {
+  return r.ingredients
+    .map(classifyRow)
+    .filter(Boolean)
+    .map((c) => {
+      const v = r.ingredients[c.index];
+      if (c.type === 'sub' && !subTarget(r, c)) c.enabled = false;
+      if ((c.type === 'yield' || c.type === 'servings') && r[c.type] && String(r[c.type]).trim() !== c.value)
+        c.enabled = false;
+      if (v.alt || v.nut?.some((n) => n != null) || v.amountNote) c.extra = true;
+      if (c.type === 'heading' && c.extra) c.enabled = false;
+      return c;
+    });
+}
+function applyRecipeRepair(r, list) {
+  const notes = new Set();
+  const remove = new Set(list.filter((c) => c.type !== 'manual').map((c) => c.index));
+  const original = r.ingredients;
+  r.ingredients = original.filter((_, i) => !remove.has(i));
+  for (const c of list) {
+    const v = original[c.index];
+    if (c.extra)
+      notes.add(
+        [c.raw, v.alt, v.amountNote, v.nut?.some((n) => n != null) ? JSON.stringify(v.nut) : '']
+          .filter(Boolean)
+          .join(' · ')
+      );
+    if (c.type === 'yield' || c.type === 'servings') {
+      if (!r[c.type]) r[c.type] = c.value;
+      else if (String(r[c.type]).trim() !== c.value) notes.add(c.raw);
+    } else if (c.type === 'sub') {
+      const item = subTarget(r, c);
+      if (item) {
+        if (!String(item.alt || '').includes(c.value))
+          item.alt = [item.alt, c.value].filter(Boolean).join('；');
+      } else notes.add(c.raw);
+    } else if (c.type === 'note') notes.add(c.raw);
+  }
+  const add = [...notes].filter((x) => !String(r.notes || '').includes(x));
+  if (add.length) r.notes = [r.notes, ...add].filter(Boolean).join('\n');
+}
+function normalizeImport(r) {
+  const candidates = repairCandidates(r);
+  r.review = Array.isArray(r.review) ? r.review : [];
+  const known = candidates.filter((c) => c.enabled);
+  applyRecipeRepair(r, known);
+  for (const c of candidates)
+    r.review.push(c.raw + ' · ' + (c.enabled ? destination(c) : '保留原项，归属待核对'));
+  for (const s of r.steps) {
+    if (s.phases?.length) continue;
+    if (ambiguousTime(s.text)) {
+      r.review.push('末段时长需确认，请在步骤内核对阶段 · ' + s.text);
+      continue;
+    }
+    const parts = splitStep(s.text, []);
+    if (parts.length > 1 && parts.filter((p) => +p.sec).length >= 2) {
+      const total = parts.reduce((n, p) => n + (+p.sec || 0), 0);
+      if (s.sec && +s.sec !== total) r.review.push('总时间与各段不一致，保留原值 · ' + s.text);
+      else {
+        s.phases = parts;
+        delete s.sec;
+      }
     }
   }
-  return found;
+  r.review = [...new Set(r.review)];
+  return r;
 }
-const repairSignature = r => r && JSON.stringify([r.ingredients,r.yield,r.notes]);
-let repairPlan = [];
+function destination(c) {
+  if (c.type === 'manual') return '保留原项，需手动编辑';
+  if (!c.enabled) return '待核对。勾选后保留已有值，冲突或无法关联的内容写入备注';
+  return (
+    {
+      yield: '移至成品份量',
+      servings: '移至适用人数',
+      note: '移至配方说明',
+      heading: '移除章节标题',
+      sub: '移至对应食材的替代方案',
+    }[c.type] + (c.extra ? '，附加信息写入备注' : '')
+  );
+}
+const repairStamp = (r) => r && JSON.stringify([r.ingredients, r.yield, r.servings, r.notes]);
+let repairPlan = [],
+  repairCart = [],
+  repairCartStamp;
 function openRepair(only) {
   repairPlan = db.recipes
     .filter((r) => !only || r.id === only)
-    .map((r) => ({ id: r.id, candidates: repairCandidates(r), signature: repairSignature(r) }))
-    .filter((x) => x.candidates.length);
-  if (!repairPlan.length) {
-    modal('<h2>检查旧版误识别</h2><p>没找到可安全建议修复的旧条目。</p>');
-    return;
-  }
+    .map((r) => ({ id: r.id, stamp: repairStamp(r), candidates: repairCandidates(r) }))
+    .filter((g) => g.candidates.length);
+  repairCartStamp = JSON.stringify(db.shopping);
+  repairCart = db.shopping.map(classifyRow).filter((c) => c && c.type !== 'manual');
   let i = 0;
-  const options = repairPlan
-    .flatMap((group) => {
-      const r = db.recipes.find((r) => r.id === group.id);
-      return (
-        '<section class="stack"><h3>' +
-        esc(r.name) +
-        '</h3>' +
-        group.candidates
-          .map((c) => {
-            const original = r.ingredients[c.index];
-            const explanation =
-              c.type === 'heading'
-                ? '移除误当作用料的章节标题'
-                : c.type === 'yield'
-                  ? c.enabled
-                    ? '移到成品份量'
-                    : '当前份量为 ' + r.yield + '。勾选后保留现有份量，并把旧值 ' + c.value + ' 放进配方说明'
-                  : '移至对应食材的替换说明。无法关联时写进配方说明';
-            c.choice = 'repair-' + ++i;
-            return (
-              '<label class="bar repair-option"><input type="checkbox" name="' +
-              c.choice +
-              '" ' +
-              (c.enabled ? 'checked' : '') +
-              '><span class="grow"><b>' +
-              esc(
-                [original.name, original.amount, original.unit].filter((x) => x !== '' && x != null).join(' ')
-              ) +
-              '</b><small>' +
-              esc(explanation) +
-              '</small></span></label>'
-            );
-          })
-          .join('') +
-        '</section>'
-      );
-    })
+  const option = (c, cart) => {
+    c.choice = 'repair-' + ++i;
+    return (
+      '<label class="bar repair-option"><input type="checkbox" name="' +
+      c.choice +
+      '" ' +
+      (c.enabled && !cart ? 'checked' : '') +
+      (c.type === 'manual' ? ' disabled' : '') +
+      '><span class="grow"><b>' +
+      esc(c.raw) +
+      '</b><small>' +
+      esc(cart ? '仅从购物清单移除，来源不确定，请单独核对' : destination(c)) +
+      '</small></span></label>'
+    );
+  };
+  const options =
+    repairPlan
+      .map(
+        (g) =>
+          '<h3>' +
+          esc(db.recipes.find((r) => r.id === g.id).name) +
+          '</h3>' +
+          g.candidates.map((c) => option(c, false)).join('')
+      )
+      .join('') +
+    (repairCart.length
+      ? '<h3>购物清单 · 单独选择</h3>' + repairCart.map((c) => option(c, true)).join('')
+      : '');
+  const steps = db.recipes
+    .flatMap((r, j) =>
+      only && r.id !== only
+        ? []
+        : r.steps.map((s, i) =>
+            !s.phases?.length && potentialPlan(s, r)
+              ? btn(esc(r.name) + ' · 第 ' + (i + 1) + ' 步，核对阶段', 'planStep(' + i + ',' + j + ')')
+              : ''
+          )
+    )
     .join('');
   modal(
-    '<h2>核对旧菜谱</h2><p class="meta">确认后只处理勾选的项目。修复前会留一份自动备份。</p>' +
-      '<form class="stack" onsubmit="applyRepair(event)">' +
-      options +
-      '<div class="pair">' +
-      btn('取消', 'closeModal()') +
-      '<button class="primary">确认修复选中项</button></div></form>'
+    '<h2>核对旧菜谱</h2>' +
+      (options
+        ? '<p class="meta">只处理勾选项，修复前保留独立备份。灰色项请手动核对。</p><form class="stack" onsubmit="applyRepair(event)">' +
+          options +
+          '<div class="pair">' +
+          btn('取消', 'closeModal()') +
+          '<button class="primary">确认修复选中项</button></div></form>'
+        : '<p>未找到可迁移的误识别条目。</p>') +
+      (steps
+        ? cut('单段计时 · 另行核对') +
+          '<small>先保存上方修复，再逐步设置计时。打开后需重新勾选未保存的项目。</small>' +
+          steps
+        : '')
   );
-}
-function applyRecipeRepair(recipe, candidates) {
-  const notes = []; // Preserved original text when the destination field is occupied.
-  const removed = new Set(candidates.map((x) => x.index));
-  recipe.ingredients = recipe.ingredients.filter((_, i) => !removed.has(i));
-  for (const item of candidates) {
-    if (item.type === 'heading') continue;
-    if (item.type === 'yield') {
-      if (!recipe.yield) recipe.yield = item.value;
-      else if (String(recipe.yield).trim() !== item.value) notes.push('旧导入成品份量 · ' + item.value);
-    } else {
-      const matches = recipe.ingredients.filter(
-        (v) =>
-          v.name &&
-          item.value.startsWith(v.name) &&
-          /^(?:\s*[:：]\s*)?\s*(?:可|用|能|换|改|以|替)/.test(item.value.slice(v.name.length))
-      );
-      if (matches.length === 1) {
-        const target = matches[0];
-        if (!String(target.alt || '').includes(item.value))
-          target.alt = [target.alt, item.value].filter(Boolean).join('；');
-      } else notes.push('旧导入替代 · ' + item.value);
-    }
-  }
-  if (notes.length) recipe.notes = [recipe.notes, notes.join('\n')].filter(Boolean).join('\n\n');
 }
 async function applyRepair(e) {
   e.preventDefault();
-  const picked = new FormData(e.currentTarget);
-  const planned = repairPlan
-    .map((g) => ({ ...g, candidates: g.candidates.filter((c) => picked.has(c.choice)) }))
+  const f = e.target,
+    data = new FormData(f);
+  const plans = repairPlan
+    .map((g) => ({ ...g, candidates: g.candidates.filter((c) => data.has(c.choice) && c.type !== 'manual') }))
     .filter((g) => g.candidates.length);
-  if (!planned.length) {
-    notice('还没有勾选项目');
+  const cart = repairCart.filter((c) => data.has(c.choice)).map((c) => c.index);
+  if (!plans.length && !cart.length) return warn('请先勾选要修复的条目');
+  if (
+    !(await ask('修复 ' + plans.length + ' 道菜谱，移除 ' + cart.length + ' 条购物项？将先创建可恢复备份。'))
+  )
+    return;
+  if (
+    plans.some((g) => repairStamp(db.recipes.find((r) => r.id === g.id)) !== g.stamp) ||
+    repairCartStamp !== JSON.stringify(db.shopping)
+  )
+    return warn('内容已变更，请重新检查');
+  const prev = db,
+    updated = { ...db, recipes: db.recipes.map((r) => (plans.some((g) => g.id === r.id) ? clone(r) : r)) };
+  for (const g of plans)
+    applyRecipeRepair(
+      updated.recipes.find((r) => r.id === g.id),
+      g.candidates
+    );
+  updated.shopping = updated.shopping.filter((_, i) => !cart.includes(i));
+  db = updated;
+  if (!(await save(true, 'repair-' + Date.now() + '-' + uid()))) {
+    db = prev;
     return;
   }
-  const recipes = new Map(db.recipes.map((r) => [r.id, r]));
-  if (planned.some((g) => repairSignature(recipes.get(g.id)) !== g.signature)) {
-    notice('菜谱已经改动，请重新检查');
-    return;
+  const current = plans.find((g) => g.id === id);
+  if (current) {
+    const removed = current.candidates.map((c) => c.index);
+    check = new Set(
+      [...check].filter((i) => !removed.includes(i)).map((i) => i - removed.filter((x) => x < i).length)
+    );
   }
-  e.submitter.disabled = true;
-  const previous = db.recipes;
-  db.recipes = previous.map((r) => {
-    const plan = planned.find((g) => g.id === r.id);
-    if (!plan) return r;
-    const result = clone(r);
-    applyRecipeRepair(result, plan.candidates);
-    return result;
-  });
-  if (!(await save(true))) {
-    db.recipes = previous;
-    e.submitter.disabled = false;
-    return;
-  }
-  repairPlan = [];
   closeModal();
   render();
-  notice('已修复 ' + planned.length + ' 道菜谱');
+  notice('已修复，原存档可在「我的」查看');
+}
+async function listRepairs() {
+  const keys = await new Promise((resolve, reject) => {
+    const req = conn.transaction('data').objectStore('data').getAllKeys();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  const list = keys.filter((k) => /^repair-\d+-\w+$/.test(k)).reverse();
+  modal(
+    '<h2>修复前备份</h2>' +
+      (list
+        .map((k) =>
+          btn(esc(new Date(+k.split('-')[1]).toLocaleString()) + ' · 预览', 'previewBackup(null,"' + k + '")')
+        )
+        .join('') || '还没有修复记录')
+  );
+}
+
+;
+const ambiguousTime = (text) =>
+  /(?:最后|末尾|剩余|倒数|结束前)\s*\d+(?:\.\d+)?\s*(?:分钟|秒|分|小时)/.test(text);
+function potentialPlan(s, r) {
+  return (
+    /翻面|刷蜂蜜|刷蜜|刷酱|中途/.test(s.text) ||
+    [...s.text.matchAll(durationTokens())].length > 1 ||
+    (/蜂蜜.*鸡翅/.test(r.name) && +s.sec >= 900)
+  );
+}
+let schedule;
+function planStep(i, j = db.recipes.findIndex((r) => r.id === id)) {
+  const r = db.recipes[j],
+    s = r.steps[i];
+  if (s.phases?.length) return;
+  const key = r.id + ':' + i;
+  const active = timerFor(key);
+  schedule = { id: r.id, i, stamp: JSON.stringify(s), key, active: active?.id };
+  const times = [...s.text.matchAll(durationTokens())].map((m) => durationSeconds(m[0]));
+  const honey = /蜂蜜|刷蜜/.test(s.text + r.name);
+  const roast = /烤/.test(s.text + r.name);
+  const names =
+    roast && honey
+      ? ['初次烤制', '翻面', '继续烤制', '刷蜂蜜', '最后烤制']
+      : ['第一段', /翻面/.test(s.text) ? '翻面' : '', '第二段', '', '第三段'];
+  const values = times.length === 3 ? times : ['', '', ''];
+  const plan = names
+    .map(
+      (n, k) =>
+        '<div class="pair">' +
+        field('op' + k, '阶段 ' + (k + 1), n, 'required') +
+        (k % 2 ? '<p class="meta">等待手动确认</p>' : durField('time' + k, '时间', values[k / 2])) +
+        '</div>'
+    )
+    .join('');
+  modal(
+    '<h2>核对阶段 · 第 ' +
+      (i + 1) +
+      ' 步</h2><p>' +
+      esc(s.text) +
+      '</p><small>原计时 ' +
+      (+s.sec ? clock(s.sec) : '未设置') +
+      '。以下为可编辑的五阶段建议，请对照原文。其他做法可从编辑页自由拆分。</small>' +
+      '<form id="plan" class="stack">' +
+      plan +
+      '<fieldset><legend>最后一段怎么算？</legend><label class="line"><input type="radio" name="mode" value="included" required>包含在前一段内</label><label class="line"><input type="radio" name="mode" value="extra" required>额外计时</label></fieldset><div id="math" class="note"></div>' +
+      (active ? '<p class="red">已有单段计时。保存后仍保留旧计时，需另行确认才能换成分段计时。</p>' : '') +
+      '<button class="primary">确认保存阶段</button></form>'
+  );
+  const f = $('#plan');
+  f.oninput = () => planMath(f);
+  f.onsubmit = savePlan;
+  planMath(f);
+}
+function planMath(f) {
+  const data = new FormData(f),
+    mode = data.get('mode'),
+    times = [0, 2, 4].map((k) => +data.get('time' + k));
+  const [a, b, c] = times;
+  $('#math').textContent = times.every((n) => n > 0)
+    ? '包含时合计 ' +
+      (b > c ? clock(a + b) : '前一段不够长') +
+      ' · 另计时合计 ' +
+      clock(a + b + c) +
+      (mode
+        ? '。本次选择 ' + (mode === 'included' ? '包含，刷之前计时 ' + clock(b - c) : '另计')
+        : '。请选择一种。')
+    : '原文不足以确定时长，请补齐三个时间。';
+  if (!mode || !times.every((n) => n > 0) || (mode === 'included' && b <= c)) return null;
+  if (mode === 'included') times[1] -= c;
+  return Array.from({ length: 5 }, (_, k) => ({
+    text: data.get('op' + k).trim(),
+    sec: k % 2 ? 0 : times[k / 2],
+  }));
+}
+async function savePlan(e) {
+  e.preventDefault();
+  const phases = planMath(e.target);
+  if (!phases || phases.some((p) => !p.text)) return warn('请核对三段时间与各项操作');
+  const { id: rid, i, stamp } = schedule;
+  if (
+    !(await ask(
+      '保存五个阶段，合计 ' + clock(phases.reduce((n, p) => n + p.sec, 0)) + '？保留原文和修复前备份。'
+    ))
+  )
+    return;
+  const r = db.recipes.find((x) => x.id === rid);
+  if (JSON.stringify(r?.steps[i]) !== stamp) return warn('步骤已变更，请重新打开');
+  const old = r.steps[i];
+  r.steps[i] = { ...old, phases, sec: '', originalSec: old.sec };
+  if (!(await save(true, 'repair-' + Date.now() + '-' + uid()))) {
+    r.steps[i] = old;
+    return;
+  }
+  closeModal();
+  render();
+  notice('已保存阶段，未更改正在运行的计时');
+}
+async function replaceClock(i) {
+  const key = id + ':' + i,
+    t = timerFor(key);
+  if (!(await ask('结束旧计时，按已保存阶段从头开始？已用时间不会自动分摊。'))) return;
+  if (timerFor(key) !== t) return;
+  db.timers = db.timers.filter((x) => x !== t);
+  clearAlarm(t.id);
+  startStep(i);
+}
+function trialTimer() {
+  const phases = [
+    { text: '初次烤制', sec: 5 },
+    { text: '翻面', sec: 0 },
+    { text: '继续烤制', sec: 5 },
+    { text: '刷蜂蜜', sec: 0 },
+    { text: '最后烤制', sec: 5 },
+  ];
+  go('timers');
+  const previous = timerFor('test-5s');
+  if (previous?.state === 'done') {
+    clearAlarm(previous.id);
+    db.timers = db.timers.filter((t) => t !== previous);
+  }
+  if (!timerFor('test-5s')) startTimer('演练 · 不修改菜谱', 5, 'test-5s', phases);
+  document
+    .querySelector('[data-timer="' + timerFor('test-5s').id + '"]')
+    ?.scrollIntoView({ block: 'center' });
+}
+function clearAlarm(key) {
+  const row = all('[data-notice]').find((el) => el.dataset.notice === key);
+  if (!row) return;
+  row.remove();
+  if (!$('#alarm [data-notice]')) $('#alarm')?.remove();
+}
+
+;
+function ask(
+  message,
+  actions = [
+    ['yes', '确认', 'primary'],
+    ['', '取消'],
+  ],
+  initial = null
+) {
+  const d = $('#decision');
+  if (d.open) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    d.innerHTML =
+      '<form class="stack" method="dialog"><div class="bar"><b class="en">PINCH! &nbsp; / &nbsp; CHECK</b></div><h2 id="question">' +
+      esc(message) +
+      '</h2>' +
+      (initial === null ? '' : field('answer', '分类名称', initial, 'autofocus maxlength="60"')) +
+      actions
+        .map(
+          ([value, label, cls]) =>
+            '<button value="' + esc(value) + '" class="' + esc(cls) + '">' + esc(label) + '</button>'
+        )
+        .join('') +
+      '</form>';
+    d.returnValue = '';
+    const finish = (value) => {
+      const result = !value ? null : initial !== null ? d.querySelector('input').value : value;
+      d.close();
+      resolve(result);
+    };
+    d.querySelector('form').onsubmit = (e) => {
+      e.preventDefault();
+      finish(e.submitter?.value);
+    };
+    d.oncancel = (e) => {
+      e.preventDefault();
+      finish(null);
+    };
+    d.showModal();
+  });
+}
+function warn(text) {
+  return ask(text, [['', '知道了', 'primary']]);
+}
+function studio() {
+  return (
+    cut('动作与验收') +
+    '<label class="line"><input type="checkbox" ' +
+    (db.visits === false ? '' : 'checked') +
+    ' onchange="db.visits=this.checked;stopVisit();save()">允许 SALT 主动出场</label>' +
+    '<div class="row sp">' +
+    btn('重播启动动画', 'replayEntrance()') +
+    btn('SALT 动作预览', 'openStudio()') +
+    btn('五秒阶段测试', 'trialTimer()') +
+    '</div>'
+  );
+}
+function openStudio() {
+  stopVisit();
+  modal(
+    '<h2>SALT · 动作预览</h2><div id="stage" data-salt-scene="studio"></div><div class="row">' +
+      ['眨眼', '挥手', '迈步', '跳跃', '探头', '庆祝', '指向提醒', '主动出场与退场']
+        .map((name, i) => btn(name, 'tryMove(' + i + ')'))
+        .join('') +
+      '</div><p class="meta">系统或应用开启减少动画时，动作暂停。</p>'
+  );
+  tryMove(7);
+}
+function tryMove(i) {
+  stopVisit();
+  if (reducedSalt()) return;
+  const host = $('#stage');
+  if (i === 7) visit(host, 'wave', true);
+  else playSalt(host, [...saltActions, 'point'][i]);
 }
 
 ;
@@ -4735,17 +5304,33 @@ function playSalt(host, move, temporary = false) {
 }
 function saltAction(action) {
   const moves = { prep: 'walk', alert: 'jump', done: 'celebrate', random: 'peek' };
-  const target = action === 'alert' ? $('#alarm [data-salt-scene="timer"]') : $('#app [data-salt-scene]');
-  if (target && moves[action]) playSalt(target, moves[action], true);
-  else if (saltInView) playSalt($('#salt'), moves[action] || action);
+  let target = action === 'alert' ? $('#alarm [data-salt-scene="timer"]') : $('#app [data-salt-scene]');
+  if (action === 'alert' && target && target.getBoundingClientRect().top < 0) {
+    if (!$('#timerbar').hidden && $('#timerbar').offsetHeight) target = $('#barSalt');
+    else {
+      const region = all('.timer-summary').find(
+        (el) => el.getBoundingClientRect().bottom > 0 && el.getBoundingClientRect().top < innerHeight - 110
+      );
+      if (region) {
+        region.insertAdjacentHTML('afterbegin', '<div id="endSalt"></div>');
+        target = region.firstElementChild;
+      }
+    }
+  }
+  if (target && moves[action])
+    visit(target, action === 'alert' ? 'point' : action === 'prep' ? 'wave' : moves[action]);
+  else if (saltInView && (!moves[action] || db.visits !== false))
+    playSalt($('#salt'), moves[action] || action);
 }
 function greet() {
+  if (actor.host) stopVisit();
   const choices = saltActions.filter((n) => n !== lastSaltAction);
   lastSaltAction = choices[Math.floor(Math.random() * choices.length)];
   saltAction(lastSaltAction);
   beep();
 }
 function setupSalt() {
+  setupVisits();
   document.addEventListener('visibilitychange', () =>
     document.body.classList.toggle('hidden-view', document.hidden)
   );
@@ -4759,15 +5344,96 @@ const saltSlot = (scene) =>
   '<div class="salt-slot" data-salt-scene="' + scene + '" aria-hidden="true"></div>';
 const saltHeading = (html, scene) => '<div class="salt-with-scene">' + html + saltSlot(scene) + '</div>';
 
+// Only one visitor may own a scene. Header taps still run independently.
+const actor = { host: null, clock: 0, token: 0, last: 0, state: 'idle' };
+function stopVisit() {
+  clearTimeout(actor.clock);
+  actor.token++;
+  const h = actor.host;
+  if (h) {
+    clearTimeout(saltStops.get(h));
+    h.removeAttribute('data-visible');
+    h.removeAttribute('data-state');
+    h.innerHTML = '';
+    if (['visitor', 'endSalt'].includes(h.id)) h.remove();
+  }
+  actor.host = null;
+  actor.state = 'idle';
+}
+function visit(h, endMove = 'wave', preview = false) {
+  if (!h || document.hidden || reducedSalt() || (!preview && db.visits === false)) return;
+  if (actor.host === h && actor.state !== 'idle') return;
+  stopVisit();
+  actor.host = h;
+  const token = actor.token;
+  const cue = endMove === 'point';
+  const list = cue
+    ? [
+        ['signal', endMove, 990],
+        ['hold', 'blink', 520],
+        ['exit', 'walk', 820],
+      ]
+    : [
+        ['edge', 'peek', 600],
+        ['arrive', 'walk', 920],
+        ['rest', 'blink', 510],
+        ['hello', endMove, 970],
+        ['exit', 'walk', 910],
+      ];
+  let pos = 0;
+  function next() {
+    if (token !== actor.token) return;
+    if (!h.isConnected || !list[pos] || reducedSalt() || document.hidden) return stopVisit();
+    const [state, move, ms] = list[pos++];
+    actor.state = h.dataset.state = state;
+    h.dataset.visible = '';
+    playSalt(h, move);
+    actor.clock = setTimeout(next, ms);
+  }
+  next();
+}
+function homeVisit() {
+  if (
+    page !== 'home' ||
+    actor.host ||
+    scrollY > 20 ||
+    reducedSalt() ||
+    db.visits === false ||
+    document.hidden ||
+    $('dialog[open]') ||
+    Date.now() - actor.last < 180000
+  )
+    return;
+  actor.last = Date.now();
+  $('#app .heading').insertAdjacentHTML('afterbegin', '<div id="visitor" aria-hidden="true"></div>');
+  visit($('#visitor'));
+}
+function setupVisits() {
+  addEventListener('pinch-visible', () => setTimeout(homeVisit, 600), { once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopVisit();
+    else setTimeout(homeVisit, 1100);
+  });
+  setInterval(homeVisit, 180000);
+  $('#modal').addEventListener('close', () => {
+    if (actor.host?.id === 'stage') stopVisit();
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', stopVisit);
+}
+
 ;
 function finishSplash() {
-  const splash = $('#splash');
-  if (splash) splash.remove();
+  appReady = true;
+  releaseSplash?.();
   document.body.classList.add('ready');
   performance.mark('pinch-ready');
 }
 function setupViewport() {
-  const vv = visualViewport;
+  if (window.ResizeObserver)
+    new ResizeObserver(([e]) => {
+      if (e.target.offsetHeight) document.body.style.setProperty('--bar-h', e.target.offsetHeight + 'px');
+    }).observe($('#timerbar'));
+  const vv = window.visualViewport;
   if (!vv) return;
   let normal = vv.height,
     lastWidth = vv.width;
@@ -4792,6 +5458,8 @@ function setupViewport() {
 }
 const offlineState = { shell: '正在连接', imports: '尚未缓存', details: '' };
 let offlineReg, offlineTimeout;
+const appRelease = document.querySelector('meta[name=pinch-release]').content;
+const versionRank = (v) => v.split('.').reduce((sum, n) => sum * 1000 + Number(n), 0);
 function offlineStatusHTML() {
   return (
     '<p class="note" id="offline">核心离线 · ' +
@@ -4814,7 +5482,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.4', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.5', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -4842,6 +5510,12 @@ async function useOffline() {
   addEventListener('online', requestOffline);
   try {
     offlineReg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    offlineReg.addEventListener('updatefound', () => {
+      const w = offlineReg.installing;
+      w?.addEventListener('statechange', () => {
+        if (w.state === 'activated' || w.state === 'redundant') requestOffline();
+      });
+    });
     if (offlineReg.active) requestOffline();
     else {
       offlineState.shell = '正在安装网页缓存';
@@ -4850,7 +5524,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.4 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.5 全部文件已部署。';
             showOffline();
           }
         });
@@ -4866,12 +5540,21 @@ function offlineMessage(e) {
   const s = e.data;
   if (s?.type !== 'offline-status') return;
   clearTimeout(offlineTimeout);
-  if (s.release !== '0.9.4') {
+  if (s.release !== appRelease && typeof s.release === 'string') {
+    if (s.core && versionRank(s.release) > versionRank(appRelease)) {
+      updateAvailable = s.release;
+      showUpdate();
+      offlineState.shell = '新版本已就绪';
+      offlineState.details = '完成编辑或计时后可在页首刷新。';
+      showOffline();
+      return;
+    }
     offlineState.shell = '网页与缓存版本不同';
     offlineState.details = '联网关闭本页后重新打开。';
     showOffline();
     return;
   }
+  if (s.release !== appRelease) return;
   offline = !!s.core;
   offlineState.shell = s.core ? '已就绪' : '缓存不完整';
   offlineState.imports = !s.missing.length
@@ -4884,3 +5567,49 @@ function offlineMessage(e) {
 }
 setupViewport();
 boot();
+
+let updateAvailable = '',
+  lastCheck = 0;
+function showUpdate() {
+  if (!updateAvailable || !db) return;
+  let holder = $('#upgrade');
+  if (!holder) {
+    holder = document.createElement('aside');
+    holder.id = 'upgrade';
+    $('#app').before(holder);
+  }
+  const busy =
+    ['add', 'edit', 'cook', 'record'].includes(page) ||
+    working ||
+    db.timers.some((t) => t.end || t.state === 'waiting' || !t.rang);
+  holder.hidden = busy;
+  if (!busy && !holder.dataset.offered) {
+    holder.dataset.offered = 'yes';
+    notice('新版已就绪，回到页首可刷新更新');
+  }
+  holder.innerHTML =
+    '<div class="bar"><b class="red">PINCH! ' +
+    esc(updateAvailable) +
+    ' 已就绪</b>' +
+    btn('刷新更新', 'refreshApp()', 'primary') +
+    '</div>';
+}
+async function refreshApp() {
+  showUpdate();
+  if ($('#upgrade')?.hidden || blocked || $('dialog[open]')) return;
+  await queue;
+  if (!blocked && !hasRecipeChanges() && !db.timers.some((t) => t.end || t.state === 'waiting' || !t.rang))
+    location.reload();
+}
+function checkRelease() {
+  if (!offlineReg || document.hidden || !navigator.onLine || Date.now() - lastCheck < 30000) return;
+  lastCheck = Date.now();
+  offlineReg
+    .update()
+    .catch(() => {})
+    .finally(requestOffline);
+}
+addEventListener('pageshow', checkRelease);
+addEventListener('online', checkRelease);
+document.addEventListener('visibilitychange', checkRelease);
+setInterval(checkRelease, 180000);

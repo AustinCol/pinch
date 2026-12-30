@@ -299,7 +299,7 @@ nav {
   background: var(--bg);
   border-top: 4px double var(--ink);
   justify-content: space-evenly;
-  padding: 9px max(4px, calc((100% - 730px) / 2)) calc(9px + env(safe-area-inset-bottom));
+  padding: 9px max(4px, calc((100% - 730px) / 2)) var(--foot);
   z-index: 3;
 }
 nav button {
@@ -667,7 +667,6 @@ button:focus-visible {
 :root { --keyboard:0px; --keyboard-gap:105px; }
 [hidden] { display:none !important; }
 body { background:var(--bg); }
-nav { padding-bottom:max(9px,env(safe-area-inset-bottom)); }
 body[data-page=edit] nav, body[data-page=record] nav, body.keyboard nav {display:none}
 body[data-page=edit] main, body[data-page=record] main {padding-bottom:calc(38px + env(safe-area-inset-bottom))}
 body.keyboard main {padding-bottom:calc(22px + var(--keyboard))}
@@ -719,10 +718,9 @@ body.keyboard #picker{bottom:var(--keyboard)}
 .timer-controls .row{gap:5px}
 .timer-controls button{padding:6px 9px}
 .step-timer:not(:empty){margin:10px 0}
-#timerbar{position:fixed;inset:auto 0 calc(62px + max(9px,env(safe-area-inset-bottom)));z-index:3;width:100%;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;min-height:38px;display:flex;gap:8px}
+#timerbar{position:fixed;inset:auto 0 var(--dock);z-index:3;width:100%;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;min-height:38px;display:flex;gap:8px}
 #barName{max-width:min(68vw,540px);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 #barClock{font-variant-numeric:tabular-nums}
-body.has-timer:not(.keyboard) main {padding-bottom:calc(146px + env(safe-area-inset-bottom))}
 body[data-page=edit] #timerbar,body[data-page=record] #timerbar,body.keyboard #timerbar{display:none}
 #alarm{max-height:35dvh;overflow:auto}
 #salt[data-action=season]{animation:season .66s ease-in-out}
@@ -733,10 +731,7 @@ body[data-page=edit] #timerbar,body[data-page=record] #timerbar,body.keyboard #t
 #alarm .bar+.bar{border-top:1px solid var(--line);padding-top:5px;margin-top:5px}
 #alarm button{min-height:36px;padding:4px 7px}
 /* The entire dock moves as one unit. This correction remains inside the inset budget. */
-nav { --dock-offset:clamp(0px, calc(env(safe-area-inset-bottom) - 10px), 6px);padding-bottom:max(9px, calc(env(safe-area-inset-bottom) - var(--dock-offset))); }
 nav button:nth-child(3)::after {display:none!important}
-#timerbar {bottom:calc(62px + max(9px,env(safe-area-inset-bottom) - var(--dock-nudge,0px)))}
-:root {--dock-nudge:clamp(0px,calc(env(safe-area-inset-bottom) - 10px),6px)}
 #salt svg.salt-rig {width:100%;height:auto;display:block;overflow:visible}
 #salt[data-action],#salt.counting img{animation:none}
 #salt [data-salt-arm]{transform-box:view-box;transform-origin:205px 148px}
@@ -752,10 +747,8 @@ nav button:nth-child(3)::after {display:none!important}
 @keyframes salt-signal{20%,64%{opacity:1;transform:translateY(-1px)}}
 /* The dock moves as one block. Keep the center of each touch target above the gesture area. */
 :root{
-  --dock-nudge:max(clamp(0px,calc(env(safe-area-inset-bottom) - 10px),6px),clamp(0px,calc(env(safe-area-inset-bottom) - 17px),10px));
   --form-return-top:max(8px,env(safe-area-inset-top));
 }
-nav{--dock-offset:var(--dock-nudge)}
 body[data-page=add] header,body[data-page=edit] header{display:none}
 body[data-page=add] #app,body[data-page=edit] #app{padding-top:46px}
 .recipe-back{position:fixed;left:max(16px,env(safe-area-inset-left));top:var(--form-return-top);z-index:5;
@@ -848,3 +841,290 @@ body[data-page=add] #app,body[data-page=edit] #app{padding-top:46px}
 [data-motion="peek"] .salt-shoulder{animation:salt-join .92s steps(1,end)}
 @keyframes salt-travel{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(8px)}}
 @keyframes salt-join{0%,88%,100%{opacity:0}18%,72%{opacity:1}}
+
+:root {
+  --safe-foot: env(safe-area-inset-bottom, 0px);
+  --foot: max(4px, calc(var(--safe-foot) - 16px));
+  --dock: calc(62px + var(--foot));
+  --bar: 0px;
+}
+@media (orientation: landscape) {
+  :root {
+    --foot: max(4px, calc(var(--safe-foot) - 12px));
+  }
+}
+nav {
+  padding-bottom: var(--foot);
+}
+#timerbar {
+  bottom: var(--dock);
+}
+body.has-timer {
+  --bar: var(--bar-h, 42px);
+}
+body:not([data-page='record']):not([data-page='edit']):not(.keyboard) main {
+  padding-bottom: calc(var(--dock) + var(--bar) + 20px);
+}
+#toast {
+  bottom: calc(var(--dock) + var(--bar) + 10px);
+  pointer-events: none;
+  border-radius: 4px;
+}
+dialog {
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--bg);
+}
+dialog > .bar,
+dialog form > .bar:first-child {
+  border-bottom: 4px double currentColor;
+  padding-bottom: 8px;
+}
+dialog .en {
+  font: italic 22px Pin;
+  color: var(--red);
+}
+dialog h2 {
+  font-size: 19px;
+  margin: 8px 0;
+}
+.dark dialog {
+  border-color: var(--blue);
+}
+#decision {
+  max-width: 390px;
+}
+#decision button {
+  min-height: 45px;
+}
+#splash {
+  transition: opacity 0.17s ease-in;
+  z-index: 60;
+}
+#splash[data-live] .word {
+  animation: brand-in 0.49s ease-out both;
+}
+#splash[data-live] .mascot {
+  animation: brand-in 0.34s 0.06s ease-out both;
+}
+#splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes brand-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#visitor {
+  position: absolute;
+  left: calc(50% - 50vw);
+  width: calc(50vw - 50% + 76px);
+  height: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+body[data-page='home'] #app .heading:has(#visitor) {
+  position: relative;
+  padding-left: 76px;
+  min-height: 80px;
+}
+#visitor .salt-rig {
+  width: 60px;
+  height: auto;
+  position: absolute;
+  right: 6px;
+  top: 5px;
+}
+#stage {
+  height: 210px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+#stage .salt-rig {
+  width: 156px;
+}
+[data-state] {
+  --entry: -135%;
+  --leave: -145%;
+}
+#visitor {
+  --entry: calc(-50vw + min(45vw, 422px) - 75px);
+  --leave: var(--entry);
+}
+#stage {
+  --entry: -220%;
+  --leave: -220%;
+}
+.salt-slot[data-state] {
+  --entry: 130%;
+  --leave: 140%;
+}
+[data-state='edge'] .salt-rig {
+  animation: look-in 0.6s ease both;
+}
+[data-state='arrive'] .salt-rig {
+  animation: walk-in 0.92s linear both;
+}
+[data-state='exit'] .salt-rig {
+  animation: walk-out 0.9s ease-in both;
+}
+[data-motion='point'] .salt-left-arm {
+  animation: point-hand 0.92s ease-in-out both;
+}
+[data-motion='point'] .salt-torso {
+  animation: salt-peek-torso 0.92s ease-in-out;
+}
+[data-motion='point'] .salt-eyes {
+  animation: salt-blink 0.42s steps(1, end);
+}
+@keyframes point-hand {
+  0%,
+  100% {
+    transform: none;
+  }
+  35%,
+  76% {
+    transform: rotate(36deg);
+  }
+  55% {
+    transform: rotate(25deg);
+  }
+}
+@keyframes look-in {
+  0% {
+    transform: translateX(var(--entry));
+  }
+  60%,
+  100% {
+    transform: translateX(calc(var(--entry) * 0.53));
+  }
+}
+@keyframes walk-in {
+  from {
+    transform: translateX(calc(var(--entry) * 0.53));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes walk-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--leave));
+    opacity: 0;
+  }
+}
+.less-motion #splash *,
+.less-motion [data-state] * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #splash *,
+  [data-state] * {
+    animation: none !important;
+  }
+}
+#alarm {
+  max-height: 32dvh;
+  overflow: auto;
+  padding: 8px;
+}
+#alarm .bar {
+  flex-wrap: nowrap;
+}
+.timer-summary li.current {
+  font-weight: 700;
+  color: var(--red);
+}
+.timer-summary progress {
+  width: 100%;
+}
+#upgrade {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  background: var(--bg);
+  border-bottom: 4px double var(--ink);
+  z-index: 4;
+  padding: 8px;
+}
+#barSalt:empty,
+#endSalt:empty {
+  display: none;
+}
+#barSalt,
+#endSalt {
+  display: block;
+  flex: none;
+  width: 31px;
+  height: 34px;
+  overflow: hidden;
+  --leave: 130%;
+}
+.timer-summary {
+  position: relative;
+}
+.timer-summary:has(#endSalt) {
+  padding-right: 35px;
+}
+#endSalt {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+body:has(#visitor) #salt .salt-rig {
+  opacity: 0;
+}
+#decision h2 {
+  color: var(--ink);
+  line-height: 1.45;
+}
+#decision .bar {
+  color: var(--ink);
+}
+#plan fieldset {
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+#plan .pair {
+  align-items: center;
+}
+#plan label {
+  min-width: 0;
+}
+#plan input:not([type='radio']) {
+  min-width: 0;
+}
+#stage {
+  --entry: calc(-1 * min(46vw, 290px) - 68px);
+}
+@media (max-width: 360px) {
+  body[data-page='home'] #app .heading:has(#visitor) {
+    padding-left: 60px;
+  }
+  #visitor {
+    width: calc(50vw - 50% + 60px);
+  }
+  #visitor .salt-rig {
+    width: 46px;
+  }
+}
+#plan fieldset label { min-height:44px; gap:10px }
+#plan input[type=radio] {
+  flex:none;
+  width:20px;
+  height:20px;
+  min-height:20px;
+  padding:0;
+  accent-color:var(--red);
+}
