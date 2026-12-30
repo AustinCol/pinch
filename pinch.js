@@ -929,7 +929,7 @@ async function boot() {
     return;
   }
   setupSalt();
-  render();
+  if(!restoreView())render();
   finishSplash();
   tick();
   setInterval(tick, 500);
@@ -1204,6 +1204,7 @@ function ingredientArtName(n) {
   return { 鸡翅中: '鸡翅', 鸡中翅: '鸡翅', 翅中: '鸡翅', 鸡翅根: '鸡翅', 鸡全翅: '鸡翅' }[name] || name;
 }
 function theme() {
+  document.documentElement.classList.toggle('nav-guard', !!db.navGuard);
   document.documentElement.classList.toggle('less-motion', !!db.reduceMotion);
   document.documentElement.classList.toggle(
     'dark',
@@ -1294,10 +1295,6 @@ document.addEventListener('click', (e) => {
     if (['home', 'later'].includes(p)) resetFilters();
     go(p);
   }
-});
-// Browser exit UI belongs to the system. Persist pending changes on backgrounding.
-window.addEventListener('pagehide', () => {
-  if (hasRecipeChanges()) saveDraft();
 });
 function resetFilters() {
   q = {};
@@ -1854,7 +1851,11 @@ function cook() {
   );
 }
 function startLog(key) {
-  logDraft = clone(db.logs.find((l) => l.key === key) || { id, date: today() });
+  returnToDiary = page === 'calendar';
+  const old = key && db.logs.find((l) => l.key === key);
+  if (old) id = old.id;
+  if (!get()) return notice('找不到关联菜谱');
+  logDraft = clone(old || { id, date: returnToDiary && day && day <= today() ? day : today() });
   go('record');
 }
 function record() {
@@ -1862,39 +1863,79 @@ function record() {
     rate = [['', '暂不评分'], 5, 4, 3, 2, 1];
   return (
     saltHeading(title('COOKING NOTES', esc(get().name)), 'record') +
-    `<form class="stack" onsubmit="storeLog(event)"><div class="matrix">${field('date', '制作日期', l.date, 'type="date" max="' + today() + '"')}${field('mins', '实际用时 / 分钟', l.mins, num)}${sel('rating', '口味', rate, l.rating)}${sel('satisfaction', '满意度', rate, l.satisfaction)}</div>${ta('notes', '这次怎么做的', l.notes)}${ta('fail', '失败原因', l.fail)}${ta('improve', '下次改进', l.improve)}${upload('这次的成品', 'log', l)}<div class="pair">${btn('取消', "go('detail')")}<button class="primary">保存记录</button></div>${l.key ? btn('删除这条记录', 'delLog()', 'plain red') : ''}</form>`
+    `<form class="stack" onsubmit="storeLog(event)"><div class="matrix">${field('date', '制作日期', l.date, 'type="date" max="' + today() + '"')}${field('mins', '实际用时 / 分钟', l.mins, num)}${sel('rating', '口味', rate, l.rating)}${sel('satisfaction', '满意度', rate, l.satisfaction)}</div>${ta('notes', '这次怎么做的', l.notes)}${ta('fail', '失败原因', l.fail)}${ta('improve', '下次改进', l.improve)}${upload('这次的成品', 'log', l)}<div class="pair">${btn('取消', "go(returnToDiary?'calendar':'detail')")}<button class="primary">保存记录</button></div>${l.key ? btn('删除这条记录', 'delLog()', 'plain red') : ''}</form>`
   );
 }
 async function delLog() {
-  if (await ask('删除这条制作记录？')) {
-    db.logs = db.logs.filter((l) => l.key !== logDraft.key);
-    save(true);
-    done('detail');
+  if (logSaving) return;
+  if (await ask('删除这条制作记录？菜谱和其他记录会保留。')) {
+    logSaving = true;
+    try {
+      const old = db.logs;
+      db.logs = old.filter((l) => l.key !== logDraft.key);
+      if (await save(true)) leaveLog();
+      else db.logs = old;
+    } finally {
+      logSaving = false;
+    }
   }
 }
 async function storeLog(e) {
   e.preventDefault();
   if (+e.target.dataset.loading) return notice('图片处理中');
   let l = { ...logDraft, ...Object.fromEntries(new FormData(e.target)), key: logDraft.key || uid() };
-  db.logs = [l, ...db.logs.filter((v) => v.key !== l.key)];
-  get().status = '已实做';
-  if (await save()) {
-    done('detail');
-    const description = $('#app .line.pad');
-    if (description && !description.querySelector('[data-salt-scene]')) {
-      description.insertAdjacentHTML('beforeend', saltSlot('detail'));
+  if (logSaving) return;
+  logSaving = true;
+  try {
+    if (!logDraft.key && possibleRepeat(l) && !(await ask('同一道菜当天已有记录。确认再记一次？'))) return;
+    if (
+      logDraft.key &&
+      l.date !== logDraft.date &&
+      possibleRepeat(l) &&
+      !(await ask('目标日期已有同一道菜的记录。确认保留两条？'))
+    )
+      return;
+    const old = db.logs,
+      status = get().status;
+    db.logs = [l, ...db.logs.filter((v) => v.key !== l.key)];
+    get().status = '已实做';
+    if (await save()) {
+      leaveLog(l);
+      if (returnToDiary) {
+        notice('已保存制作记录');
+        saltAction('done');
+        return;
+      }
+      const description = $('#app .line.pad');
+      if (description && !description.querySelector('[data-salt-scene]')) {
+        description.insertAdjacentHTML('beforeend', saltSlot('detail'));
+      }
+      saltAction('done');
+      beep(false, 'done');
+    } else {
+      db.logs = old;
+      get().status = status;
     }
-    saltAction('done');
-    beep(false, 'done');
+  } finally {
+    logSaving = false;
   }
 }
 function logRows(ls) {
+  const byId = new Map(db.recipes.map((r) => [r.id, r]));
+  const dayCounts = new Map();
+  const label = (l) =>
+    JSON.stringify([l.date, (byId.get(l.id)?.name || l.name || '').normalize('NFKC').replace(/\s/g, '')]);
+  for (const l of db.logs)
+    if (l.date) {
+      const key = label(l);
+      dayCounts.set(key, (dayCounts.get(key) || 0) + 1);
+    }
   return (
     ls
       .slice()
       .sort((a, b) => String(b.date).localeCompare(String(a.date)))
       .map((l) => {
-        let r = db.recipes.find((x) => x.id === l.id);
+        let r = byId.get(l.id);
         return (
           '<div class="panel"><div class="bar"><b>' +
           esc(l.date || '日期未记') +
@@ -1904,7 +1945,10 @@ function logRows(ls) {
               ? btn('编辑记录', "startLog('" + l.key + "')", 'plain')
               : btn(esc(r.name), "openR('" + r.id + "')", 'plain red')
             : esc(l.name || '原菜谱已删除')) +
-          '</div><p class="meta">' +
+          '</div>' +
+          (dayCounts.get(label(l)) > 1 ? '<small class="red">同日同名有多条记录，请核对</small>' : '') +
+          (r && page !== 'detail' ? btn('编辑记录', "startLog('" + l.key + "')", 'plain') : '') +
+          '<p class="meta">' +
           [
             l.rating ? '口味 ' + l.rating + '/5' : '',
             l.satisfaction ? '满意度 ' + l.satisfaction + '/5' : '',
@@ -1937,6 +1981,7 @@ function turnMonth(delta) {
 function calendar() {
   let d = new Date(month + '-01T12:00:00'),
     n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(),
+    book = new Map(db.recipes.map((r) => [r.id, r])),
     a = db.logs.filter((l) => l.date?.startsWith(month));
   return (
     back() +
@@ -1955,15 +2000,12 @@ function calendar() {
     '<span></span>'.repeat((d.getDay() + 6) % 7) +
     Array.from({ length: n }, (_, i) => {
       let k = month + '-' + String(i + 1).padStart(2, '0'),
-        c = a.filter((l) => l.date === k).length;
-      return btn(
-        i + 1 + (c ? '<b>' + c + ' 次</b>' : ''),
-        "day=day==='" + k + "'?'':'" + k + "';render()",
-        day === k ? 'primary' : c ? 'blue' : ''
-      );
+        rows = a.filter((l) => l.date === k);
+      return dateTile(k, i + 1, rows, book);
     }).join('') +
     '</div>' +
     cut(day || '当月记录') +
+    (day > today() ? '' : btn(day ? '补记当天' : '新增制作记录', 'chooseDish()', 'sp')) +
     logRows(day ? a.filter((l) => l.date === day) : a) +
     '<details><summary>日期未记的记录</summary>' +
     logRows(db.logs.filter((l) => !l.date)) +
@@ -2047,6 +2089,7 @@ ${sel(
   db.theme,
   'onchange="db.theme=this.value;save();theme()"'
 )}
+<label class="line sp"><input type="checkbox" ${db.navGuard ? 'checked' : ''} onchange="db.navGuard=this.checked;theme();save()">底栏预留完整手势区</label>
 ${soundControls()}${studio()}
 ${preferencesUI()}
 <details><summary>自定义分类</summary><form class="line" onsubmit="event.preventDefault();newCat(this.elements.cat.value)"><input name="cat" required><button>添加</button></form>${db.categories.map((n, i) => '<div class="line"><span class="grow">' + esc(n) + '</span>' + btn('改名', 'changeCat(' + i + ')', 'plain') + ib('x', '移除分类', 'changeCat(' + i + ',true)') + '</div>').join('')}</details>
@@ -2055,7 +2098,7 @@ ${btn('检查与修复旧菜谱', 'openRepair()', 'plain red')}${btn('查看修�
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.6 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.7 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -4628,7 +4671,8 @@ async function confirmRecords(list) {
   const names = new Map(db.recipes.map((r) => [r.id, r.name]));
   const keys = new Set(db.logs.map((l) => recordKey(names.get(l.id) || l.name || '', l)));
   const pending = [];
-  let dup = 0;
+  let dup = 0,
+    similar = 0;
   for (const r of list) {
     try {
       verifyRecords(r.records);
@@ -4643,6 +4687,11 @@ async function confirmRecords(list) {
         dup++;
         continue;
       }
+      if (
+        possibleRepeat(l, r.name) ||
+        pending.some((p) => l.date && p.l.date === l.date && p.r.name === r.name)
+      )
+        similar++;
       keys.add(k);
       pending.push({ r, l });
     }
@@ -4660,7 +4709,13 @@ async function confirmRecords(list) {
       )
       .join('\n');
     const answer = await ask(
-      '导入 ' + pending.length + ' 次制作记录？' + (dup ? ' 跳过 ' + dup + ' 条相同记录。' : '') + '\n' + msg,
+      '导入 ' +
+        pending.length +
+        ' 次制作记录？' +
+        (dup ? ' 跳过 ' + dup + ' 条相同记录。' : '') +
+        (similar ? ' 另有 ' + similar + ' 条同日同名记录，确认前请核对。' : '') +
+        '\n' +
+        msg,
       [
         ['', '返回核对'],
         ...(pending.length ? [['yes', '确认导入记录', 'primary']] : []),
@@ -5208,9 +5263,6 @@ document.addEventListener('input', (e) => {
     clearTimeout(draftTimeout);
     draftTimeout = setTimeout(saveDraft, 850);
   }
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saveDraft();
 });
 function guardRecipeExit(route) {
   const next = route.page;
@@ -5989,6 +6041,172 @@ function setupVisits() {
 }
 
 ;
+// A possible match is only a prompt. Never collapse independent log keys.
+let returnToDiary = false,
+  logSaving = false;
+function logName(l) {
+  return db.recipes.find((r) => r.id === l.id)?.name || l.name || '';
+}
+function possibleRepeat(l, name = logName(l), rows = db.logs) {
+  if (!l.date || !name) return false;
+  const canonicalName = (s) => s.normalize('NFKC').replace(/\s/g, '');
+  return rows.some(
+    (x) =>
+      x !== l &&
+      (!l.key || x.key !== l.key) &&
+      x.date === l.date &&
+      canonicalName(logName(x)) === canonicalName(name)
+  );
+}
+function chooseDish() {
+  if (!db.recipes.length) return notice('请先添加菜谱');
+  modal(
+    '<h2>选择要补记的菜谱</h2><div class="stack">' +
+      db.recipes.map((r, i) => btn(esc(r.name), 'addDiaryLog(' + i + ')')).join('') +
+      '</div>'
+  );
+}
+function addDiaryLog(i) {
+  closeModal();
+  id = db.recipes[i].id;
+  startLog();
+}
+function leaveLog(saved) {
+  if (returnToDiary && saved?.date) {
+    day = saved.date;
+    month = day.slice(0, 7);
+  }
+  done(returnToDiary ? 'calendar' : 'detail');
+}
+function diaryArt(r) {
+  if (!r) return '';
+  const link = db.links[r.id];
+  if (r.illustration) return r.illustration;
+  if (r.defaultIllustration) return defaultDish(r.name);
+  if (link && Object.hasOwn(dishCatalog, link)) return dishCatalog[link];
+  if (link && dishArtNames.includes(link)) return recipeArt(r);
+  if (link && !foodArtNames.includes(link) && Object.hasOwn(db.art, link) && link === r.name)
+    return db.art[link];
+  if (!foodArtNames.includes(r.name) && Object.hasOwn(db.art, r.name)) return db.art[r.name];
+  return defaultDish(r.name);
+}
+function dateTile(k, d, rows, book) {
+  const grouped = new Map();
+  for (const l of rows) grouped.set(l.id, (grouped.get(l.id) || 0) + 1);
+  const visible = [...grouped]
+    .map(([key, n]) => [diaryArt(book.get(key)), n])
+    .filter((x) => x[0])
+    .slice(0, 2);
+  const hidden = rows.length - visible.reduce((s, x) => s + x[1], 0);
+  const caption = hidden
+    ? visible.length
+      ? '+' + hidden
+      : hidden + ' 次'
+    : rows.length > visible.length
+      ? rows.length + ' 次'
+      : '';
+  const art = visible.map(([url]) => '<img decoding="async" alt="" src="' + esc(url) + '">').join('');
+  return btn(
+    '<span>' + d + '</span><span class="dishes">' + art + '</span><small>' + caption + '</small>',
+    "day=day==='" + k + "'?'':'" + k + "';render()",
+    day === k ? 'picked' : '',
+    'aria-label="' + k + ' · ' + rows.length + ' 次" aria-pressed="' + (day === k) + '"'
+  );
+}
+
+;
+// Remember navigation in the current tab only. Keep image data out of Web Storage.
+function saveView() {
+  if (!db || !appReady) return;
+  try {
+    const form = page === 'record' && $('#app form');
+    const log = form ? { ...logDraft, ...Object.fromEntries(new FormData(form)) } : null;
+    if (log) delete log.photo;
+    sessionStorage.setItem(
+      'pinch-view',
+      JSON.stringify({
+        ...currentLocation(),
+        created: db.created,
+        month,
+        day,
+        scroll: scrollY,
+        log,
+        returnToDiary,
+        key: page === 'edit' ? draftKey : addDraftKey,
+        stamp: Date.now(),
+      })
+    );
+  } catch {}
+}
+function restoreView() {
+  if (!warmLaunch) return false;
+  try {
+    const v = JSON.parse(sessionStorage.getItem('pinch-view'));
+    if (!v || v.created !== db.created || Date.now() - v.stamp > 12 * 3600000) return false;
+    if (['edit', 'add'].includes(v.page)) {
+      const i = draftList().findIndex((x) => x.key === v.key);
+      if (i >= 0) {
+        go('add');
+        resumeDraft(i);
+        return true;
+      }
+      return false;
+    }
+    if (
+      ![
+        'detail',
+        'cook',
+        'calendar',
+        'record',
+        'timers',
+        'tools',
+        'stats',
+        'me',
+        'later',
+        'home',
+        'shop',
+      ].includes(v.page)
+    )
+      return false;
+    const r = db.recipes.find((x) => x.id === v.id);
+    if (['detail', 'cook', 'record'].includes(v.page) && !r) return false;
+    if (v.page === 'cook' && !r.steps[v.step]) return false;
+    if (v.page === 'record') {
+      const old = db.logs.find((x) => x.key === v.log?.key);
+      if (!v.log || (v.log.key && !old)) return false;
+      logDraft = { ...old, ...v.log };
+      returnToDiary = !!v.returnToDiary;
+    }
+    month = v.month;
+    day = v.day;
+    page = v.page;
+    id = v.id;
+    step = v.step;
+    prev = v.prev;
+    scale = v.scale;
+    check = new Set(v.check);
+    requestAnimationFrame(() => scrollTo(0, v.scroll));
+    return false;
+  } catch {
+    page = 'home';
+    return false;
+  }
+}
+let lastHide = false;
+function background() {
+  if (lastHide || !appReady) return;
+  lastHide = true;
+  if (hasRecipeChanges()) saveDraft();
+  saveView();
+}
+function foreground() {
+  lastHide = false;
+}
+addEventListener('pagehide', background);
+addEventListener('pageshow', foreground);
+document.addEventListener('visibilitychange', () => (document.hidden ? background() : foreground()));
+
+;
 function finishSplash() {
   appReady = true;
   releaseSplash?.();
@@ -6049,7 +6267,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.6', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.7', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -6091,7 +6309,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.6 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.7 全部文件已部署。';
             showOffline();
           }
         });
@@ -6176,7 +6394,12 @@ function checkRelease() {
     .catch(() => {})
     .finally(requestOffline);
 }
-addEventListener('pageshow', checkRelease);
+let releaseDelay;
+function deferredRelease() {
+  clearTimeout(releaseDelay);
+  if (!document.hidden) releaseDelay = setTimeout(checkRelease, 1800);
+}
+addEventListener('pageshow', deferredRelease);
 addEventListener('online', checkRelease);
-document.addEventListener('visibilitychange', checkRelease);
+document.addEventListener('visibilitychange', deferredRelease);
 setInterval(checkRelease, 180000);
