@@ -26,704 +26,406 @@ function seed() {
 const foodArtNames=["番茄", "胡萝卜", "土豆", "蒜", "洋葱", "白萝卜", "红薯", "姜", "南瓜", "茄子", "辣椒", "小米辣", "青辣椒", "青椒", "彩椒", "黄瓜", "西葫芦", "玉米", "莲藕", "山药", "芋头", "菠菜", "生菜", "小白菜", "油菜", "香菜", "芹菜", "大白菜", "羽衣甘蓝", "芥菜", "葱", "韭菜", "蒜苗", "芦笋", "四季豆", "豆角", "西兰花", "菜花", "包菜", "紫甘蓝", "酸菜", "豌豆", "香菇", "口蘑", "杏鲍菇", "金针菇", "木耳", "豆芽", "鸡蛋", "鸭蛋", "咸蛋黄", "鸡腿", "鸡翅", "鸡胸肉", "鸡肉", "猪肉", "五花肉", "培根", "牛肉", "牛排", "羊肉", "排骨", "火腿", "香肠", "午餐肉", "猪肉馅", "牛肉馅", "鱼", "鱼片", "三文鱼", "虾", "虾仁", "鱿鱼", "蛤蜊", "蟹柳", "海带", "紫菜", "大米", "小米", "燕麦片", "糯米", "红豆", "绿豆", "芝麻", "花生", "黄豆", "米饭", "玉米粒", "黑米", "豆腐", "黄油", "奶酪", "咖喱块", "巧克力", "冰糖", "花生酱", "意面", "面条", "米粉", "吐司", "面包", "面粉", "玉米淀粉", "白糖", "红糖", "盐", "黑胡椒", "可可粉", "抹茶粉", "红茶", "酵母", "辣椒粉", "孜然粉", "咖喱粉", "奶粉", "泡打粉", "牛奶", "淡奶油", "酸奶", "椰浆", "水", "油", "橄榄油", "花生油", "香油", "生抽", "老抽", "蚝油", "料酒", "米醋", "陈醋", "鱼露", "蜂蜜", "番茄酱", "番茄膏", "沙拉酱", "豆瓣酱", "辣椒油", "炼乳", "苹果", "橙子", "梨", "柠檬", "香蕉", "草莓", "蓝莓", "葡萄", "牛油果", "芒果", "菠萝", "西瓜", "桃子", "猕猴桃", "樱桃", "杏仁", "腰果", "核桃", "白芝麻"];const dishArtNames=["番茄肉酱意面", "浓香玉米汁", "抹茶拿铁", "红茶奶茶", "黄豆花生豆浆", "酸菜鱼", "日式咖喱鸡", "酸菜炒肉末", "咖喱排骨", "家常菜", "主食", "饮品", "烘焙", "汤羹", "甜品"];const ART={"番茄": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d94429\" d=\"M49 23Q78 9 90 40L92 62 78 85 56 92 24 87 8 70 6 47Q10 16 49 23Z\"/><g transform=\"translate(9 1) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#d94429\" d=\"M1 39L98 20Q97 99 32 85L9 69Z\"/><path fill=\"#ed9372\" d=\"M10 44L90 28Q79 84 35 76L16 65Z\"/><path fill=\"#d94429\" d=\"M33 38L62 32 55 60Z\"/><g transform=\"translate(26 54) scale(0.06 0.06) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(65 48) scale(0.06 0.06) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "胡萝卜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(-3 0) scale(0.95) rotate(-10 50 50)\"><path fill=\"#e99c36\" d=\"M14 90L31 38Q42 17 66 31L73 47 23 93Z\"/><path fill=\"#61772f\" d=\"M50 33L51 13 64 3 66 17 86 6 91 24 71 32 82 42 67 43Z\"/><path fill=\"#dc6923\" d=\"M29 52L44 57 42 63 27 58ZM49 65L61 60 56 69 48 70Z\"/></g><g transform=\"translate(30 9) scale(0.85) rotate(10 50 50)\"><path fill=\"#f78d26\" d=\"M14 90L31 38Q42 17 66 31L73 47 23 93Z\"/><path fill=\"#a5ad50\" d=\"M50 33L51 13 64 3 66 17 86 6 91 24 71 32 82 42 67 43Z\"/><path fill=\"#dc6923\" d=\"M29 52L44 57 42 63 27 58ZM49 65L61 60 56 69 48 70Z\"/></g></svg>", "土豆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d49b67\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(2 14) scale(0.96 0.72) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(8 14) scale(0.88 0.64) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "蒜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#edd1a3\" d=\"M42 8L58 6 58 24Q96 43 89 70L71 87 35 91Q-15 74 27 35L43 24Z\"/><path fill=\"#fce9c3\" d=\"M44 30L34 61 42 86 27 79 25 59ZM58 31L68 58 59 88 74 80 77 60Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#ffdf94\" d=\"M5 41Q44 69 81 15L95 46 77 81 33 91Q4 77 5 41Z\"/></g></svg>", "洋葱": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#ba6270\" d=\"M42 8L58 6 58 24Q96 43 89 70L71 87 35 91Q-15 74 27 35L43 24Z\"/><path fill=\"#fce9c3\" d=\"M44 30L34 61 42 86 27 79 25 59ZM58 31L68 58 59 88 74 80 77 60Z\"/></svg>", "白萝卜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#fce9c3\" d=\"M14 90L31 38Q42 17 66 31L73 47 23 93Z\"/><path fill=\"#61772f\" d=\"M50 33L51 13 64 3 66 17 86 6 91 24 71 32 82 42 67 43Z\"/><path fill=\"#ffdf94\" d=\"M29 52L44 57 42 63 27 58ZM49 65L61 60 56 69 48 70Z\"/></svg>", "红薯": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#993e38\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(3 15) scale(0.94 0.7) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(6 17) scale(0.86 0.6) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "姜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#dba950\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#dba950\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#dba950\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "南瓜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(4 24) scale(0.88 0.64) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(18 18) scale(0.56 0.72) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(31 18) scale(0.28 0.72) rotate(0 50 50)\"><path fill=\"#f88722\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#61772f\" d=\"M36 23L46 6 57 9 51 24Z\"/></svg>", "茄子": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#705074\" d=\"M8 66Q14 44 39 41L64 22 83 36 72 69Q36 109 10 83Z\"/><g transform=\"translate(48 2) scale(0.54) rotate(47 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "辣椒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M8 88Q48 79 54 32Q81 11 86 42L72 65Q36 92 8 88Z\"/><path fill=\"#61772f\" d=\"M54 32L62 20 73 21 83 4 91 8 82 23 87 41 73 32 65 43Z\"/></svg>", "小米辣": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#d94429\" d=\"M8 88Q48 79 54 32Q81 11 86 42L72 65Q36 92 8 88Z\"/><path fill=\"#61772f\" d=\"M54 32L62 20 73 21 83 4 91 8 82 23 87 41 73 32 65 43Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#d94429\" d=\"M8 88Q48 79 54 32Q81 11 86 42L72 65Q36 92 8 88Z\"/><path fill=\"#61772f\" d=\"M54 32L62 20 73 21 83 4 91 8 82 23 87 41 73 32 65 43Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#d94429\" d=\"M8 88Q48 79 54 32Q81 11 86 42L72 65Q36 92 8 88Z\"/><path fill=\"#61772f\" d=\"M54 32L62 20 73 21 83 4 91 8 82 23 87 41 73 32 65 43Z\"/></g></svg>", "青辣椒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#61772f\" d=\"M8 88Q48 79 54 32Q81 11 86 42L72 65Q36 92 8 88Z\"/><path fill=\"#61772f\" d=\"M54 32L62 20 73 21 83 4 91 8 82 23 87 41 73 32 65 43Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#61772f\" d=\"M8 88Q48 79 54 32Q81 11 86 42L72 65Q36 92 8 88Z\"/><path fill=\"#61772f\" d=\"M54 32L62 20 73 21 83 4 91 8 82 23 87 41 73 32 65 43Z\"/></g></svg>", "青椒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(10 19) scale(0.44 0.7) rotate(0 50 50)\"><path fill=\"#779042\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 18) scale(0.46 0.66) rotate(0 50 50)\"><path fill=\"#779042\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(29 20) scale(0.46 0.74) rotate(0 50 50)\"><path fill=\"#779042\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#465f39\" d=\"M31 31L47 21 53 5 63 8 58 22 73 27 60 36 46 29Z\"/></svg>", "彩椒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><g transform=\"translate(10 19) scale(0.44 0.7) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 18) scale(0.46 0.66) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(29 20) scale(0.46 0.74) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#465f39\" d=\"M31 31L47 21 53 5 63 8 58 22 73 27 60 36 46 29Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(10 19) scale(0.44 0.7) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 18) scale(0.46 0.66) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(29 20) scale(0.46 0.74) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#465f39\" d=\"M31 31L47 21 53 5 63 8 58 22 73 27 60 36 46 29Z\"/></g></svg>", "黄瓜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#61772f\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(9 8) scale(0.84 0.82) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(13 14) scale(0.74 0.7) rotate(0 50 50)\"><path fill=\"#cddb88\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "西葫芦": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a14d\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#83a14d\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "玉米": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#fac547\" d=\"M13 69L46 15Q74 -7 88 25L80 54 30 90Z\"/><g transform=\"translate(33 48) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 55) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(51 62) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(43 36) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(52 43) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(61 50) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(53 24) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(62 31) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 38) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(63 12) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(72 19) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(81 26) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#61772f\" d=\"M7 90L11 41 26 77 72 66 40 91Z\"/></svg>", "莲藕": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d49b67\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(3 3) scale(0.94 0.94) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(7 5) scale(0.88 0.88) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(0 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(0 0) scale(1) rotate(51.42857142857143 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(0 0) scale(1) rotate(102.85714285714286 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(0 0) scale(1) rotate(154.28571428571428 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(0 0) scale(1) rotate(205.71428571428572 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(0 0) scale(1) rotate(257.14285714285717 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(0 0) scale(1) rotate(308.57142857142856 50 50)\"><g transform=\"translate(44 11) scale(0.12 0.22) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></g></svg>", "山药": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d49b67\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#d49b67\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "芋头": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#a66338\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(5 5) scale(0.9 0.9) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(10 8) scale(0.8 0.8) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "菠菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#ed9372\" d=\"M42 94L33 57 40 40 58 57 58 96Z\"/><path fill=\"#487d43\" d=\"M38 79Q13 74 6 45L8 29 34 41 25 19 34 5 56 10 65 40 77 18 96 24 92 46 61 81 49 63Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#ed9372\" d=\"M42 94L33 57 40 40 58 57 58 96Z\"/><path fill=\"#61772f\" d=\"M38 79Q13 74 6 45L8 29 34 41 25 19 34 5 56 10 65 40 77 18 96 24 92 46 61 81 49 63Z\"/></g></svg>", "生菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#a5ad50\" d=\"M6 35L22 33 18 9 37 6 50 20 66 6 85 9 82 23 98 29 86 53 96 64 73 77 46 94 18 71 20 60 5 55Z\"/><path fill=\"#61772f\" d=\"M12 35L41 60 34 23 57 53 75 28 62 66 86 54 63 78 48 88Z\"/></svg>", "小白菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#fce9c3\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#53874a\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></svg>", "油菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-5 50 50)\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#a5ad50\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#465f39\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#a5ad50\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#465f39\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#a5ad50\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#465f39\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></g></svg>", "香菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-2 50 50)\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#fce9c3\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#96ac3c\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#fce9c3\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#96ac3c\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></g></svg>", "芹菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(1 50 50)\"><path fill=\"#a5ad50\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#abc466\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></svg>", "大白菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(27 50 50)\"><g transform=\"translate(18 8) scale(0.68 0.88) rotate(0 50 50)\"><path fill=\"#dfdf93\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#a5ad50\" d=\"M20 41L15 26 26 22 29 8 45 13 52 2 68 10 68 18 83 17 86 36 75 63 39 69Z\"/><path fill=\"#f5dfae\" d=\"M38 88L25 38 48 73 48 20 61 72 76 42 68 90 53 97Z\"/></g></svg>", "羽衣甘蓝": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(7 50 50)\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#a5ad50\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#487855\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#a5ad50\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#487855\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></g></svg>", "芥菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#fce9c3\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#7fa840\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></svg>", "葱": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 2) scale(0.87) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fce9c3\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(7 2) scale(0.87) rotate(9 50 50)\"><path fill=\"#61772f\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fce9c3\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(14 2) scale(0.87) rotate(18 50 50)\"><path fill=\"#61772f\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fce9c3\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(21 2) scale(0.87) rotate(27 50 50)\"><path fill=\"#61772f\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fce9c3\" d=\"M16 77L36 49 46 57 24 88Z\"/></g></svg>", "韭菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 3) scale(0.87) rotate(-7 50 50)\"><path fill=\"#465f39\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#61772f\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(7 3) scale(0.87) rotate(2 50 50)\"><path fill=\"#465f39\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#61772f\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(14 3) scale(0.87) rotate(11 50 50)\"><path fill=\"#465f39\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#61772f\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(21 3) scale(0.87) rotate(20 50 50)\"><path fill=\"#465f39\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#61772f\" d=\"M16 77L36 49 46 57 24 88Z\"/></g></svg>", "蒜苗": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 4) scale(0.87) rotate(-14 50 50)\"><path fill=\"#a5ad50\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fff6dd\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(7 4) scale(0.87) rotate(-5 50 50)\"><path fill=\"#a5ad50\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fff6dd\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(14 4) scale(0.87) rotate(4 50 50)\"><path fill=\"#a5ad50\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fff6dd\" d=\"M16 77L36 49 46 57 24 88Z\"/></g><g transform=\"translate(21 4) scale(0.87) rotate(13 50 50)\"><path fill=\"#a5ad50\" d=\"M16 77L65 8 76 5 74 17 25 84Z\"/><path fill=\"#fff6dd\" d=\"M16 77L36 49 46 57 24 88Z\"/></g></svg>", "芦笋": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(0.9) rotate(-11 50 50)\"><path fill=\"#80a048\" d=\"M10 86L63 23 63 17 82 5 86 18 78 34 23 92Z\"/><path fill=\"#465f39\" d=\"M64 23L77 17 73 9 86 5 79 31 67 34Z\"/></g><g transform=\"translate(10 3) scale(0.9) rotate(-2 50 50)\"><path fill=\"#80a048\" d=\"M10 86L63 23 63 17 82 5 86 18 78 34 23 92Z\"/><path fill=\"#465f39\" d=\"M64 23L77 17 73 9 86 5 79 31 67 34Z\"/></g><g transform=\"translate(20 6) scale(0.9) rotate(7 50 50)\"><path fill=\"#80a048\" d=\"M10 86L63 23 63 17 82 5 86 18 78 34 23 92Z\"/><path fill=\"#465f39\" d=\"M64 23L77 17 73 9 86 5 79 31 67 34Z\"/></g></svg>", "四季豆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#61772f\" d=\"M6 82L21 77 42 51 65 17 78 9 89 16 75 19 63 46 25 89 10 90Z\"/><g transform=\"translate(24 69) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(35 55) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(46 41) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(57 27) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#61772f\" d=\"M6 82L21 77 42 51 65 17 78 9 89 16 75 19 63 46 25 89 10 90Z\"/><g transform=\"translate(24 69) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(35 55) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(46 41) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(57 27) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "豆角": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-12 50 50)\"><path fill=\"#819546\" d=\"M5 79Q72 76 69 15L81 9 82 35Q69 89 10 90Z\"/></g><g transform=\"translate(3 -4) scale(1) rotate(6 50 50)\"><path fill=\"#819546\" d=\"M5 79Q72 76 69 15L81 9 82 35Q69 89 10 90Z\"/></g><g transform=\"translate(6 -8) scale(1) rotate(24 50 50)\"><path fill=\"#819546\" d=\"M5 79Q72 76 69 15L81 9 82 35Q69 89 10 90Z\"/></g></svg>", "西兰花": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#8aab48\" d=\"M41 91L39 63 17 47 26 39 49 58 75 33 85 46 60 65 59 94Z\"/><g transform=\"translate(7 26) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#8aab48\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(19 10) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 4) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 14) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#8aab48\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(64 31) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(35 27) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "菜花": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#cfce84\" d=\"M41 91L39 63 17 47 26 39 49 58 75 33 85 46 60 65 59 94Z\"/><g transform=\"translate(7 26) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#cfce84\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(19 10) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 4) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 14) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#cfce84\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(64 31) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(35 27) scale(0.34 0.32) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "包菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#aaba59\" d=\"M49 23Q78 9 90 40L92 62 78 85 56 92 24 87 8 70 6 47Q10 16 49 23Z\"/><g transform=\"translate(9 1) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><path fill=\"#61772f\" d=\"M9 48L48 69 87 37 80 78 55 92 27 86Z\"/></svg>", "紫甘蓝": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#985277\" d=\"M49 23Q78 9 90 40L92 62 78 85 56 92 24 87 8 70 6 47Q10 16 49 23Z\"/><g transform=\"translate(9 1) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><path fill=\"#705074\" d=\"M7 40L57 74 89 39 83 72 59 92 23 84Z\"/></svg>", "酸菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#ffdf94\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#959039\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#ffdf94\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#959039\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#ffdf94\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#959039\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g></svg>", "豌豆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M5 73Q20 14 97 24Q73 89 5 73Z\"/><g transform=\"translate(13 55) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(30 45) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(47 35) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(64 25) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "香菇": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#ffdf94\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#784239\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/><g transform=\"translate(23 12) scale(0.52) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#ffdf94\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#784239\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/><g transform=\"translate(23 12) scale(0.52) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g></svg>", "口蘑": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#e5bc8d\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#fce9c3\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#e5bc8d\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#fce9c3\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/></g></svg>", "杏鲍菇": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(7 0) scale(0.93) rotate(25 50 50)\"><path fill=\"#fce9c3\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#a66338\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/></g></svg>", "金针菇": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 7) scale(0.85) rotate(-15 50 50)\"><path fill=\"#fce9c3\" d=\"M30 95L40 15 49 20 43 94Z\"/><g transform=\"translate(31 5) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(9 13) scale(0.85) rotate(-8 50 50)\"><path fill=\"#fce9c3\" d=\"M30 95L40 15 49 20 43 94Z\"/><g transform=\"translate(31 5) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(18 7) scale(0.85) rotate(-1 50 50)\"><path fill=\"#fce9c3\" d=\"M30 95L40 15 49 20 43 94Z\"/><g transform=\"translate(31 5) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(27 13) scale(0.85) rotate(6 50 50)\"><path fill=\"#fce9c3\" d=\"M30 95L40 15 49 20 43 94Z\"/><g transform=\"translate(31 5) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(36 7) scale(0.85) rotate(13 50 50)\"><path fill=\"#fce9c3\" d=\"M30 95L40 15 49 20 43 94Z\"/><g transform=\"translate(31 5) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 13) scale(0.85) rotate(20 50 50)\"><path fill=\"#fce9c3\" d=\"M30 95L40 15 49 20 43 94Z\"/><g transform=\"translate(31 5) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "木耳": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#533730\" d=\"M5 31L24 15 44 28 68 7 86 25 80 49 95 70 74 91 59 80 40 93 18 80 19 59Z\"/><path fill=\"#874f41\" d=\"M24 27Q66 32 60 72L47 51 33 60Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#533730\" d=\"M5 31L24 15 44 28 68 7 86 25 80 49 95 70 74 91 59 80 40 93 18 80 19 59Z\"/><path fill=\"#874f41\" d=\"M24 27Q66 32 60 72L47 51 33 60Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#533730\" d=\"M5 31L24 15 44 28 68 7 86 25 80 49 95 70 74 91 59 80 40 93 18 80 19 59Z\"/><path fill=\"#874f41\" d=\"M24 27Q66 32 60 72L47 51 33 60Z\"/></g></svg>", "豆芽": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#fce9c3\" d=\"M5 80Q76 69 57 24L68 16Q95 77 6 89Z\"/><g transform=\"translate(35 14) scale(0.4 0.24) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#fce9c3\" d=\"M5 80Q76 69 57 24L68 16Q95 77 6 89Z\"/><g transform=\"translate(35 14) scale(0.4 0.24) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#fce9c3\" d=\"M5 80Q76 69 57 24L68 16Q95 77 6 89Z\"/><g transform=\"translate(35 14) scale(0.4 0.24) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "鸡蛋": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d49b67\" d=\"M10 75Q6 49 34 16Q54 -4 72 25L89 64Q88 91 47 93L21 88Z\"/><path fill=\"#fce9c3\" d=\"M12 48L31 59 46 44 57 58 82 48 89 74 78 90 38 94 12 78Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#fff6dd\" d=\"M4 50L22 20 47 15 71 25 98 53 89 74 53 85 26 80 8 70Z\"/><g transform=\"translate(25 28) scale(0.48 0.4) rotate(0 50 50)\"><path fill=\"#f8a91b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "鸭蛋": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#b1cab0\" d=\"M10 75Q6 49 34 16Q54 -4 72 25L89 64Q88 91 47 93L21 88Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#b1cab0\" d=\"M10 75Q6 49 34 16Q54 -4 72 25L89 64Q88 91 47 93L21 88Z\"/></g></svg>", "咸蛋黄": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><g transform=\"translate(14 14) scale(0.72 0.72) rotate(0 50 50)\"><path fill=\"#ef832b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><g transform=\"translate(14 14) scale(0.72 0.72) rotate(0 50 50)\"><path fill=\"#ef832b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><g transform=\"translate(14 14) scale(0.72 0.72) rotate(0 50 50)\"><path fill=\"#ef832b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "鸡腿": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#ffdf94\" d=\"M54 36L70 18Q70 1 80 8L85 15Q99 14 94 25L82 29 64 51Z\"/><path fill=\"#ed9372\" d=\"M9 58L23 39 53 29 72 46 64 70 46 89 19 88 9 78Z\"/><path fill=\"#d36343\" d=\"M20 66L32 77 57 65 50 80 28 84 17 75Z\"/></svg>", "鸡翅": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><g transform=\"translate(0 0) scale(1) rotate(25 50 50)\"><path fill=\"#ffdf94\" d=\"M54 36L70 18Q70 1 80 8L85 15Q99 14 94 25L82 29 64 51Z\"/><path fill=\"#ed9372\" d=\"M9 58L23 39 53 29 72 46 64 70 46 89 19 88 9 78Z\"/><path fill=\"#d36343\" d=\"M20 66L32 77 57 65 50 80 28 84 17 75Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(0 0) scale(1) rotate(25 50 50)\"><path fill=\"#ffdf94\" d=\"M54 36L70 18Q70 1 80 8L85 15Q99 14 94 25L82 29 64 51Z\"/><path fill=\"#ed9372\" d=\"M9 58L23 39 53 29 72 46 64 70 46 89 19 88 9 78Z\"/><path fill=\"#d36343\" d=\"M20 66L32 77 57 65 50 80 28 84 17 75Z\"/></g></g></svg>", "鸡胸肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#ed9372\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></svg>", "鸡肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#ed9372\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#ffb697\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#ed9372\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#ffb697\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#ed9372\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#ffb697\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g></svg>", "猪肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#df7064\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></svg>", "五花肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#df7368\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></svg>", "培根": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#993e38\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#993e38\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g></svg>", "牛肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#993e38\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></svg>", "牛排": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(38 50 50)\"><path fill=\"#a2302c\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g></svg>", "羊肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#bf5549\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#bf5549\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g></svg>", "排骨": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#c26556\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#c26556\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#c26556\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g></svg>", "火腿": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#dc786a\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#ed9372\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#dc786a\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "香肠": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#993e38\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#993e38\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "午餐肉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#dc7967\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#ed9372\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></svg>", "猪肉馅": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#df7164\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#df7164\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#df7164\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g></svg>", "牛肉馅": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#993e38\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#993e38\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#993e38\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g></svg>", "鱼": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M5 49Q36 7 77 42L97 25 95 73 75 59Q41 92 5 49Z\"/><g transform=\"translate(20 41) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fce9c3\" d=\"M43 51L60 42 55 58Z\"/></svg>", "鱼片": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#eac7a0\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#eac7a0\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g></svg>", "三文鱼": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#f47340\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></svg>", "虾": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#f47340\" d=\"M24 18Q96 4 91 58L74 84 42 85 22 95 16 72 40 78Q89 59 48 44L9 28Z\"/><path fill=\"#ffdf94\" d=\"M50 44L62 19 65 23 56 48ZM62 56L90 48 89 54 61 62Z\"/><g transform=\"translate(31 23) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "虾仁": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#f47340\" d=\"M24 18Q96 4 91 58L74 84 42 85 22 95 16 72 40 78Q89 59 48 44L9 28Z\"/><path fill=\"#ffdf94\" d=\"M50 44L62 19 65 23 56 48ZM62 56L90 48 89 54 61 62Z\"/><g transform=\"translate(31 23) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#f47340\" d=\"M24 18Q96 4 91 58L74 84 42 85 22 95 16 72 40 78Q89 59 48 44L9 28Z\"/><path fill=\"#ffdf94\" d=\"M50 44L62 19 65 23 56 48ZM62 56L90 48 89 54 61 62Z\"/><g transform=\"translate(31 23) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "鱿鱼": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#de9e86\" d=\"M8 67L21 41 65 8 93 32 69 77 30 89 54 66 15 80 44 51Z\"/><g transform=\"translate(62 27) scale(0.12 0.12) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "蛤蜊": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><g transform=\"translate(5 14) scale(0.9 0.72) rotate(0 50 50)\"><path fill=\"#aa917b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 19) scale(0.74 0.58) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(22 32) scale(0.52 0.34) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(5 14) scale(0.9 0.72) rotate(0 50 50)\"><path fill=\"#aa917b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 19) scale(0.74 0.58) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(22 32) scale(0.52 0.34) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "蟹柳": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#f47340\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#f47340\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#f47340\" d=\"M13 76L64 11 78 7 88 25 35 92 18 92Z\"/><g transform=\"translate(13 71) scale(0.24 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 75) scale(0.12 0.1) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "海带": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#465f39\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#61772f\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#465f39\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#61772f\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g></svg>", "紫菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#384637\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#4a5642\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></svg>", "大米": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "小米": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "燕麦片": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "糯米": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "红豆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d49b67\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "绿豆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#ffdf94\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "芝麻": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "花生": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#784239\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "黄豆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#a66338\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "米饭": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#395f94\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "玉米粒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "黑米": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#584755\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "豆腐": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#e4bd85\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#fff6dd\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#e4bd85\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#fff6dd\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g></svg>", "黄油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#fac547\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#ffdf94\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></svg>", "奶酪": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#e99c36\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#fac547\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f59621\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f59621\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f59621\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f59621\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f59621\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "咖喱块": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#784239\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#a66338\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#784239\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#a66338\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g></svg>", "巧克力": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#532b22\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#784239\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#532b22\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#784239\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#532b22\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#784239\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g></svg>", "冰糖": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><path fill=\"#f8cc70\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#fce9c3\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><path fill=\"#f8cc70\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#fce9c3\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><path fill=\"#f8cc70\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#fce9c3\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g></svg>", "花生酱": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d49b67\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#a66338\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "意面": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(15 50 50)\"><path fill=\"#fac547\" d=\"M10 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fac547\" d=\"M18 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fac547\" d=\"M26 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fac547\" d=\"M34 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fac547\" d=\"M42 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fac547\" d=\"M50 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fac547\" d=\"M58 84l22 -72 5 2 -21 74Z\"/><path fill=\"#d94429\" d=\"M17 54L77 54 73 67 14 67Z\"/></g></svg>", "面条": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#fce9c3\" d=\"M10 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fce9c3\" d=\"M18 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fce9c3\" d=\"M26 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fce9c3\" d=\"M34 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fce9c3\" d=\"M42 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fce9c3\" d=\"M50 84l22 -72 5 2 -21 74Z\"/><path fill=\"#fce9c3\" d=\"M58 84l22 -72 5 2 -21 74Z\"/><path fill=\"#f47340\" d=\"M17 54L77 54 73 67 14 67Z\"/></svg>", "米粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#f6d493\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fff6dd\" d=\"M15 45q10 -39 23 1l-4 0q-10 -19 -14 2Z\"/><path fill=\"#fff6dd\" d=\"M24 45q10 -39 23 1l-4 0q-10 -19 -14 2Z\"/><path fill=\"#fff6dd\" d=\"M33 45q10 -39 23 1l-4 0q-10 -19 -14 2Z\"/><path fill=\"#fff6dd\" d=\"M42 45q10 -39 23 1l-4 0q-10 -19 -14 2Z\"/><path fill=\"#fff6dd\" d=\"M51 45q10 -39 23 1l-4 0q-10 -19 -14 2Z\"/><path fill=\"#fff6dd\" d=\"M60 45q10 -39 23 1l-4 0q-10 -19 -14 2Z\"/></svg>", "吐司": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#a66338\" d=\"M14 43Q-5 6 51 6Q103 7 85 43L81 87 15 88Z\"/><path fill=\"#ffdf94\" d=\"M21 39Q8 13 50 13Q93 14 77 40L75 81 22 81Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#a66338\" d=\"M14 43Q-5 6 51 6Q103 7 85 43L81 87 15 88Z\"/><path fill=\"#ffdf94\" d=\"M21 39Q8 13 50 13Q93 14 77 40L75 81 22 81Z\"/></g></svg>", "面包": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(41 50 50)\"><g transform=\"translate(19 5) scale(0.6 0.96) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M24 35L69 23 72 34 29 45Z\"/></g><g transform=\"translate(0 18) scale(1) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M24 35L69 23 72 34 29 45Z\"/></g><g transform=\"translate(0 36) scale(1) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M24 35L69 23 72 34 29 45Z\"/></g></g></svg>", "面粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fce9c3\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "玉米淀粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#395f94\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fff6dd\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "白糖": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fff6dd\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "红糖": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#a66338\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#a66338\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "盐": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fff6dd\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "黑胡椒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#784239\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#784239\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "可可粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#784239\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "抹茶粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#a66338\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#61772f\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "红茶": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(6 50 50)\"><path fill=\"#784239\" d=\"M17 28L75 10 88 66 32 91Z\"/><path fill=\"#d94429\" d=\"M15 26L79 9 85 17 20 34 33 84 86 62 90 70 29 95Z\"/><g transform=\"translate(22 25) scale(0.55) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g></svg>", "酵母": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(32 50 50)\"><path fill=\"#ac7751\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#ffdf94\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/><g transform=\"translate(14 7) scale(0.5) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g></svg>", "辣椒粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#fac547\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#d94429\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "孜然粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#784239\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#d49b67\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "咖喱粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fac547\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "奶粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#f47340\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fce9c3\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "泡打粉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#705074\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><path fill=\"#fce9c3\" d=\"M13 42L44 17 59 19 87 44Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "牛奶": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#fce9c3\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#d94429\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#fce9c3\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "淡奶油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#fff6dd\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#83a9c8\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#fff6dd\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "酸奶": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#fff6dd\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#61772f\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#fff6dd\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "椰浆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#fce9c3\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#a5ad50\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#fce9c3\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "水": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#b5d6e4\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#fac547\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#e99c36\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "橄榄油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#a5ad50\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#465f39\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "花生油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#f7b041\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#d94429\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "香油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#d49b67\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#784239\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "生抽": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#784239\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#d94429\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "老抽": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#502d23\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#ffdf94\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "蚝油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#863f29\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#61772f\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "料酒": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#ffdf94\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#d94429\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "米醋": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#e5c987\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#a66338\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "陈醋": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#61352c\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#fac547\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "鱼露": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#a66338\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#a5ad50\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "蜂蜜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#fac547\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#d49b67\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "番茄酱": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#d94429\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#61772f\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "番茄膏": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#b92718\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#fce9c3\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "沙拉酱": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#f4deb5\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#a5ad50\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "豆瓣酱": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#993e38\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#ffdf94\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "辣椒油": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(10 50 50)\"><path fill=\"#f47340\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#d94429\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "炼乳": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-8 50 50)\"><path fill=\"#fce9c3\" d=\"M36 12L64 12 67 30 80 44 78 88 68 92 24 89 21 44 34 29Z\"/><path fill=\"#395f94\" d=\"M33 8L68 8 68 18 32 18ZM22 47L79 47 78 75 22 75Z\"/><g transform=\"translate(40 51) scale(0.2 0.2) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "苹果": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#cf3934\" d=\"M49 23Q78 9 90 40L92 62 78 85 56 92 24 87 8 70 6 47Q10 16 49 23Z\"/><g transform=\"translate(9 1) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "橙子": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#e99c36\" d=\"M49 23Q78 9 90 40L92 62 78 85 56 92 24 87 8 70 6 47Q10 16 49 23Z\"/><g transform=\"translate(9 1) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "梨": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#cebc5c\" d=\"M42 8L58 6 58 24Q96 43 89 70L71 87 35 91Q-15 74 27 35L43 24Z\"/><path fill=\"#fce9c3\" d=\"M44 30L34 61 42 86 27 79 25 59ZM58 31L68 58 59 88 74 80 77 60Z\"/></svg>", "柠檬": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><g transform=\"translate(0 0) scale(1) rotate(-28 50 50)\"><g transform=\"translate(3 11) scale(0.92 0.68) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(2 2) scale(0.96 0.96) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(6 6) scale(0.88 0.88) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(51.42857142857143 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(102.85714285714286 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(154.28571428571428 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(205.71428571428572 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(257.14285714285717 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(308.57142857142856 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g></g></svg>", "香蕉": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#fac547\" d=\"M4 45Q63 83 78 13L89 19Q86 99 27 81L5 59Z\"/><path fill=\"#a66338\" d=\"M77 15L82 6 92 12 88 24Z\"/></svg>", "草莓": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d94429\" d=\"M10 39Q19 7 77 26Q99 45 51 94L39 88Z\"/><g transform=\"translate(16 0) scale(0.7) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#d94429\" d=\"M10 39Q19 7 77 26Q99 45 51 94L39 88Z\"/><g transform=\"translate(16 0) scale(0.7) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "蓝莓": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><g transform=\"translate(11 11) scale(0.78 0.78) rotate(0 50 50)\"><path fill=\"#395f94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 18) scale(0.6) rotate(0 50 50)\"><path fill=\"#263c6d\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><g transform=\"translate(11 11) scale(0.78 0.78) rotate(0 50 50)\"><path fill=\"#395f94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 18) scale(0.6) rotate(0 50 50)\"><path fill=\"#263c6d\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><g transform=\"translate(11 11) scale(0.78 0.78) rotate(0 50 50)\"><path fill=\"#395f94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(20 18) scale(0.6) rotate(0 50 50)\"><path fill=\"#263c6d\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g></svg>", "葡萄": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(11 16) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#935785\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 17) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(62 16) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#935785\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(25 35) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(49 38) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#935785\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 59) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#705074\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(48 73) scale(0.26 0.26) rotate(0 50 50)\"><path fill=\"#935785\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 0) scale(0.5) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "牛油果": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(32 50 50)\"><g transform=\"translate(16 4) scale(0.68 0.92) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(21 9) scale(0.58 0.82) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(33 47) scale(0.34 0.34) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "芒果": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(-25 50 50)\"><path fill=\"#e99c36\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "菠萝": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(0 0) scale(1) rotate(19 50 50)\"><g transform=\"translate(19 22) scale(0.62 0.74) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(11 -2) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></g></svg>", "西瓜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M2 28L98 28Q61 141 2 28Z\"/><path fill=\"#d94429\" d=\"M8 28L91 28Q52 125 8 28Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "桃子": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#ee9080\" d=\"M49 23Q78 9 90 40L92 62 78 85 56 92 24 87 8 70 6 47Q10 16 49 23Z\"/><g transform=\"translate(9 1) scale(0.8) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "猕猴桃": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#a66338\" d=\"M8 48Q12 26 39 24L67 13Q96 14 95 49L82 74 58 83 29 89 8 77Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(3 3) scale(0.94 0.94) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(8 8) scale(0.84 0.84) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 36) scale(0.28 0.28) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "樱桃": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M18 59L49 7 64 8 84 66 74 62 55 15 26 66Z\"/><g transform=\"translate(3 41) scale(0.44 0.44) rotate(0 50 50)\"><path fill=\"#993e38\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(50 46) scale(0.46 0.46) rotate(0 50 50)\"><path fill=\"#d94429\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "杏仁": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "腰果": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "核桃": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><g transform=\"translate(9 7) scale(0.78 0.82) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#d49b67\" d=\"M25 15L39 20 43 44 31 52 44 55 39 87 20 73 12 50ZM52 15L74 21 84 54 61 47 79 63 59 85 49 82 55 62 47 40Z\"/></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(9 7) scale(0.78 0.82) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#d49b67\" d=\"M25 15L39 20 43 44 31 52 44 55 39 87 20 73 12 50ZM52 15L74 21 84 54 61 47 79 63 59 85 49 82 55 62 47 40Z\"/></g></svg>", "白芝麻": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#a66338\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(12 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 34) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 33) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 32) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 31) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 30) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 29) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 43) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 42) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 41) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 40) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 39) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 44) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(12 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(23 52) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(34 51) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(45 50) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 49) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(67 54) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(78 53) scale(0.1 0.08) rotate(0 50 50)\"><path fill=\"#f4deb1\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></svg>", "未匹配食材": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d7af7a\" d=\"M17 31L68 20 85 37 76 81 24 83Z\"/><path fill=\"#fce9c3\" d=\"M17 31L24 22 61 15 69 22 21 42Z\"/><path fill=\"#aa784d\" d=\"M34 52L63 47 69 64 39 68Z\"/></svg>", "番茄肉酱意面": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 14) scale(0.98 0.78) rotate(0 50 50)\"><path fill=\"#395f94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(5 17) scale(0.9 0.68) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(13 24) scale(0.74 0.52) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(0 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(27 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(54 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(81 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(108 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(135 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(162 50 50)\"><path fill=\"#ed8a26\" d=\"M17 42Q50 68 83 39L81 46Q51 72 16 49Z\"/></g><path fill=\"#ce3521\" d=\"M18 43L31 31 43 33 55 24 79 37 74 50 60 53 47 65 19 59Z\"/><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#f47340\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 17) scale(0.4) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "浓香玉米汁": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(2 0) scale(0.89) rotate(0 50 50)\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#fac547\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(47 48) scale(0.52) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M13 69L46 15Q74 -7 88 25L80 54 30 90Z\"/><g transform=\"translate(33 48) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 55) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(51 62) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(43 36) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(52 43) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(61 50) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(53 24) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(62 31) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 38) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(63 12) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(72 19) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(81 26) scale(0.08 0.08) rotate(0 50 50)\"><path fill=\"#f39829\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#61772f\" d=\"M7 90L11 41 26 77 72 66 40 91Z\"/></g></svg>", "抹茶拿铁": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#96ac5b\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#c4ce82\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M25 57L48 60 77 48 73 85 29 85Z\"/><g transform=\"translate(59 58) scale(0.4) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "红茶奶茶": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#d49b67\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.4) rotate(0 50 50)\"><path fill=\"#a66338\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "黄豆花生豆浆": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#fce9c3\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(56 56) scale(0.41) rotate(0 50 50)\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><g transform=\"translate(19 10) scale(0.62 0.8) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(36 37) scale(0.1 0.24) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></g></svg>", "酸菜鱼": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#e5bd43\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#fce9c3\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#fce9c3\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "日式咖喱鸡": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#395f94\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#a66338\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#e99c36\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#a66338\" d=\"M8 42L52 18 92 34 91 66 49 87 8 70Z\"/><path fill=\"#e99c36\" d=\"M8 42L52 18 92 34 48 56Z\"/><path fill=\"#fce9c3\" d=\"M48 56L92 34 91 66 49 87Z\"/></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><g transform=\"translate(50 20) scale(0.39) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M4 50L22 20 47 15 71 25 98 53 89 74 53 85 26 80 8 70Z\"/><g transform=\"translate(25 28) scale(0.48 0.4) rotate(0 50 50)\"><path fill=\"#f8a91b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "酸菜炒肉末": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#a5ad50\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#a66338\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#a66338\" d=\"M8 48Q19 17 47 25L79 15Q104 46 87 70L69 87 33 82 8 65Z\"/><path fill=\"#fce9c3\" d=\"M18 36Q42 47 73 21L62 40 41 51 38 71 32 55Z\"/></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "咖喱排骨": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#a66338\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#a66338\" d=\"M8 47L74 10 94 49 27 91Z\"/><path fill=\"#fce9c3\" d=\"M12 55L79 18 82 25 16 63ZM20 71L86 33 89 39 24 79Z\"/></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "家常菜": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#395f94\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#ed9372\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#fce9c3\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#61772f\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#fce9c3\" d=\"M26 90L50 41 68 52 42 95Z\"/><path fill=\"#61772f\" d=\"M45 54L30 31 35 15 52 25 55 9 75 3 83 13 78 27 95 29 84 48 60 60Z\"/></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "主食": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#d94429\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#fff6dd\" d=\"M4 50L22 20 47 15 71 25 98 53 89 74 53 85 26 80 8 70Z\"/><g transform=\"translate(25 28) scale(0.48 0.4) rotate(0 50 50)\"><path fill=\"#f8a91b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#fff6dd\" d=\"M4 50L22 20 47 15 71 25 98 53 89 74 53 85 26 80 8 70Z\"/><g transform=\"translate(25 28) scale(0.48 0.4) rotate(0 50 50)\"><path fill=\"#f8a91b\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "饮品": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M14 20L87 20 78 92 24 92Z\"/><path fill=\"#f47340\" d=\"M20 29L81 29 74 86 28 86Z\"/><g transform=\"translate(14 16) scale(0.72 0.2) rotate(0 50 50)\"><path fill=\"#fff6dd\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(52 4) scale(0.44) rotate(0 50 50)\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><g transform=\"translate(0 0) scale(1) rotate(-28 50 50)\"><g transform=\"translate(3 11) scale(0.92 0.68) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><g transform=\"translate(2 2) scale(0.96 0.96) rotate(0 50 50)\"><path fill=\"#e99c36\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(6 6) scale(0.88 0.88) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(0 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(51.42857142857143 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(102.85714285714286 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(154.28571428571428 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(205.71428571428572 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(257.14285714285717 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g><g transform=\"translate(0 0) scale(1) rotate(308.57142857142856 50 50)\"><path fill=\"#fac547\" d=\"M48 44L31 16 54 11Z\"/></g></g></g></svg>", "烘焙": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"translate(1 18) scale(0.65) rotate(-27 50 50)\"><g transform=\"translate(11 11) scale(0.78 0.78) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(31 1) scale(0.72) rotate(19 50 50)\"><g transform=\"translate(11 11) scale(0.78 0.78) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(37 41) scale(0.59) rotate(47 50 50)\"><g transform=\"translate(11 11) scale(0.78 0.78) rotate(0 50 50)\"><path fill=\"#d49b67\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#784239\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></svg>", "汤羹": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#61772f\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(14 9) scale(0.47) rotate(-20 50 50)\"><path fill=\"#fce9c3\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#a66338\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/></g><g transform=\"translate(46 12) scale(0.44) rotate(28 50 50)\"><path fill=\"#fce9c3\" d=\"M36 41L62 39 73 83 56 94 33 86Z\"/><path fill=\"#a66338\" d=\"M6 48Q12 9 51 9Q88 10 96 45L89 54 61 58 21 55Z\"/></g><g transform=\"translate(37 10) scale(0.38) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g></svg>", "甜品": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#83a9c8\" d=\"M4 45L96 45 85 72 67 88 30 88 13 70Z\"/><g transform=\"translate(4 25) scale(0.92 0.38) rotate(0 50 50)\"><path fill=\"#fce9c3\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><path fill=\"#fff6dd\" d=\"M13 65L88 65 85 70 16 70Z\"/><g transform=\"translate(20 0) scale(0.56) rotate(0 50 50)\"><g transform=\"translate(1 1) scale(0.8) rotate(-13 50 50)\"><path fill=\"#d94429\" d=\"M10 39Q19 7 77 26Q99 45 51 94L39 88Z\"/><g transform=\"translate(16 0) scale(0.7) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g><g transform=\"translate(45 40) scale(0.54) rotate(14 50 50)\"><path fill=\"#d94429\" d=\"M10 39Q19 7 77 26Q99 45 51 94L39 88Z\"/><g transform=\"translate(16 0) scale(0.7) rotate(0 50 50)\"><path fill=\"#61772f\" d=\"M45 52L16 47 34 36 27 17 47 29 58 6 61 30 86 23 68 45 79 56 54 49 42 65ZZ\"/></g><g transform=\"translate(24 47) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(42 27) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(59 58) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(38 70) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g><g transform=\"translate(71 35) scale(0.06 0.08) rotate(0 50 50)\"><path fill=\"#ffdf94\" d=\"M47 1Q78 -2 93 24L99 52Q94 92 63 98L30 96Q0 86 1 49L7 26Q14 5 47 1Z\"/></g></g></g></svg>"};
 const artCache=new Map();function artSrc(n){if(!artCache.has(n))artCache.set(n,"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ART[n]));return artCache.get(n)}
 ;
-const USDA={
- "白萝卜": [
-  "168451",
-  "Radishes, oriental, raw",
-  18.0,
-  0.6,
-  4.1,
-  0.1,
-  1.6,
-  2.5,
-  21.0,
-  0.03
- ],
- "蒜": [
-  "169230",
-  "Garlic, raw",
-  149.0,
-  6.36,
-  33.06,
-  0.5,
-  2.1,
-  1.0,
-  17.0,
-  0.089
- ],
- "酸菜": [
-  "169279",
-  "Sauerkraut, canned, solids and liquids",
-  19.0,
-  0.91,
-  4.28,
-  0.14,
-  2.9,
-  1.78,
-  661.0,
-  0.034
- ],
- "金针菇": [
-  "169382",
-  "Mushrooms, enoki, raw",
-  37.0,
-  2.66,
-  7.81,
-  0.29,
-  2.7,
-  0.22,
-  3.0,
-  0.027
- ],
- "白糖": [
-  "169655",
-  "Sugars, granulated",
-  387.0,
-  0.0,
-  99.98,
-  0.0,
-  0.0,
-  99.8,
-  1.0,
-  0.0
- ],
- "小米": [
-  "169702",
-  "Millet, raw",
-  378.0,
-  11.02,
-  72.85,
-  4.22,
-  8.5,
-  null,
-  5.0,
-  0.723
- ],
- "大米": [
-  "169756",
-  "Rice, white, long-grain, regular, raw, unenriched",
-  365.0,
-  7.13,
-  79.95,
-  0.66,
-  1.3,
-  0.12,
-  5.0,
-  0.18
- ],
- "大白菜": [
-  "169979",
-  "Cabbage, chinese (pe-tsai), raw",
-  16.0,
-  1.2,
-  3.23,
-  0.2,
-  1.2,
-  1.41,
-  9.0,
-  0.043
- ],
- "玉米": [
-  "169998",
-  "Corn, sweet, yellow, raw",
-  86.0,
-  3.27,
-  18.7,
-  1.35,
-  2.0,
-  6.26,
-  15.0,
-  0.325
- ],
- "洋葱": [
-  "170000",
-  "Onions, raw",
-  40.0,
-  1.1,
-  9.34,
-  0.1,
-  1.7,
-  4.24,
-  4.0,
-  0.042
- ],
- "胡萝卜": [
-  "170393",
-  "Carrots, raw",
-  41.0,
-  0.93,
-  9.58,
-  0.24,
-  2.8,
-  4.74,
-  69.0,
-  0.032
- ],
- "番茄": [
-  "170457",
-  "Tomatoes, red, ripe, raw, year round average",
-  18.0,
-  0.88,
-  3.89,
-  0.2,
-  1.2,
-  2.63,
-  5.0,
-  0.028
- ],
- "番茄膏": [
-  "170459",
-  "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
-  82.0,
-  4.32,
-  18.91,
-  0.47,
-  4.1,
-  12.18,
-  59.0,
-  0.1
- ],
- "淡奶油": [
-  "170859",
-  "Cream, fluid, heavy whipping",
-  340.0,
-  2.84,
-  2.84,
-  36.08,
-  0.0,
-  2.92,
-  27.0,
-  23.032
- ],
- "鸡蛋": [
-  "171287",
-  "Egg, whole, raw, fresh",
-  143.0,
-  12.56,
-  0.72,
-  9.51,
-  0.0,
-  0.37,
-  142.0,
-  3.126
- ],
- "油": [
-  "171411",
-  "Oil, soybean, salad or cooking",
-  884.0,
-  0.0,
-  0.0,
-  100.0,
-  0.0,
-  0.0,
-  0.0,
-  15.65
- ],
- "牛奶": [
-  "172217",
-  "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
-  61.0,
-  3.15,
-  4.78,
-  3.27,
-  0.0,
-  5.05,
-  43.0,
-  1.865
- ],
- "花生": [
-  "172430",
-  "Peanuts, all types, raw",
-  567.0,
-  25.8,
-  16.13,
-  49.24,
-  8.5,
-  4.72,
-  18.0,
-  6.279
- ],
- "盐": [
-  "173468",
-  "Salt, table",
-  0.0,
-  0.0,
-  0.0,
-  0.0,
-  0.0,
-  0.0,
-  38758.0,
-  0.0
- ],
- "黄豆": [
-  "174270",
-  "Soybeans, mature seeds, raw",
-  446.0,
-  36.49,
-  30.16,
-  19.94,
-  9.3,
-  7.33,
-  2.0,
-  2.884
- ],
- "生抽": [
-  "174277",
-  "Soy sauce made from soy and wheat (shoyu)",
-  53.0,
-  8.14,
-  4.93,
-  0.57,
-  0.8,
-  0.4,
-  5493.0,
-  0.073
- ],
- "蚝油": [
-  "174529",
-  "Sauce, oyster, ready-to-serve",
-  51.0,
-  1.35,
-  10.92,
-  0.25,
-  0.3,
-  0.0,
-  2733.0,
-  0.043
- ],
- "柠檬汁": [
-  "167747",
-  "Lemon juice, raw",
-  22.0,
-  0.35,
-  6.9,
-  0.24,
-  0.3,
-  2.52,
-  1.0,
-  0.04
- ],
- "草莓": [
-  "167762",
-  "Strawberries, raw",
-  32.0,
-  0.67,
-  7.68,
-  0.3,
-  2.0,
-  4.89,
-  1.0,
-  0.015
- ],
- "猪肉馅": [
-  "167902",
-  "Pork, fresh, ground, raw",
-  263.0,
-  16.88,
-  0.0,
-  21.19,
-  0.0,
-  null,
-  56.0,
-  7.87
- ],
- "黄瓜": [
-  "168409",
-  "Cucumber, with peel, raw",
-  15.0,
-  0.65,
-  3.63,
-  0.11,
-  0.5,
-  1.67,
-  2.0,
-  0.037
- ],
- "南瓜": [
-  "168448",
-  "Pumpkin, raw",
-  26.0,
-  1.0,
-  6.5,
-  0.1,
-  0.5,
-  2.76,
-  1.0,
-  0.052
- ],
- "菠菜": [
-  "168462",
-  "Spinach, raw",
-  23.0,
-  2.86,
-  3.63,
-  0.39,
-  2.2,
-  0.42,
-  79.0,
-  0.063
- ],
- "红薯": [
-  "168482",
-  "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
-  86.0,
-  1.57,
-  20.12,
-  0.05,
-  3.0,
-  4.18,
-  55.0,
-  0.018
- ],
- "红糖": [
-  "168833",
-  "Sugars, brown",
-  380.0,
-  0.12,
-  98.09,
-  0.0,
-  0.0,
-  97.02,
-  28.0,
-  0.0
- ],
- "米饭": [
-  "168882",
-  "Rice, white, short-grain, enriched, cooked",
-  130.0,
-  2.36,
-  28.73,
-  0.19,
-  null,
-  null,
-  0.0,
-  0.051
- ],
- "意面": [
-  "168927",
-  "Pasta, dry, unenriched",
-  371.0,
-  13.04,
-  74.67,
-  1.51,
-  3.2,
-  2.67,
-  6.0,
-  0.277
- ],
- "菠萝": [
-  "169124",
-  "Pineapple, raw, all varieties",
-  50.0,
-  0.54,
-  13.12,
-  0.12,
-  1.4,
-  9.85,
-  1.0,
-  0.009
- ],
- "茄子": [
-  "169228",
-  "Eggplant, raw",
-  25.0,
-  0.98,
-  5.88,
-  0.18,
-  3.0,
-  3.53,
-  2.0,
-  0.034
- ],
- "姜": [
-  "169231",
-  "Ginger root, raw",
-  80.0,
-  1.82,
-  17.77,
-  0.75,
-  2.0,
-  1.7,
-  13.0,
-  0.203
- ],
- "生菜": [
-  "169249",
-  "Lettuce, green leaf, raw",
-  15.0,
-  1.36,
-  2.87,
-  0.15,
-  1.3,
-  0.78,
-  28.0,
-  0.02
- ],
- "口蘑": [
-  "169251",
-  "Mushrooms, white, raw",
-  22.0,
-  3.09,
-  3.26,
-  0.34,
-  1.0,
-  1.98,
-  5.0,
-  0.05
- ],
- "蜂蜜": [
-  "169640",
-  "Honey",
-  304.0,
-  0.3,
-  82.4,
-  0.0,
-  0.2,
-  82.12,
-  4.0,
-  0.0
- ],
- "玉米淀粉": [
-  "169698",
-  "Cornstarch",
-  381.0,
-  0.26,
-  91.27,
-  0.05,
-  0.9,
-  0.0,
-  9.0,
-  0.009
- ],
- "面粉": [
-  "169761",
-  "Wheat flour, white, all-purpose, unenriched",
-  364.0,
-  10.33,
-  76.31,
-  0.98,
-  2.7,
-  0.27,
-  2.0,
-  0.155
- ],
- "芒果": [
-  "169910",
-  "Mangos, raw",
-  60.0,
-  0.82,
-  14.98,
-  0.38,
-  1.6,
-  13.66,
-  1.0,
-  0.092
- ],
- "芹菜": [
-  "169988",
-  "Celery, raw",
-  14.0,
-  0.69,
-  2.97,
-  0.17,
-  1.6,
-  1.34,
-  80.0,
-  0.042
- ],
- "土豆": [
-  "170026",
-  "Potatoes, flesh and skin, raw",
-  77.0,
-  2.05,
-  17.49,
-  0.09,
-  2.1,
-  0.82,
-  6.0,
-  0.025
- ],
- "西兰花": [
-  "170379",
-  "Broccoli, raw",
-  34.0,
-  2.82,
-  6.64,
-  0.37,
-  2.6,
-  1.7,
-  33.0,
-  0.114
- ],
- "青椒": [
-  "170427",
-  "Peppers, sweet, green, raw",
-  20.0,
-  0.86,
-  4.64,
-  0.17,
-  1.7,
-  2.4,
-  3.0,
-  0.058
- ],
- "黑胡椒": [
-  "170931",
-  "Spices, pepper, black",
-  251.0,
-  10.39,
-  63.95,
-  3.26,
-  25.3,
-  0.64,
-  20.0,
-  1.392
- ],
- "香油": [
-  "171016",
-  "Oil, sesame, salad or cooking",
-  884.0,
-  0.0,
-  0.0,
-  100.0,
-  0.0,
-  0.0,
-  0.0,
-  14.2
- ],
- "酸奶": [
-  "171284",
-  "Yogurt, plain, whole milk",
-  61.0,
-  3.47,
-  4.66,
-  3.25,
-  0.0,
-  4.66,
-  46.0,
-  2.096
- ],
- "花生油": [
-  "171410",
-  "Oil, peanut, salad or cooking",
-  884.0,
-  0.0,
-  0.0,
-  100.0,
-  0.0,
-  0.0,
-  0.0,
-  16.9
- ],
- "橄榄油": [
-  "171413",
-  "Oil, olive, salad or cooking",
-  884.0,
-  0.0,
-  0.0,
-  100.0,
-  0.0,
-  0.0,
-  2.0,
-  13.808
- ],
- "苹果": [
-  "171688",
-  "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
-  52.0,
-  0.26,
-  13.81,
-  0.17,
-  2.4,
-  10.39,
-  1.0,
-  0.028
- ],
- "牛油果": [
-  "171705",
-  "Avocados, raw, all commercial varieties",
-  160.0,
-  2.0,
-  8.53,
-  14.66,
-  6.7,
-  0.66,
-  7.0,
-  2.126
- ],
- "蓝莓": [
-  "171711",
-  "Blueberries, raw",
-  57.0,
-  0.74,
-  14.49,
-  0.33,
-  2.4,
-  9.96,
-  1.0,
-  0.028
- ],
- "豆腐": [
-  "172475",
-  "Tofu, raw, firm, prepared with calcium sulfate",
-  144.0,
-  17.27,
-  2.78,
-  8.72,
-  2.3,
-  null,
-  14.0,
-  1.261
- ],
- "黄油": [
-  "173430",
-  "Butter, without salt",
-  717.0,
-  0.85,
-  0.06,
-  81.11,
-  0.0,
-  0.06,
-  11.0,
-  50.489
- ],
- "苹果醋": [
-  "173469",
-  "Vinegar, cider",
-  21.0,
-  0.0,
-  0.93,
-  0.0,
-  0.0,
-  0.4,
-  5.0,
-  0.0
- ],
- "水": [
-  "173647",
-  "Beverages, water, tap, drinking",
-  0.0,
-  0.0,
-  0.0,
-  0.0,
-  0.0,
-  0.0,
-  4.0,
-  0.0
- ],
- "香蕉": [
-  "173944",
-  "Bananas, raw",
-  89.0,
-  1.09,
-  22.84,
-  0.33,
-  2.6,
-  12.23,
-  1.0,
-  0.112
- ]
+const USDA={"白萝卜":["168451","Radishes, oriental, raw",18.0,0.6,4.1,0.1,1.6,2.5,21.0,0.03],"蒜":["169230","Garlic, raw",149.0,6.36,33.06,0.5,2.1,1.0,17.0,0.089],"金针菇":["169382","Mushrooms, enoki, raw",37.0,2.66,7.81,0.29,2.7,0.22,3.0,0.027],"白糖":["169655","Sugars, granulated",387.0,0.0,99.98,0.0,0.0,99.8,1.0,0.0],"小米":["169702","Millet, raw",378.0,11.02,72.85,4.22,8.5,null,5.0,0.723],"大米":["169756","Rice, white, long-grain, regular, raw, unenriched",365.0,7.13,79.95,0.66,1.3,0.12,5.0,0.18],"大白菜":["169979","Cabbage, chinese (pe-tsai), raw",16.0,1.2,3.23,0.2,1.2,1.41,9.0,0.043],"玉米":["169998","Corn, sweet, yellow, raw",86.0,3.27,18.7,1.35,2.0,6.26,15.0,0.325],"洋葱":["170000","Onions, raw",40.0,1.1,9.34,0.1,1.7,4.24,4.0,0.042],"胡萝卜":["170393","Carrots, raw",41.0,0.93,9.58,0.24,2.8,4.74,69.0,0.032],"番茄":["170457","Tomatoes, red, ripe, raw, year round average",18.0,0.88,3.89,0.2,1.2,2.63,5.0,0.028],"番茄膏":["170459","Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",82.0,4.32,18.91,0.47,4.1,12.18,59.0,0.1],"淡奶油":["170859","Cream, fluid, heavy whipping",340.0,2.84,2.84,36.08,0.0,2.92,27.0,23.032],"鸡蛋":["171287","Egg, whole, raw, fresh",143.0,12.56,0.72,9.51,0.0,0.37,142.0,3.126],"牛奶":["172217","Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",61.0,3.15,4.78,3.27,0.0,5.05,43.0,1.865],"花生":["172430","Peanuts, all types, raw",567.0,25.8,16.13,49.24,8.5,4.72,18.0,6.279],"盐":["173468","Salt, table",0.0,0.0,0.0,0.0,0.0,0.0,38758.0,0.0],"黄豆":["174270","Soybeans, mature seeds, raw",446.0,36.49,30.16,19.94,9.3,7.33,2.0,2.884],"蚝油":["174529","Sauce, oyster, ready-to-serve",51.0,1.35,10.92,0.25,0.3,0.0,2733.0,0.043],"柠檬汁":["167747","Lemon juice, raw",22.0,0.35,6.9,0.24,0.3,2.52,1.0,0.04],"草莓":["167762","Strawberries, raw",32.0,0.67,7.68,0.3,2.0,4.89,1.0,0.015],"猪肉馅":["167902","Pork, fresh, ground, raw",263.0,16.88,0.0,21.19,0.0,null,56.0,7.87],"黄瓜":["168409","Cucumber, with peel, raw",15.0,0.65,3.63,0.11,0.5,1.67,2.0,0.037],"南瓜":["168448","Pumpkin, raw",26.0,1.0,6.5,0.1,0.5,2.76,1.0,0.052],"菠菜":["168462","Spinach, raw",23.0,2.86,3.63,0.39,2.2,0.42,79.0,0.063],"红薯":["168482","Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",86.0,1.57,20.12,0.05,3.0,4.18,55.0,0.018],"红糖":["168833","Sugars, brown",380.0,0.12,98.09,0.0,0.0,97.02,28.0,0.0],"米饭":["168882","Rice, white, short-grain, enriched, cooked",130.0,2.36,28.73,0.19,null,null,0.0,0.051],"意面":["168927","Pasta, dry, unenriched",371.0,13.04,74.67,1.51,3.2,2.67,6.0,0.277],"菠萝":["169124","Pineapple, raw, all varieties",50.0,0.54,13.12,0.12,1.4,9.85,1.0,0.009],"茄子":["169228","Eggplant, raw",25.0,0.98,5.88,0.18,3.0,3.53,2.0,0.034],"姜":["169231","Ginger root, raw",80.0,1.82,17.77,0.75,2.0,1.7,13.0,0.203],"生菜":["169249","Lettuce, green leaf, raw",15.0,1.36,2.87,0.15,1.3,0.78,28.0,0.02],"口蘑":["169251","Mushrooms, white, raw",22.0,3.09,3.26,0.34,1.0,1.98,5.0,0.05],"蜂蜜":["169640","Honey",304.0,0.3,82.4,0.0,0.2,82.12,4.0,0.0],"玉米淀粉":["169698","Cornstarch",381.0,0.26,91.27,0.05,0.9,0.0,9.0,0.009],"面粉":["169761","Wheat flour, white, all-purpose, unenriched",364.0,10.33,76.31,0.98,2.7,0.27,2.0,0.155],"芒果":["169910","Mangos, raw",60.0,0.82,14.98,0.38,1.6,13.66,1.0,0.092],"芹菜":["169988","Celery, raw",14.0,0.69,2.97,0.17,1.6,1.34,80.0,0.042],"土豆":["170026","Potatoes, flesh and skin, raw",77.0,2.05,17.49,0.09,2.1,0.82,6.0,0.025],"西兰花":["170379","Broccoli, raw",34.0,2.82,6.64,0.37,2.6,1.7,33.0,0.114],"青椒":["170427","Peppers, sweet, green, raw",20.0,0.86,4.64,0.17,1.7,2.4,3.0,0.058],"黑胡椒":["170931","Spices, pepper, black",251.0,10.39,63.95,3.26,25.3,0.64,20.0,1.392],"香油":["171016","Oil, sesame, salad or cooking",884.0,0.0,0.0,100.0,0.0,0.0,0.0,14.2],"酸奶":["171284","Yogurt, plain, whole milk",61.0,3.47,4.66,3.25,0.0,4.66,46.0,2.096],"花生油":["171410","Oil, peanut, salad or cooking",884.0,0.0,0.0,100.0,0.0,0.0,0.0,16.9],"橄榄油":["171413","Oil, olive, salad or cooking",884.0,0.0,0.0,100.0,0.0,0.0,2.0,13.808],"苹果":["171688","Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",52.0,0.26,13.81,0.17,2.4,10.39,1.0,0.028],"牛油果":["171705","Avocados, raw, all commercial varieties",160.0,2.0,8.53,14.66,6.7,0.66,7.0,2.126],"蓝莓":["171711","Blueberries, raw",57.0,0.74,14.49,0.33,2.4,9.96,1.0,0.028],"豆腐":["172475","Tofu, raw, firm, prepared with calcium sulfate",144.0,17.27,2.78,8.72,2.3,null,14.0,1.261],"苹果醋":["173469","Vinegar, cider",21.0,0.0,0.93,0.0,0.0,0.4,5.0,0.0],"水":["173647","Beverages, water, tap, drinking",0.0,0.0,0.0,0.0,0.0,0.0,4.0,0.0],"香蕉":["173944","Bananas, raw",89.0,1.09,22.84,0.33,2.6,12.23,1.0,0.112],"大豆油":["171411","Oil, soybean, salad or cooking",884.0,0.0,0.0,100.0,0.0,0.0,0.0,15.65],"罐装德式酸菜":["169279","Sauerkraut, canned, solids and liquids",19.0,0.91,4.28,0.14,2.9,1.78,661.0,0.034],"日式酱油":["174277","Soy sauce made from soy and wheat (shoyu)",53.0,8.14,4.93,0.57,0.8,0.4,5493.0,0.073],"无盐黄油":["173430","Butter, without salt",717.0,0.85,0.06,81.11,0.0,0.06,11.0,50.489],"五花肉":["167812","Pork, fresh, belly, raw",518.0,9.34,0.0,53.01,0.0,0.0,32.0,19.33],"猪里脊":["168249","Pork, fresh, loin, tenderloin, separable lean only, raw",109.0,20.95,0.0,2.17,0.0,0.0,53.0,0.698],"猪后腿瘦肉":["168224","Pork, fresh, leg (ham), whole, separable lean only, raw",136.0,20.48,0.0,5.41,0.0,0.0,55.0,1.87],"猪排骨肉":["167853","Pork, fresh, spareribs, separable lean and fat, raw",277.0,15.47,0.0,23.4,0.0,0.0,81.0,7.529],"牛腩":["168666","Beef, brisket, flat half, separable lean and fat, trimmed to 1/8\" fat, all grades, raw",277.0,17.94,0.0,22.18,0.0,0.0,59.0,8.951],"牛肩肉":["171206","Beef, chuck for stew, separable lean and fat, all grades, raw",128.0,21.75,0.16,4.48,0.0,0.0,80.0,1.86],"牛肉馅九成瘦":["174030","Beef, ground, 90% lean meat / 10% fat, raw",176.0,20.0,0.0,10.0,0.0,0.0,66.0,3.927],"鸡胸肉":["171077","Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",120.0,22.5,0.0,2.62,0.0,0.0,45.0,0.563],"去皮鸡腿肉":["173627","Chicken, broilers or fryers, dark meat, thigh, meat only, raw",121.0,19.66,0.0,4.12,0.0,0.0,95.0,1.097],"带皮去骨鸡腿肉":["172385","Chicken, broilers or fryers, thigh, meat and skin, raw",221.0,16.52,0.25,16.61,0.0,0.0,81.0,4.524],"带皮鸡翅肉":["172390","Chicken, broilers or fryers, wing, meat and skin, raw",191.0,17.52,0.0,12.85,0.0,0.0,84.0,3.535],"虾仁":["175179","Crustaceans, shrimp, raw",85.0,20.1,0.0,0.51,null,null,119.0,0.101],"生扇贝":["174220","Mollusks, scallop, mixed species, raw",69.0,12.06,3.18,0.49,0.0,0.0,392.0,0.128],"鱼露":["174531","Sauce, fish, ready-to-serve",35.0,5.06,3.64,0.01,0.0,3.64,7851.0,0.003],"水煮蛋":["173424","Egg, whole, cooked, hard-boiled",155.0,12.58,1.12,10.61,0.0,1.12,124.0,3.267],"糙米":["169703","Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",367.0,7.54,76.25,3.2,3.6,0.66,5.0,0.591],"梨":["169118","Pears, raw",57.0,0.36,15.23,0.14,3.1,9.75,1.0,0.022],"卷心菜":["169975","Cabbage, raw",25.0,1.28,5.8,0.1,2.5,3.2,18.0,0.034],"葱":["170005","Onions, spring or scallions (includes tops and bulb), raw",32.0,1.83,7.34,0.19,2.6,2.33,16.0,0.032],"芝麻":["170150","Seeds, sesame seeds, whole, dried",573.0,17.73,23.45,49.67,11.8,0.3,11.0,6.957],"小白菜":["170390","Cabbage, chinese (pak-choi), raw",13.0,1.5,2.18,0.2,1.0,1.18,65.0,0.027],"青豌豆":["170419","Peas, green, raw",81.0,5.42,14.45,0.4,5.7,5.67,5.0,0.071],"绿豆":["174256","Mung beans, mature seeds, raw",347.0,23.86,62.62,1.15,16.3,6.6,15.0,0.348],"西瓜":["167765","Watermelon, raw",30.0,0.61,7.55,0.15,0.4,6.2,1.0,0.016],"去骨猪扒":["168286","Pork, fresh, loin, center loin (chops), boneless, separable lean and fat, raw",201.0,21.14,0.0,12.96,0.0,0.0,82.0,4.413],"短粒米":["168931","Rice, white, short-grain, raw, unenriched",358.0,6.5,79.15,0.52,null,null,1.0,0.14],"橙子":["169097","Oranges, raw, all commercial varieties",47.0,0.94,11.75,0.12,2.4,9.35,0.0,0.015],"去皮黄瓜":["169225","Cucumber, peeled, raw",10.0,0.59,2.16,0.16,0.7,1.38,2.0,0.078],"玉米油":["171029","Oil, corn, industrial and retail, all purpose salad or cooking",900.0,0.0,0.0,100.0,0.0,0.0,0.0,12.948],"低芥酸菜籽油":["172336","Oil, canola",884.0,0.0,0.0,100.0,0.0,0.0,0.0,7.365],"嫩豆腐":["172449","Tofu, soft, prepared with calcium sulfate and magnesium chloride (nigari)",61.0,7.17,1.18,3.69,0.2,0.7,8.0,0.533],"低钠日式酱油":["172473","Soy sauce made from soy and wheat (shoyu), low sodium",57.0,9.05,5.59,0.3,0.7,0.5,3598.0,0.035],"有盐黄油":["173410","Butter, salted",717.0,0.85,0.06,81.11,0.0,0.06,643.0,51.368],"红腰豆":["173744","Beans, kidney, red, mature seeds, raw",337.0,22.53,61.29,1.06,15.2,2.1,12.0,0.154],"葡萄":["174683","Grapes, red or green (European type, such as Thompson seedless), raw",69.0,0.72,18.1,0.16,0.9,15.48,2.0,0.054],"瑶柱":["JP10314","ほたてがい / 貝柱 / 煮干し",301,65.7,7.6,1.4,null,null,2500,null],"虾米":["JP10330","えび類 / 干しえび",213,48.6,0.3,2.8,null,null,1500,null]};
+const portions={"柠檬汁":[["杯","杯",244.0,1.0,"cup","81887"]],"白萝卜":[["根/个","约 18 cm 长",338.0,1.0,"radish (7\" long)","83116"]],"菠菜":[["杯","杯",30.0,1.0,"cup","83132"]],"米饭":[["杯","杯",186.0,1.0,"cup","83932"]],"短粒米":[["杯","杯",200.0,1.0,"cup","84019"]],"梨":[["个/颗/枚","小",148.0,1.0,"small","84274"],["个/颗/枚","中",178.0,1.0,"medium","84275"],["个/颗/枚","大",230.0,1.0,"large","84276"]],"蒜":[["杯","杯",136.0,1.0,"cup","84478"],["茶匙","茶匙",2.8,1.0,"tsp","84479"],["瓣","蒜瓣",3.0,1.0,"clove","84480"]],"姜":[["茶匙","茶匙",2.0,1.0,"tsp","84482"],["片","直径约 2.54 cm",11.0,5.0,"slices (1\" dia)","84484"]],"罐装德式酸菜":[["杯","杯",142.0,1.0,"cup","84590"]],"蜂蜜":[["杯","杯",339.0,1.0,"cup","85264"],["汤匙","汤匙",21.0,1.0,"tbsp","85265"]],"白糖":[["茶匙","茶匙",4.2,1.0,"tsp","85287"],["杯","杯",200.0,1.0,"cup","85288"],["块","方糖",2.3,1.0,"serving 1 cube","85289"]],"玉米淀粉":[["杯","杯",128.0,1.0,"cup","85370"]],"小米":[["杯","杯",200.0,1.0,"cup","85376"]],"糙米":[["杯","杯",185.0,1.0,"cup","85377"]],"大米":[["杯","杯",185.0,1.0,"cup","85461"]],"面粉":[["杯","杯",125.0,1.0,"cup","85466"]],"芹菜":[["汤匙","汤匙",7.5,1.0,"tbsp","85826"]],"玉米":[["杯","杯",145.0,1.0,"cup","85846"]],"土豆":[["个/颗/枚","大",369.0,1.0,"Potato large (3\" to 4-1/4\" dia)","85918"],["个/颗/枚","中",213.0,1.0,"Potato medium (2-1/4\" to 3-1/4\" dia)","85919"],["个/颗/枚","小",170.0,1.0,"Potato small (1-3/4\" to 2-1/2\" dia)","85920"]],"芝麻":[["杯","杯",144.0,1.0,"cup","86135"],["汤匙","汤匙",9.0,1.0,"tbsp","86136"]],"胡萝卜":[["根/个","大",72.0,1.0,"large (7-1/4\" to 8-/1/2\" long)","86558"],["根/个","中",61.0,1.0,"medium","86559"],["根/个","小",50.0,1.0,"small (5-1/2\" long)","86560"],["片","切片",3.0,1.0,"slice","86561"]],"青豌豆":[["杯","杯",145.0,1.0,"cup","86613"]],"青椒":[["汤匙","汤匙",9.3,1.0,"tbsp","86625"]],"番茄":[["个/颗/枚","大",182.0,1.0,"large whole (3\" dia)","86685"],["个/颗/枚","中",123.0,1.0,"medium whole (2-3/5\" dia)","86686"],["片","厚片",20.0,1.0,"slice, medium (1/4\" thick)","86687"],["个/颗/枚","小",91.0,1.0,"small whole (2-2/5\" dia)","86689"],["片","厚片",27.0,1.0,"slice, thick/large (1/2\" thick)","86690"],["片","薄片",15.0,1.0,"slice, thin/small","86692"]],"番茄膏":[["杯","杯",66.0,0.25,"cup","86696"],["杯","杯",262.0,1.0,"cup","86697"],["汤匙","汤匙",16.0,1.0,"tbsp","86698"]],"淡奶油":[["汤匙","汤匙",15.0,1.0,"tbsp","87434"]],"香油":[["汤匙","汤匙",13.6,1.0,"tablespoon","87777"],["杯","杯",218.0,1.0,"cup","87778"],["茶匙","茶匙",4.5,1.0,"tsp","87779"]],"玉米油":[["汤匙","汤匙",13.6,1.0,"tbsp","87809"],["杯","杯",218.0,1.0,"cup","87810"],["茶匙","茶匙",4.5,1.0,"tsp","87811"]],"鸡蛋":[["个/颗/枚","大",50.0,1.0,"large","88374"],["个/颗/枚","特大",56.0,1.0,"extra large","88375"],["个/颗/枚","超大",63.0,1.0,"jumbo","88376"],["个/颗/枚","中",44.0,1.0,"medium","88378"],["个/颗/枚","小",38.0,1.0,"small","88379"]],"花生油":[["汤匙","汤匙",13.5,1.0,"tbsp","88658"],["杯","杯",216.0,1.0,"cup","88659"],["茶匙","茶匙",4.5,1.0,"tsp","88660"]],"大豆油":[["汤匙","汤匙",13.6,1.0,"tbsp","88661"],["杯","杯",218.0,1.0,"cup","88662"],["茶匙","茶匙",4.5,1.0,"tsp","88663"]],"橄榄油":[["汤匙","汤匙",13.5,1.0,"tablespoon","88667"],["杯","杯",216.0,1.0,"cup","88668"],["茶匙","茶匙",4.5,1.0,"tsp","88669"]],"苹果":[["个/颗/枚","大",223.0,1.0,"large (3-1/4\" dia)","89192"],["个/颗/枚","中",182.0,1.0,"medium (3\" dia)","89193"],["个/颗/枚","小",149.0,1.0,"small (2-3/4\" dia)","89194"],["个/颗/枚","特小",101.0,1.0,"extra small (2-1/2\" dia)","89195"]],"蓝莓":[["杯","杯",148.0,1.0,"cup","89238"]],"牛奶":[["杯","杯",244.0,1.0,"cup","90101"],["汤匙","汤匙",15.0,1.0,"tbsp","90102"]],"低芥酸菜籽油":[["汤匙","汤匙",14.0,1.0,"tbsp","90374"],["杯","杯",218.0,1.0,"cup","90375"],["茶匙","茶匙",4.5,1.0,"tsp","90376"]],"花生":[["杯","杯",146.0,1.0,"cup","90609"]],"低钠日式酱油":[["汤匙","汤匙",14.2,1.0,"tbsp","90677"],["茶匙","茶匙",4.5,1.0,"tsp","90678"],["杯","杯",255.0,1.0,"cup","90679"]],"豆腐":[["杯","杯",126.0,0.5,"cup","90683"]],"有盐黄油":[["汤匙","汤匙",14.2,1.0,"tbsp","92457"],["杯","杯",227.0,1.0,"cup","92458"]],"水煮蛋":[["汤匙","汤匙",8.5,1.0,"tbsp","92499"],["个/颗/枚","大",50.0,1.0,"large","92500"]],"无盐黄油":[["汤匙","汤匙",14.2,1.0,"tbsp","92512"],["杯","杯",227.0,1.0,"cup","92513"]],"盐":[["茶匙","茶匙",6.0,1.0,"tsp","92594"],["汤匙","汤匙",18.0,1.0,"tbsp","92595"],["杯","杯",292.0,1.0,"cup","92596"]],"苹果醋":[["汤匙","汤匙",14.9,1.0,"tbsp","92598"],["杯","杯",239.0,1.0,"cup","92599"],["茶匙","茶匙",5.0,1.0,"tsp","92600"]],"红腰豆":[["杯","杯",184.0,1.0,"cup","93210"],["汤匙","汤匙",12.2,1.0,"tbsp","93211"]],"香蕉":[["根/个","特小",81.0,1.0,"extra small (less than 6\" long)","93513"],["根/个","小",101.0,1.0,"small (6\" to 6-7/8\" long)","93514"],["根/个","中",118.0,1.0,"medium (7\" to 7-7/8\" long)","93515"],["根/个","大",136.0,1.0,"large (8\" to 8-7/8\" long)","93516"],["根/个","特大",152.0,1.0,"extra large (9\" or longer)","93517"]],"绿豆":[["杯","杯",207.0,1.0,"cup","94030"],["汤匙","汤匙",13.0,1.0,"tbsp","94031"]],"黄豆":[["杯","杯",186.0,1.0,"cup","94058"]],"日式酱油":[["汤匙","汤匙",16.0,1.0,"tbsp","94068"],["茶匙","茶匙",5.3,1.0,"tsp","94069"],["杯","杯",255.0,1.0,"cup","94070"]],"蚝油":[["汤匙","汤匙",18.0,1.0,"tbsp","94524"]],"鱼露":[["汤匙","汤匙",18.0,1.0,"tbsp","94526"]],"葡萄":[["杯","杯",151.0,1.0,"cup","94748"]]};
+
+;
+// Portions refer to edible food at the stated preparation stage. Never use artwork aliases.
+const foodAliases = {
+  大蒜: '蒜',
+  蒜头: '蒜',
+  蒜瓣: '蒜',
+  生姜: '姜',
+  姜片: '姜',
+  生姜片: '姜',
+  西红柿: '番茄',
+  洋芋: '土豆',
+  马铃薯: '土豆',
+  奶白菜: '小白菜',
+  包菜: '卷心菜',
+  圆白菜: '卷心菜',
+  清水: '水',
+  开水: '水',
+  热水: '水',
+  饮用水: '水',
+  食盐: '盐',
+  精盐: '盐',
+  白砂糖: '白糖',
+  方糖: '白糖',
+  芝麻油: '香油',
+  麻油: '香油',
+  全脂牛奶: '牛奶',
+  纯牛奶: '牛奶',
+  白芝麻: '芝麻',
+  熟米饭: '米饭',
+  白米饭: '米饭',
+  干贝: '瑶柱',
+  干瑶柱: '瑶柱',
+  海米: '虾米',
+  干虾仁: '虾米',
+  猪五花: '五花肉',
+  猪里脊肉: '猪里脊',
+  鸡胸: '鸡胸肉',
+  去皮去骨鸡腿肉: '去皮鸡腿肉',
+  去皮鸡胸肉: '鸡胸肉',
+  生鸡蛋: '鸡蛋',
+  熟鸡蛋: '水煮蛋',
+  鲜虾仁: '虾仁',
+  橙: '橙子',
+  小葱: '葱',
+  原味全脂酸奶: '酸奶',
+  生花生: '花生',
+  egg: '鸡蛋',
+  eggs: '鸡蛋',
+  daikon: '白萝卜',
+  garlic: '蒜',
+  ginger: '姜',
+  tomato: '番茄',
+  salt: '盐',
+  sugar: '白糖',
+  honey: '蜂蜜',
+  milk: '牛奶',
+  'olive oil': '橄榄油',
+  carrot: '胡萝卜',
+  water: '水',
+  'chicken breast': '鸡胸肉',
+  'dried scallop': '瑶柱',
 };
+const foodChoices = {
+  油: ['大豆油', '花生油', '玉米油', '橄榄油', '低芥酸菜籽油'],
+  鸡腿肉: ['去皮鸡腿肉', '带皮去骨鸡腿肉'],
+  黄油: ['无盐黄油', '有盐黄油'],
+  猪肉: ['五花肉', '猪里脊', '猪后腿瘦肉', '猪肉馅'],
+  牛肉: ['牛腩', '牛肩肉', '牛肉馅九成瘦'],
+  鸡翅: ['带皮鸡翅肉'],
+  猪排骨: ['猪排骨肉'],
+};
+foodChoices.食用油 = foodChoices.油;
+foodChoices.去骨鸡腿肉 = foodChoices.鸡腿肉;
+foodChoices.鸡中翅 = foodChoices.鸡翅中 = foodChoices.鸡翅;
+foodChoices.排骨 = foodChoices.猪排骨;
+const foodState = {
+  鸡蛋: '生全蛋，不含壳',
+  白萝卜: '生，可食部',
+  米饭: '熟短粒白米饭',
+  牛奶: '全脂 3.25%',
+  大米: '生长粒白米',
+  鸡胸肉: '生，去皮去骨',
+  黄瓜: '生，带皮',
+  豆腐: '硫酸钙硬豆腐',
+  盐: '餐桌盐',
+  酸奶: '原味全脂',
+  苹果: '生，带皮可食部',
+  猪排骨肉: '生，去骨含脂',
+  牛腩: '生，胸肉平切含脂',
+  瑶柱: '煮干扇贝柱',
+  虾米: '干虾',
+  水: '饮用自来水',
+  面粉: '中筋白面粉',
+  黄豆: '干生豆',
+  意面: '干重',
+};
+const gramsText = (w) => (!w ? '待定' : estimateRange(w) + ' g');
+function estimateRange(w) {
+  const fmt = (v) => (v > 0 && v < 0.01 ? '＜0.01' : String(+v.toFixed(2)));
+  return w[0] === w[1] ? fmt(w[0]) : w.map(fmt).join('–');
+}
+function foodSignature(i) {
+  return JSON.stringify([i.name, i.amount, i.unit, i.amountNote].map((x) => String(x ?? '').trim()));
+}
+function storedBasis(i) {
+  const a = i.estimate;
+  return a?.for === foodSignature(i) ? a : {};
+}
+function parseMeasure(i) {
+  const raw = String(i.amount ?? '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/^约\s*/, '');
+  const m = raw.match(/^(\d*\.?\d+(?:\/\d+)?|半)(?:\s*[-–—~至]\s*(\d*\.?\d+))?\s*([a-zA-Z一-龥]*)$/);
+  let unit = String(i.unit || '')
+    .trim()
+    .toLowerCase();
+  if (!m || (m[3] && unit && m[3].toLowerCase() !== unit)) return { unit };
+  unit = unit || m[3].toLowerCase();
+  const [n, d = 1] = m[1].split('/'),
+    lo = n === '半' ? 0.5 : +n / d,
+    hi = m[2] ? +m[2] : lo;
+  return { unit, q: lo > 0 && hi >= lo && hi < 1e10 ? [lo, hi] : null };
+}
+function portionOptions(key, unit, i) {
+  const vol =
+    ['ml', '毫升', 'l', '升', '公升'].includes(unit) &&
+    [
+      '牛奶',
+      '大豆油',
+      '香油',
+      '花生油',
+      '橄榄油',
+      '玉米油',
+      '低芥酸菜籽油',
+      '日式酱油',
+      '柠檬汁',
+      '苹果醋',
+      '水',
+    ].includes(key);
+  const generic = ['勺', '平勺'].includes(unit);
+  const target = vol
+    ? '杯'
+    : new Map([
+        ['小匙', '茶匙'],
+        ['大匙', '汤匙'],
+        ['平汤匙', '汤匙'],
+        ['平茶匙', '茶匙'],
+        ['量杯', '杯'],
+      ]).get(unit) || unit;
+  const options = [];
+  if (/满勺|堆尖|满匙|冒尖/.test(unit + (i.amountNote || ''))) return options;
+  for (const [units, label, g, n, en, id] of Object.hasOwn(portions, key) ? portions[key] : []) {
+    if (!(generic ? ['茶匙', '汤匙'].includes(units) : units.split('/').includes(target))) continue;
+    if (label === '方糖' && i.name !== '方糖') continue;
+    const factor = (g / n) * (vol ? (['ml', '毫升'].includes(unit) ? 1 : 1000) / 237 : 1);
+    options.push({
+      id,
+      label: vol ? '每 ' + unit : label,
+      factor,
+      info:
+        'USDA #' + id + ' · ' + n + ' ' + en + ' = ' + g + ' g' + (vol ? ' · 美制杯约 237 ml (NIST)' : ''),
+    });
+  }
+  return options.sort((a, b) => a.factor - b.factor);
+}
+function foodLine(i, b = storedBasis(i)) {
+  const name = String(i.name || '')
+      .trim()
+      .toLowerCase(),
+    choices = Object.hasOwn(foodChoices, name) ? foodChoices[name] : [];
+  const key = choices.includes(b.food) ? b.food : Object.hasOwn(foodAliases, name) ? foodAliases[name] : name;
+  const food = Object.hasOwn(USDA, key) ? USDA[key] : null;
+  const label = i.nut?.some((x) => Number.isFinite(x)),
+    values = label ? i.nut : food?.slice(2);
+  const { unit, q } = parseMeasure(i),
+    options = portionOptions(key, unit, i);
+  const direct = new Map([
+    ['g', 1],
+    ['克', 1],
+    ['千克', 1000],
+    ['公斤', 1000],
+    ['kg', 1000],
+    ['mg', 0.001],
+    ['毫克', 0.001],
+  ]).get(unit);
+  let grams = null,
+    method = '',
+    reason = '';
+  const selected = options.find((x) => x.id === b.ref);
+  const note = String(i.amountNote || '');
+  if (b.skip) reason = '已清除估算重量';
+  else if (Number.isFinite(b.grams) && b.grams > 0) {
+    grams = [b.grams, b.grams];
+    method = '手动填写可食重量';
+  } else if (
+    /带骨|含骨|连骨|带壳|含壳|连壳|毛重|带皮称|净重未知|鸡翅中|鸡中翅|^鸡翅 |^猪排骨 |^排骨 |猪骨|骨头/.test(
+      name + ' ' + note
+    )
+  )
+    reason = '请只填去骨、去壳后的可食重量';
+  else if (!q) reason = '没有明确数量，请补充可食重量';
+  else if (direct) {
+    grams = q.map((x) => x * direct);
+    method = '原方重量 · 按可食部';
+  } else if (!options.length) reason = '该规格或单位没有可靠换算';
+  else if (!selected && ['勺', '平勺'].includes(unit)) reason = '勺的容量不明确，请选择茶匙或汤匙';
+  else {
+    const size = note.match(/^(特大|特小|超大|大|小|中|薄片|厚片)(?:号|个|型|码)?$/)?.[1];
+    const ref =
+      selected || options.find((x) => x.label === size) || (options.length === 1 ? options[0] : null);
+    grams = [q[0] * (ref || options[0]).factor, q[1] * (ref || options.at(-1)).factor];
+    method = ref
+      ? '参考估算 · ' + ref.info
+      : '参考规格区间 · ' + options[0].label + ' 至 ' + options.at(-1).label;
+  }
+  if (!values)
+    reason = [reason, choices.length ? '请选对应部位或品种' : '未收录此状态，可在编辑菜谱时填包装数据']
+      .filter(Boolean)
+      .join(' · ');
+  return {
+    i,
+    key,
+    choices,
+    food,
+    label,
+    values,
+    grams,
+    method,
+    options,
+    q,
+    reason,
+    used: !!(grams && values),
+    water: key === '水' && !label,
+  };
+}
+function foodTotals(r, mult = 1) {
+  const lines = r.ingredients.map((i) => foodLine(i)),
+    used = lines.filter((x) => x.used);
+  const totals = nutNames.map((_, j) => {
+    const v = used.filter((x) => Number.isFinite(x.values[j]));
+    return {
+      range: v.length
+        ? [0, 1].map((n) => v.reduce((s, x) => s + (x.values[j] * x.grams[n] * mult) / 100, 0))
+        : null,
+      missing: used.length - v.length,
+    };
+  });
+  const excluded = lines.filter((x) => !x.used);
+  const status = !used.length ? '暂时无法估算' : excluded.length ? '部分食材已计入' : '全部食材已计入';
+  const special = /汤|焯水|过滤|油炸|炸制|沥油|弃水|骨头|排骨|猪骨|炸鸡/.test(
+    [r.name, r.category, r.notes, ...r.steps.map((x) => x.text), ...r.ingredients.map((x) => x.name)].join(
+      ' '
+    )
+  );
+  return {
+    lines,
+    totals,
+    status,
+    used,
+    special,
+    servings: +r.servings > 0 ? r.servings * mult : null,
+    weight: +r.weight > 0 ? r.weight * mult : null,
+  };
+}
+function foodSource(x) {
+  const f = x.food,
+    jp = f?.[0].startsWith('JP');
+  const url =
+    f &&
+    (jp
+      ? 'https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_' + f[0].slice(2) + '_8&MODE=0'
+      : 'https://fdc.nal.usda.gov/food-details/' + f[0] + '/nutrients');
+  return (
+    (x.label ? '营养来自你的包装数据 · 每 100 g<br>' : '') +
+    (!f
+      ? x.label
+        ? ''
+        : '未匹配'
+      : (x.label ? '仅参考规格 · ' : '') +
+        esc(Object.hasOwn(foodState, x.key) ? foodState[x.key] : x.key) +
+        ' · <a target="_blank" rel="noreferrer" href="' +
+        url +
+        '">' +
+        (jp ? '日本文科省 ' : 'USDA ') +
+        f[0] +
+        '</a> · ' +
+        esc(f[1]))
+  );
+}
+function nutrition(r) {
+  const { lines, totals, status, used, special, servings, weight } = foodTotals(r, scale);
+  const val = (v, k) =>
+    !k || !v.range ? '—' : estimateRange(v.range.map((x) => x / k)) + (v.missing ? '*' : '');
+  const show = (x) =>
+    '<li><b>' +
+    esc(x.i.name) +
+    '</b>　' +
+    (x.grams ? gramsText(x.grams.map((n) => n * scale)) + ' · ' : '') +
+    esc(x.reason || x.method.split(' · USDA')[0]) +
+    '</li>';
+  return `<details class="paper facts" id="nutrition"><summary>营养估算 · ${used.length}/${lines.length} ${totals[0].range ? (used.length < lines.length || totals[0].missing ? '　部分约 ' : '　约 ') + val(totals[0], 1) + ' kcal' : status}</summary>
+ <div class="bar"><b>${status}</b>${btn('调整估算依据', 'editBasis()', 'plain red')}</div>
+ <p class="meta">${special ? '仅列可食原料，无法据此确定汤汁或实际摄入量。未推算溶出、吸油、过滤或弃汤损失。' : '按已计入的可食原料合计，未扣除烹调损耗。'}${weight ? '成品按 ' + estimateRange([weight, weight]) + ' g 折算。' : '未填成品净重，每 100 g 暂不计算。'}${!servings ? '未填人数。' : ''}</p>
+ <table><thead><tr><th>原料估算</th><th>${used.length === lines.length ? '整道' : '已计入'}</th><th>每人份</th><th>成品 100 g</th></tr></thead><tbody>${totals.map((v, j) => '<tr><th>' + nutNames[j] + ' ' + (j === 0 ? 'kcal' : j === 6 ? 'mg' : 'g') + '</th><td>' + val(v, 1) + '</td><td>' + val(v, servings) + '</td><td>' + val(v, weight / 100) + '</td></tr>').join('')}</tbody></table>
+ <p class="meta">— 缺少依据${totals.some((x) => x.missing) ? '　* 此项仅汇总有数据的食材' : ''}。范围保留上下限。${lines.some((x) => x.water && !x.used) ? '水不贡献热量，未知用水量不计钠。' : ''}</p>
+ ${[true, false]
+   .map((b) =>
+     lines.some((x) => x.used === b)
+       ? '<b>' +
+         (b ? '已计入' : '未计入') +
+         '</b><ul>' +
+         lines
+           .filter((x) => x.used === b)
+           .map(show)
+           .join('') +
+         '</ul>'
+       : ''
+   )
+   .join('')}
+ <small>每 100 g 可食部 · USDA SR Legacy 2018 · 出典：日本食品標準成分表（八訂）増補2023年。点调整查看来源。</small></details>`;
+}
+let basisRecipe,
+  basisDraft,
+  basisSaving = false;
+function editBasis() {
+  basisRecipe = get();
+  basisDraft = basisRecipe.ingredients.map((i) => ({ ...storedBasis(i) }));
+  modal(
+    `<h2>调整估算依据</h2><p class="meta">填写原配方的可食重量，份量变化时自动按比例计算。原方、步骤和购物清单保持不变。杯指美制杯，匙按平量匙，满勺请单独填写。</p><form onsubmit="commitBasis(event)">${basisDraft.map((_, j) => '<section class="basis" id="basis' + j + '">' + basisRow(j) + '</section>').join('')}<div class="pair basis-footer">${btn('取消', 'closeModal()')}<button class="primary">保存依据</button></div></form>`
+  );
+}
+function basisRow(j) {
+  const i = basisRecipe.ingredients[j],
+    b = basisDraft[j],
+    x = foodLine(i, b);
+  return `<div class="bar"><b>${esc(i.name)} · ${esc(formatQuantity(i, 1) || '未填写')}</b><b class="red" data-grams>${gramsText(x.grams)}</b></div>
+ <div class="meta" data-method>${esc([x.method, x.reason].filter(Boolean).join(' · '))}</div>
+ <div class="row">${x.choices.map((s, n) => btn(s, 'setBasis(' + j + ',"food",' + n + ')', x.key === s ? 'blue' : '')).join('')}</div>
+ <div class="row">${x.q ? x.options.map((v) => btn(esc(v.label) + ' ' + gramsText([v.factor, v.factor]), 'setBasis(' + j + ',"ref","' + v.id + '")', v.id === b.ref ? 'basis-ref blue' : 'basis-ref')).join('') : ''}</div>
+ ${field('e' + j, '原方可食重量 / g', b.grams ?? '', num.replace('min="0"', 'min="0.000001"') + ' placeholder="可选" inputmode="decimal" oninput="setBasis(' + j + ',&quot;grams&quot;,this.value)"')}
+ <div class="bar">${btn('恢复默认', 'setBasis(' + j + ',"reset")', 'plain')}${btn('清除重量', 'setBasis(' + j + ',"skip")', 'plain red')}</div>
+ <details><summary>${x.values ? '已匹配' : '未匹配'} · 数据来源</summary><small>${foodSource(x)}${x.options.map((v) => '<br>参考 #' + v.id + ' · ' + esc(v.n + ' ' + v.en + ' = ' + v.g + ' g')).join('')}</small></details>`;
+}
+function setBasis(j, k, v) {
+  const i = basisRecipe.ingredients[j],
+    b = basisDraft[j],
+    root = $('#basis' + j);
+  const next = {};
+  if (b.food) next.food = b.food;
+  if (k === 'food') {
+    next.food = foodLine(i, b).choices[v];
+    if (b.grams) next.grams = b.grams;
+  }
+  if (k === 'ref') next.ref = v;
+  if (k === 'skip') next.skip = true;
+  if (k === 'grams' && +v > 0) next.grams = +v;
+  basisDraft[j] = k === 'reset' ? {} : next;
+  if (k !== 'grams') {
+    root.innerHTML = basisRow(j);
+    return;
+  }
+  const x = foodLine(i, next);
+  root.querySelector('[data-grams]').textContent = gramsText(x.grams);
+  root.querySelector('[data-method]').textContent = [x.method, x.reason].filter(Boolean).join(' · ');
+  root.querySelectorAll('.basis-ref').forEach((el) => el.classList.remove('blue'));
+}
+async function commitBasis(e) {
+  e.preventDefault();
+  if (basisSaving || basisRecipe !== get()) return;
+  const r = basisRecipe,
+    old = r.ingredients;
+  basisSaving = true;
+  try {
+    r.ingredients = old.map((i, j) => {
+      const v = { ...i },
+        b = basisDraft[j];
+      if (Object.keys(b).length) v.estimate = { ...b, for: foodSignature(i) };
+      else delete v.estimate;
+      return v;
+    });
+    if (!(await save())) {
+      r.ingredients = old;
+      return;
+    }
+    closeModal();
+    const box = $('#nutrition');
+    if (box) {
+      box.outerHTML = nutrition(r);
+      $('#nutrition').open = true;
+    }
+    notice('已保存估算依据');
+  } finally {
+    basisSaving = false;
+  }
+}
+
 ;
 'use strict';
 const $ = (q) => document.querySelector(q),
@@ -809,10 +511,25 @@ function validate(x) {
     if (r.time && !r.prep && !r.cook) r.total = r.time;
     if (r.category && !a.categories.includes(r.category)) a.categories.push(String(r.category));
   }
-  for (let l of a.logs) {
-    assert(idOK(l.id) && (!l.photo || imgOK(l.photo)) && (!l.date || /^\d{4}-\d\d-\d\d$/.test(l.date)));
-    l.key = l.key || uid();
-    assert(idOK(l.key));
+  const reserved = new Set(a.logs.map((l) => l?.key)),
+    logSeen = new Set();
+  for (const [index, l] of a.logs.entries()) {
+    assert(l && typeof l === 'object' && !Array.isArray(l));
+    if (!idOK(l.id)) {
+      if (l.id != null) l.previousRecipeId = l.id;
+      l.id = 'unlinked-' + index;
+      let suffix = 0;
+      while (seen.has(l.id)) l.id = 'unlinked-' + index + '-' + ++suffix;
+    }
+    assert((!l.photo || imgOK(l.photo)) && (!l.date || /^\d{4}-\d\d-\d\d$/.test(l.date)));
+    if (!idOK(l.key) || logSeen.has(l.key)) {
+      if (l.key != null) l.previousLogKey = l.key;
+      let suffix = 0;
+      do {
+        l.key = `legacy-log-${index}-${suffix++}`;
+      } while (reserved.has(l.key) || logSeen.has(l.key));
+    }
+    logSeen.add(l.key);
   }
   for (let i of [...a.shopping, ...a.timers]) assert(idOK(i.id) && typeof i.name === 'string');
   for (let t of a.timers) assert(Number.isFinite(t.duration) && t.duration > 0 && Number.isFinite(t.end));
@@ -843,9 +560,20 @@ function read(k) {
     r.onerror = () => no(r.error);
   });
 }
+function trackConnection(c) {
+  c.onclose = () => {
+    if (conn === c) conn = null;
+  };
+}
 function save(force = false, snapshotKey = '') {
   let copy = typeof structuredClone === 'function' ? structuredClone(db) : clone(db);
   queue = queue
+    .then(async () => {
+      if (!conn && !blocked && appReady) {
+        conn = await openKitchen();
+        trackConnection(conn);
+      }
+    })
     .then(
       () =>
         new Promise((ok, no) => {
@@ -892,13 +620,11 @@ function save(force = false, snapshotKey = '') {
 }
 async function boot() {
   try {
-    conn = await new Promise((ok, no) => {
-      let req = indexedDB.open('pinch-local', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('data');
-      req.onsuccess = () => ok(req.result);
-      req.onerror = () => no(req.error);
-    });
-    let saved = await read('live');
+    const early = await earlyKitchen;
+    earlyKitchen = null;
+    conn = early?.c || (await openKitchen());
+    trackConnection(conn);
+    let saved = early ? early.saved : await read('live');
     rev = saved?.rev || 0;
     if (saved) db = validate(saved.data);
     else {
@@ -929,10 +655,12 @@ async function boot() {
     return;
   }
   setupSalt();
-  if(!restoreView())render();
+  if (!restoreView()) render();
   finishSplash();
   tick();
-  setInterval(tick, 500);
+  setInterval(() => {
+    if (!document.hidden && !lastHide) tick();
+  }, 500);
   useOffline();
 }
 function download(name, content, type = 'application/json') {
@@ -1605,76 +1333,6 @@ function nutritionFields(v, i) {
     '</div></details>'
   );
 }
-function nutrition(r) {
-  let sums = Array(8).fill(0),
-    missing = [],
-    used = [],
-    mass = 0;
-  for (let i of r.ingredients) {
-    let name = ['水煮蛋', '带骨鸡腿肉', '肉末'].includes(i.name) ? i.name : canonical(i.name),
-      ref = i.nut?.some((v) => v !== null)
-        ? ['包装标示', '每 100g', ...i.nut]
-        : Object.hasOwn(USDA, name) && USDA[name],
-      factor = { 克: 1, g: 1, 千克: 1000, kg: 1000, 公斤: 1000, 毫克: 0.001, mg: 0.001 }[
-        String(i.unit).toLowerCase()
-      ],
-      m = +i.amount * factor * scale;
-    if (!ref || !(m > 0) || !Number.isFinite(m)) {
-      missing.push(i.name);
-      continue;
-    }
-    mass += m;
-    used.push(esc(i.name) + ' · ' + ref[0] + ' ' + esc(ref[1]));
-    sums = sums.map((v, j) => (v === null || ref[j + 2] === null ? null : v + (ref[j + 2] * m) / 100));
-  }
-  let weight = +r.weight * scale || (!missing.length ? mass : 0);
-  return (
-    '<details class="paper"><summary>营养估算 · ' +
-    (missing.length ? '仅已识别部分' : '原料合计') +
-    '</summary><p class="meta">按包装标示或 USDA 原料参考值估算，未扣除滤渣、弃汤或烹调损耗。' +
-    (r.weight ? '每百克按成品净重折算。' : '未填成品重量时按已知原料总重折算。') +
-    '</p>' +
-    (missing.length
-      ? '<p class="note">未计入 · ' +
-        missing.map(esc).join('、') +
-        '。范围、非重量单位或未收录的食材不参与估算。</p>'
-      : '') +
-    (used.length
-      ? '<div class="matrix">' +
-        [
-          [missing.length ? '已计入小计' : '整道菜', 1],
-          ['每份', +r.servings * scale],
-          ['每 100g', weight / 100],
-        ]
-          .map(
-            ([t, d]) =>
-              '<div class="panel"><b>' +
-              t +
-              '</b>' +
-              (!d
-                ? '<p>资料不足</p>'
-                : nutNames
-                    .map(
-                      (n, j) =>
-                        '<p class="meta">' +
-                        n +
-                        ' ' +
-                        (sums[j] === null
-                          ? '—'
-                          : round(sums[j] / d) + (j === 0 ? ' kcal' : j === 6 ? ' mg' : ' g')) +
-                        '</p>'
-                    )
-                    .join('')) +
-              '</div>'
-          )
-          .join('') +
-        '</div><p class="tiny">USDA FoodData Central · SR Legacy<br>' +
-        used.join('<br>') +
-        '</p>'
-      : '<p>暂时无法估算</p>') +
-    '</details>'
-  );
-}
 function toCart() {
   let count = 0;
   get().ingredients.forEach((v, i) => {
@@ -1854,7 +1512,9 @@ function startLog(key) {
   returnToDiary = page === 'calendar';
   const old = key && db.logs.find((l) => l.key === key);
   if (old) id = old.id;
-  if (!get()) return notice('找不到关联菜谱');
+  if (key && !old) return notice('记录已变化，请重新打开');
+  if (!old && !get()) return notice('找不到关联菜谱');
+  if (!get()) returnToDiary = true;
   logDraft = clone(old || { id, date: returnToDiary && day && day <= today() ? day : today() });
   go('record');
 }
@@ -1862,22 +1522,34 @@ function record() {
   let l = logDraft,
     rate = [['', '暂不评分'], 5, 4, 3, 2, 1];
   return (
-    saltHeading(title('COOKING NOTES', esc(get().name)), 'record') +
+    saltHeading(title('COOKING NOTES', esc(logName(l) || '历史制作记录')), 'record') +
     `<form class="stack" onsubmit="storeLog(event)"><div class="matrix">${field('date', '制作日期', l.date, 'type="date" max="' + today() + '"')}${field('mins', '实际用时 / 分钟', l.mins, num)}${sel('rating', '口味', rate, l.rating)}${sel('satisfaction', '满意度', rate, l.satisfaction)}</div>${ta('notes', '这次怎么做的', l.notes)}${ta('fail', '失败原因', l.fail)}${ta('improve', '下次改进', l.improve)}${upload('这次的成品', 'log', l)}<div class="pair">${btn('取消', "go(returnToDiary?'calendar':'detail')")}<button class="primary">保存记录</button></div>${l.key ? btn('删除这条记录', 'delLog()', 'plain red') : ''}</form>`
   );
 }
-async function delLog() {
-  if (logSaving) return;
-  if (await ask('删除这条制作记录？菜谱和其他记录会保留。')) {
-    logSaving = true;
-    try {
-      const old = db.logs;
-      db.logs = old.filter((l) => l.key !== logDraft.key);
-      if (await save(true)) leaveLog();
-      else db.logs = old;
-    } finally {
-      logSaving = false;
-    }
+async function delLog(key = logDraft?.key) {
+  const row = db.logs.find((x) => x.key === key);
+  if (logSaving || !row) return;
+  logSaving = true;
+  try {
+    if (
+      !(await ask(
+        '删除这条制作记录？仅删除单条记录，菜谱和其他记录会保留。\n' +
+          [row.date, logName(row) || '未关联菜谱', row.mins && row.mins + ' 分钟', row.notes]
+            .filter(Boolean)
+            .join(' · ')
+      ))
+    )
+      return;
+    const old = db.logs;
+    if (!old.includes(row)) return notice('记录已变化，请重新打开');
+    db.logs = old.filter((x) => x !== row);
+    if (await save(true)) {
+      if (page === 'record') leaveLog();
+      else render();
+      notice('已删除一条制作记录');
+    } else db.logs = old;
+  } finally {
+    logSaving = false;
   }
 }
 async function storeLog(e) {
@@ -1896,9 +1568,10 @@ async function storeLog(e) {
     )
       return;
     const old = db.logs,
-      status = get().status;
+      recipe = get(),
+      status = recipe?.status;
     db.logs = [l, ...db.logs.filter((v) => v.key !== l.key)];
-    get().status = '已实做';
+    if (recipe && !logDraft.key) recipe.status = '已实做';
     if (await save()) {
       leaveLog(l);
       if (returnToDiary) {
@@ -1914,7 +1587,7 @@ async function storeLog(e) {
       beep(false, 'done');
     } else {
       db.logs = old;
-      get().status = status;
+      if (recipe) recipe.status = status;
     }
   } finally {
     logSaving = false;
@@ -1947,7 +1620,13 @@ function logRows(ls) {
             : esc(l.name || '原菜谱已删除')) +
           '</div>' +
           (dayCounts.get(label(l)) > 1 ? '<small class="red">同日同名有多条记录，请核对</small>' : '') +
-          (r && page !== 'detail' ? btn('编辑记录', "startLog('" + l.key + "')", 'plain') : '') +
+          (page !== 'detail'
+            ? (!r ? '<small style="display:block">未关联现有菜谱</small>' : '') +
+              '<div class="history-actions">' +
+              btn('编辑记录', "startLog('" + l.key + "')") +
+              btn('删除记录', "delLog('" + l.key + "')", 'plain red') +
+              '</div>'
+            : '') +
           '<p class="meta">' +
           [
             l.rating ? '口味 ' + l.rating + '/5' : '',
@@ -2098,7 +1777,7 @@ ${btn('检查与修复旧菜谱', 'openRepair()', 'plain red')}${btn('查看修�
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.7 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.8 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -3125,18 +2804,6 @@ document.addEventListener('change', (e) => {
   if (e.target.matches('input[type=checkbox]')) {
     unlock();
     beep();
-  }
-});
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    unlock(false);
-    tick();
-  }
-});
-addEventListener('pageshow', () => {
-  if (db) {
-    unlock(false);
-    tick();
   }
 });
 function soundControls() {
@@ -4902,7 +4569,7 @@ async function previewStepFix(e) {
 
 ;
 const units =
-  '千克|公斤|毫升|公升|汤匙|大匙|茶匙|小匙|大勺|小勺|量杯|小撮|kg|ml|mg|g|L|克|斤|两|升|个|颗|根|片|块|瓣|勺|枚|只|把|条|杯|袋|盒|份|滴|撮|碗|包|段|串|罐';
+  '千克|公斤|毫升|公升|平汤匙|平茶匙|满勺|平勺|汤匙|大匙|茶匙|小匙|大勺|小勺|量杯|小撮|kg|ml|mg|g|L|克|斤|两|升|个|颗|根|片|块|瓣|勺|枚|只|把|条|杯|袋|盒|份|滴|撮|碗|包|段|串|罐';
 const amountPattern =
   '(?:约)?(?:\\d+(?:\\.\\d+)?(?:/\\d+)?|[一二两三四五六七八九十半])(?:\\s*[-–—~至]\\s*\\d+(?:\\.\\d+)?)?';
 const softAmounts = '适量|少许|若干|按口味|随口味|酌量';
@@ -6115,39 +5782,59 @@ function dateTile(k, d, rows, book) {
 }
 
 ;
-// Remember navigation in the current tab only. Keep image data out of Web Storage.
+// Store notes only in the current tab. Keep images out of Web Storage.
 function saveView() {
   if (!db || !appReady) return;
   try {
     const form = page === 'record' && $('#app form');
     const log = form ? { ...logDraft, ...Object.fromEntries(new FormData(form)) } : null;
-    if (log) delete log.photo;
-    sessionStorage.setItem(
-      'pinch-view',
-      JSON.stringify({
-        ...currentLocation(),
-        created: db.created,
-        month,
-        day,
-        scroll: scrollY,
-        log,
-        returnToDiary,
-        key: page === 'edit' ? draftKey : addDraftKey,
-        stamp: Date.now(),
-      })
-    );
+    if (log) {
+      delete log.photo;
+      if (logDraft.photo === '') log.photo = '';
+    }
+    const v = {
+      ...currentLocation(),
+      created: db.created,
+      month,
+      day,
+      scroll: scrollY,
+      innerScroll: $('#app').scrollTop,
+      log,
+      returnToDiary,
+      key: page === 'edit' ? draftKey : addDraftKey,
+      stamp: Date.now(),
+    };
+    sessionStorage.setItem('pinch-view', JSON.stringify(v));
+    // Standalone may restart in a fresh browsing context. No note/photo payload in the fallback.
+    if (navigator.standalone && !blocked) {
+      delete v.log;
+      if (v.page === 'record') v.page = 'calendar';
+      localStorage.setItem('pinch-last-screen', JSON.stringify(v));
+    }
   } catch {}
 }
 function restoreView() {
   if (!warmLaunch) return false;
   try {
-    const v = JSON.parse(sessionStorage.getItem('pinch-view'));
+    const v = warmView;
     if (!v || v.created !== db.created || Date.now() - v.stamp > 12 * 3600000) return false;
     if (['edit', 'add'].includes(v.page)) {
       const i = draftList().findIndex((x) => x.key === v.key);
+      if (i < 0 && !v.key) {
+        if (v.page === 'add') go('add');
+        else {
+          const recipe = db.recipes.find((x) => x.id === v.id);
+          if (!recipe) return false;
+          id = v.id;
+          startEdit(recipe);
+        }
+        restoreOffset($('#app'), v.innerScroll || 0);
+        return true;
+      }
       if (i >= 0) {
         go('add');
         resumeDraft(i);
+        restoreOffset($('#app'), v.innerScroll || 0);
         return true;
       }
       return false;
@@ -6169,13 +5856,13 @@ function restoreView() {
     )
       return false;
     const r = db.recipes.find((x) => x.id === v.id);
-    if (['detail', 'cook', 'record'].includes(v.page) && !r) return false;
+    if (['detail', 'cook'].includes(v.page) && !r) return false;
     if (v.page === 'cook' && !r.steps[v.step]) return false;
     if (v.page === 'record') {
       const old = db.logs.find((x) => x.key === v.log?.key);
-      if (!v.log || (v.log.key && !old)) return false;
+      if (!v.log || (!old && (!r || v.log.key)) || (old && old.id !== v.id)) return false;
       logDraft = { ...old, ...v.log };
-      returnToDiary = !!v.returnToDiary;
+      returnToDiary = !!v.returnToDiary || !r;
     }
     month = v.month;
     day = v.day;
@@ -6185,7 +5872,7 @@ function restoreView() {
     prev = v.prev;
     scale = v.scale;
     check = new Set(v.check);
-    requestAnimationFrame(() => scrollTo(0, v.scroll));
+    restoreOffset(window, v.scroll || 0);
     return false;
   } catch {
     page = 'home';
@@ -6196,19 +5883,47 @@ let lastHide = false;
 function background() {
   if (lastHide || !appReady) return;
   lastHide = true;
+  clearTimeout(draftTimeout);
   if (hasRecipeChanges()) saveDraft();
   saveView();
 }
 function foreground() {
+  if (document.hidden || !lastHide || !appReady) return;
   lastHide = false;
+  performance.mark('pinch-resume');
+  tick();
+  requestAnimationFrame(() => {
+    performance.mark('pinch-resume-frame');
+    unlock(false);
+  });
 }
+document.addEventListener('freeze', background);
+document.addEventListener('resume', foreground);
 addEventListener('pagehide', background);
 addEventListener('pageshow', foreground);
 document.addEventListener('visibilitychange', () => (document.hidden ? background() : foreground()));
 
+function restoreOffset(target, y) {
+  const originalPage = page;
+  requestAnimationFrame(() => {
+    if (page !== originalPage) return;
+    target.scrollTo(0, y);
+    const pos = () => (target === window ? window.scrollY : target.scrollTop);
+    const first = pos();
+    // Recheck minor anchoring shifts after bundled type and form metrics settle.
+    document.fonts?.ready.then(() =>
+      requestAnimationFrame(() => {
+        if (page === originalPage && Math.abs(pos() - first) <= 6 && pos() !== y) target.scrollTo(0, y);
+      })
+    );
+  });
+}
+
 ;
 function finishSplash() {
   appReady = true;
+  document.documentElement.classList.remove('resume');
+  $('#returning')?.remove();
   releaseSplash?.();
   document.body.classList.add('ready');
   performance.mark('pinch-ready');
@@ -6267,7 +5982,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.7', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.8', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -6309,7 +6024,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.7 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.8 全部文件已部署。';
             showOffline();
           }
         });
@@ -6387,7 +6102,8 @@ async function refreshApp() {
     location.reload();
 }
 function checkRelease() {
-  if (!offlineReg || document.hidden || !navigator.onLine || Date.now() - lastCheck < 30000) return;
+  if (lastHide || !offlineReg || document.hidden || !navigator.onLine || Date.now() - lastCheck < 30000)
+    return;
   lastCheck = Date.now();
   offlineReg
     .update()

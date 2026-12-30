@@ -1,18 +1,46 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="pinch-release" content="0.9.7">
+<meta charset="utf-8"><meta name="pinch-release" content="0.9.8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf2e0">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PINCH!">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PINCH! · 我的厨房</title>
-<style>html{background:#faf2e0;color-scheme:light}body{margin:0}body:not(.ready) main,body:not(.ready) nav{visibility:hidden}#splash{position:fixed;inset:0;z-index:30;background:#faf2e0;display:grid;align-content:center;justify-items:center;gap:16px}#splash img.word{width:min(46vw,260px);height:auto}#splash .mascot{width:min(22vw,108px)}html.dark,html.dark body{background:#242321}html.resume #splash{display:none}</style>
+<style>html{background:#faf2e0;color-scheme:light}body{margin:0}body:not(.ready) main,body:not(.ready) nav{visibility:hidden}#splash{position:fixed;inset:0;z-index:30;background:#faf2e0;display:grid;align-content:center;justify-items:center;gap:16px}#splash img.word{width:min(46vw,260px);height:auto}#splash .mascot{width:min(22vw,108px)}html.dark,html.dark body{background:#242321}html.resume #splash{display:none}#returning{display:none}html.resume #returning{display:block;font:600 16px system-ui;color:#244383;padding:calc(env(safe-area-inset-top) + 24px) 20px;border-bottom:4px double}html.resume.dark #returning{color:#f7f0df}</style>
 <script>
-if(navigator.standalone)document.documentElement.classList.add('ios-installed');let warmLaunch=false;
-try {const v=JSON.parse(sessionStorage.getItem('pinch-view'));warmLaunch=!!v&&Date.now()-v.stamp<43200000;if(warmLaunch)document.documentElement.classList.add('resume')}catch{}
-try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.classList.add('less-motion'); const t=localStorage.getItem('pinch-display'); if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');} } catch {}
+if(navigator.standalone)document.documentElement.classList.add('ios-installed');let warmLaunch=false,warmView;
+try {const v=warmView=JSON.parse(sessionStorage.getItem('pinch-view')||(navigator.standalone&&localStorage.getItem('pinch-last-screen'))||'null');warmLaunch=!!v&&Date.now()-v.stamp<43200000;if(warmLaunch)document.documentElement.classList.add('resume')}catch{}
+try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.classList.add('less-motion'); const t=localStorage.getItem('pinch-display'); if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#242321';} } catch {}
+// A discarded standalone page has lost its JS heap. Read the existing archive while
+// the versioned bundle arrives. Never write a new archive on an unsuccessful read.
+function openKitchen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('pinch-local', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('data');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+let earlyKitchen = null;
+if (warmLaunch) {
+  performance.mark('pinch-reopen');
+  earlyKitchen = openKitchen()
+    .then(
+      (c) =>
+        new Promise((resolve, reject) => {
+          const req = c.transaction('data').objectStore('data').get('live');
+          req.onsuccess = () => resolve({ c, saved: req.result });
+          req.onerror = () => {
+            c.close();
+            reject(req.error);
+          };
+        })
+    )
+    .catch(() => null);
+}
+
 </script>
-<link rel="stylesheet" href="style.css?v=d329461f58b5" integrity="sha256-0ylGH1i1qETA+mzWJ0Bk/l0I+vVTq4AnBQuCJdST7LA="><link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="pinch.js?v=9c98b625e15c" integrity="sha256-nJi2JeFcpCrolDGS10WO8lU7HFMtgjc4z8MjjuyL3Rs=" as="script"><link rel="stylesheet"  href="style.css?v=2a7a3435011b" integrity="sha256-Kno0NQEbRsWlFkEwCpfHgGtnNlo6b2it7A6qyArlyRo="><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="apple-touch-startup-image" href="start-1024-1366-2-dark.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="start-1024-1366-2-light.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
@@ -42,9 +70,9 @@ try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.cla
 <link rel="apple-touch-startup-image" href="start-820-1180-2-light.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="start-834-1194-2-dark.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="start-834-1194-2-light.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
-<script defer src="pinch.js?v=6c1eb98c4861" integrity="sha256-bB65jEhhLAr6LVgWeuA76dHH+tC3PKLv/S6VuImj2mc=" onerror="document.querySelector('#splash').innerHTML='<p>应用文件未加载，请联网后重试。</p><button onclick=&quot;location.reload()&quot;>重新加载</button>';navigator.serviceWorker?.getRegistration().then(r=>r?.update())"></script>
+<script defer src="pinch.js?v=9c98b625e15c" integrity="sha256-nJi2JeFcpCrolDGS10WO8lU7HFMtgjc4z8MjjuyL3Rs=" onerror="document.documentElement.classList.remove('resume');document.querySelector('#splash').innerHTML='<p>应用文件未加载，请联网后重试。</p><button onclick=&quot;location.reload()&quot;>重新加载</button>';navigator.serviceWorker?.getRegistration().then(r=>r?.update())"></script>
 </head><body>
-<div id="splash" aria-label="正在打开 PINCH!" role="status"><img class="word" src="logo.png" alt="PINCH!"><div class="mascot"><svg class="salt-rig" viewBox="0 0 288 315" width="288" height="315" aria-hidden="true">
+<div id="returning" role="status">PINCH!　正在恢复上次页面…</div><div id="splash"  aria-label="正在打开 PINCH!" role="status"><img class="word" src="logo.png" alt="PINCH!"><div class="mascot"><svg class="salt-rig" viewBox="0 0 288 315" width="288" height="315" aria-hidden="true">
 <defs><image id="splash-source" href="salt.png" width="288" height="315"/>
 <clipPath id="splash-plate"><path d="M0 0H197V105L202 134L207 159L219 173H288V315H0Z"/></clipPath>
 <clipPath id="splash-hand"><path d="M199 88L215 39H270V127L247 135L220 136L201 125Z"/></clipPath></defs>
@@ -170,6 +198,6 @@ function replayEntrance() {
 }
 if (warmLaunch) {
   document.getElementById('splash').remove();
-  document.documentElement.classList.remove('resume');
+
 } else replayEntrance();
 </script></body></html>
