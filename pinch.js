@@ -934,19 +934,12 @@ function ingredientArtName(n) {
 function theme() {
   document.documentElement.classList.toggle('nav-guard', !!db.navGuard);
   document.documentElement.classList.toggle('less-motion', !!db.reduceMotion);
-  document.documentElement.classList.toggle(
-    'dark',
-    db.theme === 'dark' || (db.theme === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches)
-  );
-  $('meta[name=theme-color]').content = getComputedStyle(document.documentElement)
-    .getPropertyValue('--bg')
-    .trim();
+  pinchTheme.apply(db.theme);
   try {
     localStorage.setItem('pinch-display', db.theme);
     localStorage.setItem('pinch-motion', db.reduceMotion ? '1' : '0');
   } catch {}
 }
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => db && theme());
 function go(p) {
   return routePage({ page: p });
 }
@@ -1783,7 +1776,7 @@ ${btn('检查与修复旧菜谱', 'openRepair()', 'plain red')}${btn('查看修�
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.9 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.10 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -6200,7 +6193,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.9', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.10', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -6242,7 +6235,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.9 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.10 全部文件已部署。';
             showOffline();
           }
         });

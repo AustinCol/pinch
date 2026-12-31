@@ -1561,7 +1561,7 @@ html {
   }
 }
 #splash {
-  background: #faf2e0;
+  background: var(--bg);
   color: #173650;
 }
 #splash .mascot {
