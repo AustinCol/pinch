@@ -1682,7 +1682,13 @@ function calendar() {
         rows = a.filter((l) => l.date === k);
       return dateTile(k, i + 1, rows, book);
     }).join('') +
-    '</div>' +
+    '</div><section id="diaryRows">' +
+    diaryRows(a) +
+    '</section>'
+  );
+}
+function diaryRows(a) {
+  return (
     cut(day || '当月记录') +
     (day > today() ? '' : btn(day ? '补记当天' : '新增制作记录', 'chooseDish()', 'sp')) +
     logRows(day ? a.filter((l) => l.date === day) : a) +
@@ -1777,7 +1783,7 @@ ${btn('检查与修复旧菜谱', 'openRepair()', 'plain red')}${btn('查看修�
 <label class="line sp"><input type="checkbox" ${db.remind ? 'checked' : ''} onchange="db.remind=this.checked;save();render()">每隔 7 天在应用内提醒备份</label>
 <p class="meta">上次生成备份 · ${db.lastBackup ? today(new Date(db.lastBackup)) : '尚未导出'}<br>本机自动保存。每天首次修改前或删除及恢复前，保留一份上次快照。清除浏览器数据会同时删除快照。</p>
 ${offlineStatusHTML()}
-${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.8 · 数据格式 2</p>`
+${cut('制作记录')}${logRows(db.logs)}<p class="meta sp">PINCH! 0.9.9 · 数据格式 2</p>`
   );
 }
 function newCat(v) {
@@ -1842,17 +1848,36 @@ function manageArt(i) {
 }
 async function writeArt(e) {
   e.preventDefault();
+  const form = e.target,
+    button = form.querySelector('button.primary');
+  if (button.disabled) return;
+  const f = new FormData(form),
+    n = f.get('artName').trim();
+  if (!n || n === '__proto__') return warn('请换一个名称');
+  button.disabled = true;
+  const old = db.art;
   try {
-    let f = new FormData(e.target),
-      n = f.get('artName').trim();
-    assert(n && n !== '__proto__', '请换一个名称');
-    db.art[n] = await photoFile(f.get('img'));
-    save();
-    closeModal();
-    artQuery = n;
-    render();
+    const image = await photoFile(f.get('img'));
+    if (!form.isConnected || !$('#modal').open) return;
+    assert(image, '图片无效');
+    db.art = { ...old, [n]: image };
+    if (!(await save())) {
+      db.art = old;
+      return;
+    }
+    artQuery = '';
+    if (form.isConnected && $('#modal').open) closeModal();
+    const search = $('[name=artSearch]');
+    if (search && $('#grid')) {
+      search.value = '';
+      $('#grid').innerHTML = artGrid(false);
+    }
+    notice(form.elements.artName.readOnly || Object.hasOwn(old, n) ? '已替换插画' : '已添加插画');
   } catch {
-    warn('名称或图片无效');
+    db.art = old;
+    warn('未能保存，请检查图片后重试');
+  } finally {
+    button.disabled = false;
   }
 }
 async function clearArt(i) {
@@ -5757,28 +5782,221 @@ function diaryArt(r) {
   if (!foodArtNames.includes(r.name) && Object.hasOwn(db.art, r.name)) return db.art[r.name];
   return defaultDish(r.name);
 }
+// Identity is the linked recipe id. Never combine different ids by display name.
+function dayMenu(rows, book) {
+  const dishes = new Map();
+  for (const row of rows) {
+    let item = dishes.get(row.id);
+    if (!item) {
+      const r = book.get(row.id);
+      item = { name: r?.name || row.name || '未关联菜谱', url: diaryArt(r), count: 0 };
+      dishes.set(row.id, item);
+    }
+    item.count++;
+  }
+  return [...dishes.values()];
+}
+function countMark(d) {
+  return d.count > 1 ? '<span class="dish-count">×' + d.count + '</span>' : '';
+}
 function dateTile(k, d, rows, book) {
-  const grouped = new Map();
-  for (const l of rows) grouped.set(l.id, (grouped.get(l.id) || 0) + 1);
-  const visible = [...grouped]
-    .map(([key, n]) => [diaryArt(book.get(key)), n])
-    .filter((x) => x[0])
-    .slice(0, 2);
-  const hidden = rows.length - visible.reduce((s, x) => s + x[1], 0);
-  const caption = hidden
-    ? visible.length
-      ? '+' + hidden
-      : hidden + ' 次'
-    : rows.length > visible.length
-      ? rows.length + ' 次'
+  const menu = dayMenu(rows, book),
+    visible = menu.filter((x) => x.url).slice(0, 2);
+  const extra = Math.max(0, menu.length - Math.max(visible.length, 1));
+  const art = visible
+    .map(
+      (x) =>
+        '<span class="dish-stamp"><img decoding="async" alt="' +
+        esc(x.name) +
+        '" src="' +
+        esc(x.url) +
+        '">' +
+        countMark(x) +
+        '</span>'
+    )
+    .join('');
+  const caption = visible.length
+    ? extra
+      ? '+' + extra
+      : ''
+    : menu.length
+      ? '<span class="no-plate">' +
+        esc(menu[0].name.slice(0, 2)) +
+        '</span>' +
+        countMark(menu[0]) +
+        (extra ? ' +' + extra : '')
       : '';
-  const art = visible.map(([url]) => '<img decoding="async" alt="" src="' + esc(url) + '">').join('');
   return btn(
     '<span>' + d + '</span><span class="dishes">' + art + '</span><small>' + caption + '</small>',
-    "day=day==='" + k + "'?'':'" + k + "';render()",
+    'tapDay(this,event)',
     day === k ? 'picked' : '',
-    'aria-label="' + k + ' · ' + rows.length + ' 次" aria-pressed="' + (day === k) + '"'
+    'data-date="' +
+      k +
+      '" aria-label="' +
+      k +
+      ' · ' +
+      rows.length +
+      ' 次，双击翻牌" aria-pressed="' +
+      (day === k) +
+      '"'
   );
+}
+let priorTap = null,
+  unselectTask;
+function selectDay(k) {
+  day = k;
+  for (const node of all('.calendar [data-date]')) {
+    const on = node.dataset.date === k;
+    node.classList.toggle('picked', on);
+    node.setAttribute('aria-pressed', String(on));
+  }
+  $('#diaryRows').innerHTML = diaryRows(db.logs.filter((l) => l.date?.startsWith(month)));
+}
+function tapDay(node, event) {
+  if (openCard || !node.isConnected) return;
+  const k = node.dataset.date,
+    now = performance.now();
+  clearTimeout(unselectTask);
+  const twice = priorTap?.node === node && now - priorTap.time < 370;
+  if (twice || (event.detail === 0 && day === k)) {
+    priorTap = null;
+    if (day !== k) selectDay(k);
+    showDayCard(node);
+    return;
+  }
+  priorTap = { node, time: now };
+  if (day !== k) selectDay(k);
+  else
+    unselectTask = setTimeout(() => {
+      if (node.isConnected && !openCard && day === k) selectDay('');
+    }, 380);
+}
+
+;
+let openCard = null;
+function cardMenu(menu) {
+  const plates = menu
+    .map((x, i) =>
+      x.url
+        ? '<div class="card-plate"><img alt="' +
+          esc(x.name) +
+          '" src="' +
+          esc(x.url) +
+          '">' +
+          countMark(x) +
+          '</div>'
+        : ''
+    )
+    .filter(Boolean);
+  const names = menu.map((x) => '<li><span>' + esc(x.name) + '</span><b>×' + x.count + '</b></li>').join('');
+  return (
+    (plates.length ? '<div class="card-stack">' + plates.join('') + '</div>' : '') +
+    (names ? '<ol>' + names + '</ol>' : '<p>这天没有制作记录</p>')
+  );
+}
+function showDayCard(tile) {
+  if (openCard) return;
+  const k = tile.dataset.date;
+  const menu = dayMenu(
+    db.logs.filter((x) => x.date === k),
+    new Map(db.recipes.map((r) => [r.id, r]))
+  );
+  const dlg = document.createElement('dialog');
+  dlg.id = 'dayCard';
+  dlg.setAttribute('aria-label', k + ' 烹饪日历');
+  dlg.innerHTML =
+    '<div class="turning-card" role="button" tabindex="0" aria-label="收回日期卡片"><div class="day-front"><div class="en">COOKING DIARY</div><h2>' +
+    k.replaceAll('-', ' . ') +
+    '</h2>' +
+    cardMenu(menu) +
+    '<div class="check"></div></div><div class="day-back" aria-hidden="true"><div class="check"></div><img src="logo.png" alt=""><div class="check"></div></div></div>';
+  const card = dlg.firstChild;
+  const state = (openCard = {
+    dlg,
+    card,
+    tile,
+    y: scrollY,
+    x: scrollX,
+    phase: 'opening',
+    scroll: document.documentElement.style.overflow,
+  });
+  document.body.append(dlg);
+  document.documentElement.style.overflow = 'hidden';
+  dlg.showModal();
+  tile.style.visibility = 'hidden';
+  const close = () => {
+    if (state.phase !== 'shown') return;
+    state.phase = 'closing';
+    turnCard(state, true);
+  };
+  dlg.addEventListener('click', close);
+  dlg.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) close();
+    }
+  });
+  dlg.addEventListener('close', () => finishCard(state), { once: true });
+  turnCard(state, false);
+}
+function finishCard(s) {
+  if (s !== openCard) return;
+  openCard = null;
+  s.tile.style.visibility = '';
+  document.documentElement.style.overflow = s.scroll;
+  s.dlg.close();
+  s.dlg.remove();
+  if (s.tile.isConnected) {
+    s.tile.focus({ preventScroll: true });
+    scrollTo(s.x, s.y);
+  }
+}
+function turnCard(s, reverse) {
+  const origin = s.tile.getBoundingClientRect(),
+    dest = s.card.getBoundingClientRect();
+  const dx = origin.left + origin.width / 2 - dest.left - dest.width / 2;
+  const dy = origin.top + origin.height / 2 - dest.top - dest.height / 2;
+  const pose = (t, angle, w, h = w) =>
+    'translate3d(' +
+    dx * t +
+    'px,' +
+    dy * t +
+    'px,0) scale(' +
+    w +
+    ',' +
+    h +
+    ') perspective(1100px) rotateY(' +
+    angle +
+    'deg)';
+  const frames = [
+    { offset: 0, transform: pose(1, 0, origin.width / dest.width, origin.height / dest.height) },
+    { offset: 0.21, transform: pose(0.69, -71, 0.39) },
+    { offset: 0.49, transform: pose(0.25, -180, 0.74) },
+    { offset: 0.76, transform: pose(0.045, -287, 0.94) },
+    { offset: 1, transform: pose(0, -360, 1) },
+  ];
+  const done = () => {
+    if (openCard !== s) return;
+    if (reverse) finishCard(s);
+    else s.phase = 'shown';
+  };
+  if (reducedSalt() || !s.card.animate) return done();
+  try {
+    const ms = reverse ? 460 : 610;
+    const anim = s.card.animate(frames, {
+      duration: ms,
+      direction: reverse ? 'reverse' : 'normal',
+      easing: 'cubic-bezier(.28,.08,.26,1)',
+    });
+    const guard = setTimeout(() => anim.cancel(), ms + 250);
+    anim.finished.then(done, done).finally(() => clearTimeout(guard));
+  } catch {
+    done();
+  }
 }
 
 ;
@@ -5814,7 +6032,7 @@ function saveView() {
   } catch {}
 }
 function restoreView() {
-  if (!warmLaunch) return false;
+  if (!warmView) return false;
   try {
     const v = warmView;
     if (!v || v.created !== db.created || Date.now() - v.stamp > 12 * 3600000) return false;
@@ -5982,7 +6200,7 @@ function requestOffline() {
   const controller = navigator.serviceWorker.controller || offlineReg?.active;
   if (!controller) return;
   clearTimeout(offlineTimeout);
-  controller.postMessage({ type: 'pinch-status', release: '0.9.8', warm: navigator.onLine });
+  controller.postMessage({ type: 'pinch-status', release: '0.9.9', warm: navigator.onLine });
   offlineTimeout = setTimeout(() => {
     offlineState.shell = '未收到当前版本响应';
     offlineState.details = '可联网重新打开 PINCH!，再点重新检查。';
@@ -6024,7 +6242,7 @@ async function useOffline() {
         offlineReg.installing.addEventListener('statechange', (e) => {
           if (e.target.state === 'redundant' && !offlineReg.active) {
             offlineState.shell = '安装失败';
-            offlineState.details = '请确认 Pages 的 0.9.8 全部文件已部署。';
+            offlineState.details = '请确认 Pages 的 0.9.9 全部文件已部署。';
             showOffline();
           }
         });

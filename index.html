@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="pinch-release" content="0.9.8">
+<meta charset="utf-8"><meta name="pinch-release" content="0.9.9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf2e0">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PINCH!">
@@ -9,7 +9,29 @@
 <style>html{background:#faf2e0;color-scheme:light}body{margin:0}body:not(.ready) main,body:not(.ready) nav{visibility:hidden}#splash{position:fixed;inset:0;z-index:30;background:#faf2e0;display:grid;align-content:center;justify-items:center;gap:16px}#splash img.word{width:min(46vw,260px);height:auto}#splash .mascot{width:min(22vw,108px)}html.dark,html.dark body{background:#242321}html.resume #splash{display:none}#returning{display:none}html.resume #returning{display:block;font:600 16px system-ui;color:#244383;padding:calc(env(safe-area-inset-top) + 24px) 20px;border-bottom:4px double}html.resume.dark #returning{color:#f7f0df}</style>
 <script>
 if(navigator.standalone)document.documentElement.classList.add('ios-installed');let warmLaunch=false,warmView;
-try {const v=warmView=JSON.parse(sessionStorage.getItem('pinch-view')||(navigator.standalone&&localStorage.getItem('pinch-last-screen'))||'null');warmLaunch=!!v&&Date.now()-v.stamp<43200000;if(warmLaunch)document.documentElement.classList.add('resume')}catch{}
+// A recent local snapshot may come from a previous, explicitly closed app.
+// Only the same session or a browser restoration signal can suppress entry.
+try {
+  const nav = performance.getEntriesByType('navigation')[0]?.type;
+  const recent = (s) => {
+    try {
+      const v = JSON.parse(s);
+      const age = Date.now() - v.stamp;
+      return age >= 0 && age < 43200000 && typeof v.page === 'string' ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const tab = recent(sessionStorage.getItem('pinch-view'));
+  const recovery = document.wasDiscarded || nav === 'reload' || nav === 'back_forward';
+  const local = navigator.standalone && recent(localStorage.getItem('pinch-last-screen'));
+  // A fresh launch plays the entrance even when there is unfinished work to recover.
+  const ongoing = local && (['add', 'edit', 'cook', 'timers'].includes(local.page) || local.check?.length);
+  warmView = tab || ((recovery || ongoing) && local);
+  warmLaunch = !!(tab || (recovery && local));
+  if (warmLaunch) document.documentElement.classList.add('resume');
+} catch {}
+
 try { if(localStorage.getItem('pinch-motion')==='1')document.documentElement.classList.add('less-motion'); const t=localStorage.getItem('pinch-display'); if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#242321';} } catch {}
 // A discarded standalone page has lost its JS heap. Read the existing archive while
 // the versioned bundle arrives. Never write a new archive on an unsuccessful read.
@@ -22,7 +44,7 @@ function openKitchen() {
   });
 }
 let earlyKitchen = null;
-if (warmLaunch) {
+if (warmView) {
   performance.mark('pinch-reopen');
   earlyKitchen = openKitchen()
     .then(
@@ -40,8 +62,8 @@ if (warmLaunch) {
 }
 
 </script>
-<link rel="preload" href="pinch.js?v=9c98b625e15c" integrity="sha256-nJi2JeFcpCrolDGS10WO8lU7HFMtgjc4z8MjjuyL3Rs=" as="script"><link rel="stylesheet"  href="style.css?v=2a7a3435011b" integrity="sha256-Kno0NQEbRsWlFkEwCpfHgGtnNlo6b2it7A6qyArlyRo="><link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preload" href="pinch.js?v=7e48823b96da" integrity="sha256-fkiCO5baPnJKg2kjGXDxUTyvUh3Itt5f8ce/dxSQZF8=" as="script"><link rel="stylesheet"  href="style.css?v=c2a6bb6685e1" integrity="sha256-wqa7ZoXhC6A/tfMffg9/BaUQQ3CNtduCUH1cJi71Cts="><link rel="manifest" href="manifest.webmanifest?v=40547e65dfaa">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon.png?v=ee0dac2389be">
 <link rel="apple-touch-startup-image" href="start-1024-1366-2-dark.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="start-1024-1366-2-light.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="start-375-667-2-dark.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
@@ -70,26 +92,26 @@ if (warmLaunch) {
 <link rel="apple-touch-startup-image" href="start-820-1180-2-light.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="start-834-1194-2-dark.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="start-834-1194-2-light.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
-<script defer src="pinch.js?v=9c98b625e15c" integrity="sha256-nJi2JeFcpCrolDGS10WO8lU7HFMtgjc4z8MjjuyL3Rs=" onerror="document.documentElement.classList.remove('resume');document.querySelector('#splash').innerHTML='<p>应用文件未加载，请联网后重试。</p><button onclick=&quot;location.reload()&quot;>重新加载</button>';navigator.serviceWorker?.getRegistration().then(r=>r?.update())"></script>
+<script defer src="pinch.js?v=7e48823b96da" integrity="sha256-fkiCO5baPnJKg2kjGXDxUTyvUh3Itt5f8ce/dxSQZF8=" onerror="document.documentElement.classList.remove('resume');document.querySelector('#splash').innerHTML='<p>应用文件未加载，请联网后重试。</p><button onclick=&quot;location.reload()&quot;>重新加载</button>';navigator.serviceWorker?.getRegistration().then(r=>r?.update())"></script>
 </head><body>
 <div id="returning" role="status">PINCH!　正在恢复上次页面…</div><div id="splash"  aria-label="正在打开 PINCH!" role="status"><img class="word" src="logo.png" alt="PINCH!"><div class="mascot"><svg class="salt-rig" viewBox="0 0 288 315" width="288" height="315" aria-hidden="true">
-<defs><image id="splash-source" href="salt.png" width="288" height="315"/>
-<clipPath id="splash-plate"><path d="M0 0H197V105L202 134L207 159L219 173H288V315H0Z"/></clipPath>
-<clipPath id="splash-hand"><path d="M199 88L215 39H270V127L247 135L220 136L201 125Z"/></clipPath></defs>
+<defs><image id="splash-source" href="salt.png" width="288" height="315"/><clipPath id="splash-torso"><path d="M60 0H175L185 31L199 95L205 132L222 202L216 218L178 230L120 232L75 221L71 200L71 146L65 130L68 75L60 70Z"/></clipPath><clipPath id="splash-left-arm"><path d="M4 119L59 119L74 124L90 130Q104 139 99 145Q93 153 80 148L71 145L69 158L75 166L78 194L70 216L3 227Z"/></clipPath><clipPath id="splash-right-arm"><path d="M204 139L213 132L202 117L196 98L199 85L209 70L217 49L231 36L252 42L277 68L279 109L267 135L235 154L212 161L201 160Z"/></clipPath><clipPath id="splash-left-leg"><path d="M108 221L124 226L115 246L109 276L119 302L49 315L29 273L44 225L78 223L94 235Z"/></clipPath><clipPath id="splash-right-leg"><path d="M165 221L184 217L199 243L211 232L247 218L267 237L267 281L216 315L164 315L163 254Z"/></clipPath><clipPath id="splash-eyes"><path d="M130 95H160V141H130ZM162 91H186V135H162Z"/></clipPath><clipPath id="splash-mouth"><path d="M131 143L143 139L160 141L184 134L188 140L182 152L179 160L158 167L140 163L133 157Z"/></clipPath></defs>
 <use class="salt-rest" href="#splash-source"/>
 <g class="salt-moving">
-<g class="salt-part salt-right-arm" data-part="arm">
-<path d="M196 150Q225 149 228 124" fill="none" stroke="#102740" stroke-width="18" stroke-linecap="round"/>
-<g class="salt-part glove" data-part="hand">
-<path d="M212 114Q205 131 229 134Q247 135 250 119Z" fill="#faeddd" stroke="#102740" stroke-width="4"/>
-<use href="#splash-source" clip-path="url(#splash-hand)"/></g></g>
-<path d="M194 119L204 165" stroke="#102740" stroke-width="6" stroke-linecap="round"/>
-<use href="#splash-source" clip-path="url(#splash-plate)"/>
+<g class="salt-part salt-left-leg" data-part="left-leg"><use href="#splash-source" clip-path="url(#splash-left-leg)"/></g><g class="salt-part salt-right-leg" data-part="right-leg"><use href="#splash-source" clip-path="url(#splash-right-leg)"/></g><g class="salt-part salt-right-arm" data-part="right-arm"><use href="#splash-source" clip-path="url(#splash-right-arm)"/></g>
+<path class="salt-shoulder" d="M190 149Q200 150 211 141" fill="none" stroke="#142e47" stroke-width="9" stroke-linecap="round"/>
+<g class="salt-part salt-torso" data-part="body"><use href="#splash-source" clip-path="url(#splash-torso)"/>
+<g class="salt-part salt-eyes" data-part="eyes">
+<path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
+<path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
+</g>
 <g class="salt-part salt-mouth" data-part="mouth">
 <path d="M133 148Q131 142 140 138Q158 146 181 134Q190 136 187 148Q182 162 170 165Q145 173 135 158Z" fill="#f9ecda"/>
 <path d="M143 146Q161 150 179 141Q177 154 168 159Q153 163 143 146Z" fill="#142e47"/>
 <path d="M153 156Q161 152 170 155Q164 161 153 156Z" fill="#e27a69"/>
 </g></g>
+<g class="salt-part salt-left-arm" data-part="left-arm"><use href="#splash-source" clip-path="url(#splash-left-arm)"/></g>
+</g>
 <g class="salt-idle-eyes">
 <path d="M137 98Q146 95 153 102Q161 117 159 131Q156 143 143 144Q135 142 133 130Q128 111 137 98ZM163 96Q170 90 176 93Q185 100 188 115Q189 126 182 135Q174 138 169 132Q159 122 161 105Z" fill="#faeddd"/>
 <path d="M139 123q6 5 13-2m16-3q6 4 13-3" fill="none" stroke="#112c47" stroke-width="3.6" stroke-linecap="round"/>
@@ -161,7 +183,7 @@ function replayEntrance() {
     if (!host.isConnected || document.hidden || host.dataset.live) return;
     document.removeEventListener('visibilitychange', start);
     host.dataset.live = 'yes';
-    if (!reduced) host.querySelector('svg').dataset.motion = 'wave';
+    if (!reduced) host.querySelector('svg').dataset.motion = 'entrance';
     performance.mark('pinch-entrance');
     setTimeout(
       () => {
@@ -196,8 +218,6 @@ function replayEntrance() {
     }
   }, 1550);
 }
-if (warmLaunch) {
-  document.getElementById('splash').remove();
-
-} else replayEntrance();
+if (warmLaunch) document.getElementById('splash').remove();
+else replayEntrance();
 </script></body></html>

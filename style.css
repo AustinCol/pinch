@@ -1052,7 +1052,10 @@ dialog h2 {
   z-index: 60;
 }
 #splash[data-live] .word {
-  animation: brand-in 0.17s ease-out both;
+  animation: brand-in 0.49s ease-out both;
+}
+#splash[data-live] .mascot {
+  animation: brand-in 0.34s 0.06s ease-out both;
 }
 #splash.leaving {
   opacity: 0;
@@ -1368,12 +1371,6 @@ body:has(#salt [data-motion='peek']) {
 html {
   background: var(--bg);
 }
-#splash[data-live] .word {
-  animation: brand-in 0.49s ease-out both;
-}
-#splash[data-live] .mascot {
-  animation: brand-in 0.34s 0.06s ease-out both;
-}
 @media (display-mode: standalone) and (orientation: portrait) {
   :root {
     --foot: var(--indicator-clearance);
@@ -1524,4 +1521,270 @@ html {
 }
 .basis input {
   scroll-margin-bottom: 80px;
+}
+
+/* Original 0.9.5 rig and arm keyframes, scoped to the entrance. */
+#splash .salt-left-arm {
+  transform-origin: 80px 137px;
+}
+#splash .salt-right-arm {
+  transform-origin: 209px 145px;
+}
+#splash [data-motion='entrance'] .salt-right-arm {
+  animation: salt-wave-hand 0.86s ease-in-out;
+}
+#splash [data-motion='entrance'] .salt-left-arm {
+  animation: salt-loose-arm 0.86s ease-in-out;
+}
+@keyframes salt-wave-hand {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  66% {
+    transform: rotate(14deg);
+  }
+  44%,
+  82% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes salt-loose-arm {
+  0%,
+  100% {
+    transform: none;
+  }
+  28%,
+  66% {
+    transform: rotate(-5deg);
+  }
+}
+#splash {
+  background: #faf2e0;
+  color: #173650;
+}
+#splash .mascot {
+  width: min(22vw, 108px);
+  animation: none;
+}
+#splash .salt-rig {
+  width: 100%;
+  height: auto;
+}
+
+.calendar button[data-date] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.calendar .dish-stamp {
+  position: relative;
+  display: block;
+  grid-area: 1/1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.calendar .dish-stamp:not(:only-child) {
+  width: 74%;
+  height: 65%;
+  align-self: start;
+  justify-self: start;
+}
+.calendar .dish-stamp + .dish-stamp {
+  align-self: end;
+  justify-self: end;
+}
+.calendar .dish-stamp img:not(:only-child),
+.calendar .dish-stamp img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  position: relative;
+}
+.dish-count {
+  color: var(--red);
+  background: var(--bg);
+  font-weight: 800;
+  font-size: 10px;
+  line-height: 12px;
+  padding: 0 1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dish-stamp .dish-count,
+.card-plate .dish-count {
+  position: absolute;
+  top: -3px;
+  right: -1px;
+  z-index: 3;
+  border-radius: 3px;
+}
+.calendar small:has(.no-plate) {
+  grid-row: 2/4;
+  grid-column: 1;
+  align-self: center;
+  line-height: 14px;
+  font-size: 11px;
+}
+.calendar .no-plate {
+  display: block;
+}
+dialog#dayCard {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  width: min(82vw, 355px);
+  height: fit-content;
+  outline: none;
+  touch-action: manipulation;
+}
+#dayCard::backdrop {
+  background: rgba(16, 25, 43, 0.38);
+  touch-action: none;
+}
+.turning-card {
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.day-front,
+.day-back {
+  background: var(--bg);
+  color: var(--ink);
+  border: 6px double var(--red);
+  border-radius: 9px;
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.day-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background: #faf2e0;
+  border-color: #be3023;
+  justify-content: space-between;
+  color: #be3023;
+}
+.day-back img {
+  width: 78%;
+  height: auto;
+  border-radius: 0;
+}
+.day-front {
+  max-height: 78vh;
+  max-height: 78dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  transform: translateZ(0.1px);
+}
+.day-front > * {
+  flex-shrink: 0;
+}
+.day-front .en {
+  color: var(--red);
+  letter-spacing: 0.12em;
+  font-size: 14px;
+}
+.day-front h2 {
+  margin: 0;
+  font:
+    italic 25px Pin,
+    Georgia,
+    serif;
+  color: var(--ink);
+}
+.turning-card .check {
+  width: 100%;
+  height: 11px;
+  color: var(--red);
+}
+.day-back .check {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23be3023' d='M0 0h6v6H0zM6 6h6v6H6z'/%3E%3C/svg%3E");
+}
+.card-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: start;
+  width: 100%;
+  padding: 8px 0 24px;
+  grid-row-gap: 8px;
+}
+.card-plate {
+  position: relative;
+  aspect-ratio: 1.38;
+  width: 119%;
+  margin-left: -3%;
+}
+.card-plate:nth-child(even) {
+  margin-left: -16%;
+  top: 16%;
+}
+.card-plate:only-child {
+  grid-column: 1/-1;
+  width: 94%;
+  margin: auto;
+  transform: none;
+}
+.card-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.card-plate:nth-child(odd):not(:only-child) img {
+  transform: rotate(-6deg);
+}
+.card-plate:nth-child(even) img {
+  transform: rotate(6deg);
+}
+.card-plate .dish-count {
+  right: 12%;
+  top: 2%;
+  font-size: 15px;
+  padding: 3px;
+}
+.day-front ol {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  border-top: 4px double var(--ink);
+}
+.day-front li {
+  display: flex;
+  text-align: left;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.day-front li b {
+  color: var(--red);
 }
